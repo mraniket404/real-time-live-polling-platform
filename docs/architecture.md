@@ -1,0 +1,855 @@
+﻿# System Architecture & Technical Design
+
+## Real-Time Live Polling & Feedback Platform
+
+**Author:** Aniket Gosavi
+**Project Type:** Individual Internship Project
+**Version:** 1.0
+**Status:** Proposed Architecture
+**Date:** December 7, 2026
+
+---
+
+## 1. Introduction
+
+The Real-Time Live Polling & Feedback Platform enables hosts to create interactive sessions, conduct polls and quizzes, collect participant responses, and view real-time results and analytics.
+
+The system is designed using a service-oriented, event-driven architecture to support concurrent submissions, reliable asynchronous processing, and real-time communication.
+
+## 2. Project Objectives
+
+- Support live polling and quiz sessions.
+- Handle at least 200 concurrent participants as a load-testing target.
+- Prevent duplicate participant responses.
+- Process participant responses asynchronously using Apache Kafka.
+- Provide real-time results and quiz leaderboards.
+- Support session analytics and CSV exports.
+- Maintain secure authentication and role-based authorization.
+- Provide a reproducible Docker Compose development environment.
+
+## 3. Scope
+
+### In Scope
+
+- User registration and authentication.
+- Admin, Host, and Participant roles.
+- Session and poll management.
+- Session joining using unique join codes.
+- Single-choice, multi-choice, rating, and short-text polls.
+- Quiz scoring and leaderboards.
+- Kafka-based response processing.
+- Real-time communication.
+- Analytics and CSV export.
+- Automated testing and performance testing.
+- Technical documentation.
+
+### Out of Scope for Part 1
+
+- Production application API optimization, which belongs to Part 2.
+- Multi-region deployment.
+- Kubernetes orchestration.
+- Production-grade Kafka clustering.
+- Advanced distributed caching unless justified by performance measurements.
+
+## 4. Functional and Non-Functional Requirements
+
+Detailed functional and non-functional requirements are maintained in:
+
+- `docs/requirements.md`
+- `docs/user-stories.md`
+
+The architecture prioritizes reliability, security, maintainability, performance, scalability, and data consistency.
+
+## 5. Architecture Style
+
+The application follows a service-oriented architecture with independently runnable NestJS services.
+
+Event-driven communication is used for asynchronous participant response processing.
+
+REST APIs are used for synchronous operations, while WebSocket connections provide real-time client updates.
+
+## 6. High-Level System Architecture
+
+```mermaid
+flowchart TD
+    F[React TypeScript Frontend]
+    A[Auth Service - 3001]
+    S[Session Service - 3002]
+    R[Response Service - 3003]
+    K[Apache Kafka]
+    W[Socket.IO Gateway]
+
+    subgraph DB[PostgreSQL Database]
+        AD[Auth Schema]
+        SD[Session Schema]
+        RD[Response Schema]
+    end
+
+    F -->|REST API| A
+    F -->|REST API| S
+    F -->|REST API| R
+
+    A --> AD
+    S --> SD
+    R --> RD
+
+    S -->|Publish Events| K
+    K -->|Consume Events| R
+    R -->|Processing Outcomes| K
+    K -->|Status Events| S
+
+    R --> W
+    W <-->|WebSocket| F
+```
+
+## 7. Technology Stack
+
+| Technology | Purpose | Justification |
+|---|---|---|
+| React.js | Frontend | Component-based user interface |
+| TypeScript | Programming language | Static typing and maintainability |
+| NestJS | Backend framework | Modular architecture and dependency injection |
+| PostgreSQL | Relational database | Transactions, constraints, and relational integrity |
+| TypeORM | Database access | Entity management and migrations |
+| Apache Kafka | Event streaming | Asynchronous and decoupled processing |
+| KafkaJS | Kafka client | Producer and consumer integration |
+| Socket.IO | Real-time communication | Rooms, subscriptions, and reconnection |
+| JWT | Authentication | Distributed token verification |
+| RS256 | JWT signing | Separation of signing and verification authority |
+| bcrypt | Password hashing | Secure password storage |
+| Docker Compose | Local orchestration | Reproducible multi-service environment |
+| Swagger/OpenAPI | API documentation | Documented API contracts |
+| Jest | Automated testing | Unit and integration testing |
+| Supertest | API testing | HTTP endpoint verification |
+| k6 | Performance testing | Concurrent request and latency measurement |
+
+Redis is not included initially. Its introduction must be justified by measured performance or horizontal scaling requirements.
+
+## 8. Service Responsibilities
+
+### 8.1 Auth Service
+
+Directory: `services/auth-service`
+
+Port: `3001`
+
+Responsibilities:
+
+- User registration.
+- User authentication.
+- Password hashing.
+- JWT generation.
+- User identity management.
+- Role management.
+- Authentication-related validation.
+
+### 8.2 Session Service
+
+Directory: `services/session-service`
+
+Port: `3002`
+
+Responsibilities:
+
+- Session creation and management.
+- Poll and quiz management.
+- Session join-code validation.
+- Participant membership management.
+- Poll lifecycle management.
+- Submission validation.
+- Duplicate submission reservation.
+- Kafka event publishing.
+- Submission status tracking.
+
+### 8.3 Response Service
+
+Directory: `services/response-service`
+
+Port: `3003`
+
+Responsibilities:
+
+- Kafka event consumption.
+- Idempotent response processing.
+- Response persistence.
+- Quiz score calculation.
+- Poll result aggregation.
+- Leaderboard generation.
+- Session analytics.
+- CSV export.
+- Real-time WebSocket communication.
+
+## 9. Service Communication
+
+| Operation | Communication Method |
+|---|---|
+| Authentication | REST API |
+| Session management | REST API |
+| Poll management | REST API |
+| Participant joining | REST API |
+| Response submission | REST API and Kafka |
+| Response processing | Kafka Consumer |
+| Session lifecycle updates | Kafka and WebSocket |
+| Live results | WebSocket |
+| Live leaderboard | WebSocket |
+| Analytics | REST API |
+| CSV export | REST API |
+
+An API Gateway is not included in the initial implementation to reduce unnecessary infrastructure complexity.
+
+## 10. Authentication and Authorization
+
+The Auth Service issues JWT access tokens after successful authentication.
+
+The proposed signing algorithm is RS256.
+
+The Auth Service retains the private signing key. Other services verify tokens using the corresponding public key.
+
+Each protected service validates:
+
+- Token signature.
+- Token expiration.
+- Token issuer and audience.
+- User role.
+- Resource ownership.
+- Session membership where applicable.
+
+Supported roles:
+
+- ADMIN
+- HOST
+- PARTICIPANT
+
+Administrative permissions and role-assignment rules require confirmation. Public registration must not permit unrestricted administrator creation.
+
+Passwords are stored as secure hashes and must never be returned in API responses.
+
+## 11. Database Architecture
+
+The proposed database name is `live_polling_db`.
+
+A single PostgreSQL database with service-owned schemas is selected to balance infrastructure simplicity and service ownership.
+
+### Auth Schema
+
+- `users`
+
+### Session Schema
+
+- `sessions`
+- `polls`
+- `options`
+- `session_participants`
+- `submission_requests`
+- `outbox_events`
+
+### Response Schema
+
+- `responses`
+- `response_options`
+
+Each service owns its corresponding schema and uses restricted database permissions.
+
+Cross-schema access and foreign-key dependencies must be explicitly documented.
+
+### 11.1 Conceptual Entity Relationships
+
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : hosts
+    USERS ||--o{ SESSION_PARTICIPANTS : joins
+    SESSIONS ||--o{ SESSION_PARTICIPANTS : contains
+    SESSIONS ||--o{ POLLS : contains
+    POLLS ||--o{ OPTIONS : provides
+    POLLS ||--o{ SUBMISSION_REQUESTS : receives
+    USERS ||--o{ SUBMISSION_REQUESTS : submits
+    SUBMISSION_REQUESTS ||--|| OUTBOX_EVENTS : generates
+    POLLS ||--o{ RESPONSES : receives
+    USERS ||--o{ RESPONSES : submits
+    RESPONSES ||--o{ RESPONSE_OPTIONS : contains
+    OPTIONS ||--o{ RESPONSE_OPTIONS : selected
+```
+
+This diagram represents conceptual relationships rather than a finalized physical database schema.
+
+### 11.2 Database Constraints
+
+The following constraints are proposed:
+
+- Unique user email.
+- Unique session join code.
+- Unique session membership per user.
+- Unique submission reservation per poll and participant.
+- Unique response per poll and participant.
+- Unique processed event identifier.
+- Valid foreign-key relationships.
+- Appropriate NOT NULL and CHECK constraints.
+
+### 11.3 Indexing Strategy
+
+Initial index candidates include:
+
+- User email.
+- Session join code.
+- Session host identifier.
+- Session status and schedule.
+- Poll session identifier.
+- Response poll identifier.
+- Response participant identifier.
+- Pending outbox events.
+
+Unique constraints already create supporting unique indexes in PostgreSQL. Redundant indexes will be avoided.
+
+Final indexes will be selected using actual query patterns and execution-plan analysis.
+
+## 12. Kafka Architecture
+
+The Session Service acts as the primary event producer.
+
+The Response Service consumes response submission events and performs asynchronous processing.
+
+### 12.1 Proposed Topics
+
+| Topic | Purpose |
+|---|---|
+| `poll.response.submitted.v1` | Validated submission events |
+| `poll.response.retry.v1` | Retryable processing failures |
+| `poll.response.dlq.v1` | Permanently failed events |
+| `session.lifecycle.v1` | Session and poll lifecycle events |
+| `poll.response.status.v1` | Submission processing outcomes |
+
+### 12.2 Partition Strategy
+
+The proposed response partition key is:
+
+`pollId:participantId`
+
+This key distributes participant submissions while maintaining partition-level ordering for the same participant and poll under a stable partition configuration.
+
+Global ordering across all partitions is not guaranteed.
+
+Lifecycle events use the session identifier as their proposed partition key.
+
+### 12.3 Consumer Groups
+
+- `response-processing-group`
+- `session-lifecycle-group`
+- `submission-status-group`
+
+Consumer groups will be configured according to service responsibilities.
+
+### 12.4 Initial Kafka Configuration
+
+- Mode: KRaft.
+- Local brokers: 1.
+- Initial partitions: 3 per topic.
+- Local replication factor: 1.
+- Producer acknowledgements: all.
+- Idempotent producer: enabled.
+- Offset management: controlled commits.
+- Delivery semantics: at-least-once.
+
+The local configuration does not provide production-grade high availability.
+
+### 12.5 Event Contract
+
+Each submission event contains:
+
+- Unique event identifier.
+- Event type.
+- Event version.
+- Submission identifier.
+- Session identifier.
+- Poll identifier.
+- Participant identifier.
+- Poll type.
+- Validated answer payload.
+- Server-generated submission timestamp.
+
+Event contracts must be validated and versioned.
+
+## 13. Submission Processing Workflow
+
+```mermaid
+sequenceDiagram
+    participant P as Participant
+    participant S as Session Service
+    participant D as PostgreSQL
+    participant K as Kafka
+    participant R as Response Service
+    participant W as WebSocket Gateway
+
+    P->>S: Submit response
+    S->>S: Validate authentication and answer
+    S->>D: Validate poll and reserve submission atomically
+    S->>D: Persist pending outbox event in same transaction
+    D-->>S: Transaction committed
+    S-->>P: 202 Accepted
+    S->>K: Publish pending event
+    K-->>S: Broker acknowledgement
+    K->>R: Deliver submission event
+    R->>D: Persist response in transaction
+    D-->>R: Transaction committed
+    R->>K: Commit consumer offset
+    R->>W: Publish updated result
+    W-->>P: Real-time result and submission status
+```
+
+The Transactional Outbox Pattern is a proposed reliability mechanism.
+
+The submission API does not write directly to final response or result tables. However, the outbox temporarily stores the validated event payload.
+
+This approach requires mentor confirmation because the project brief specifies Kafka-based submission ingestion.
+
+If the outbox is not approved, an alternative Kafka-first submission design will be documented and evaluated.
+
+## 14. Idempotency and Concurrency
+
+Duplicate prevention is implemented at multiple levels:
+
+1. Frontend repeated-click protection.
+2. Atomic submission reservation.
+3. Unique database constraints.
+4. Idempotent Kafka consumer processing.
+
+The final responses table enforces uniqueness on:
+
+- `event_id`
+- `(poll_id, participant_id)`
+
+The consumer commits its database transaction before committing the corresponding Kafka offset.
+
+Repeated Kafka deliveries must not create additional responses or increment scores multiple times.
+
+The system provides at-least-once event delivery with effectively-once business effects through idempotent database operations.
+
+### Poll Closing Consistency
+
+Submission acceptance and poll closing must use compatible database locking and transaction boundaries.
+
+Responses accepted before poll closure remain eligible for asynchronous processing after the poll closes.
+
+New submissions received after closure are rejected.
+
+## 15. Retry and Dead Letter Queue
+
+Transient event-processing failures use bounded retries with exponential backoff.
+
+Proposed retry delays:
+
+- Retry 1: 1 second.
+- Retry 2: 2 seconds.
+- Retry 3: 4 seconds.
+
+Events that cannot be processed after the configured attempts are routed to the Dead Letter Queue.
+
+Invalid event contracts may be routed directly to the Dead Letter Queue.
+
+Retry and DLQ publishing must be acknowledged before committing the original failed event offset.
+
+System-wide database outages should pause or defer processing rather than unnecessarily exhaust retries for every pending event.
+
+Retry scheduling, failure classification, and recovery procedures will be finalized during implementation.
+
+## 16. Real-Time Communication
+
+The Response Service hosts the proposed NestJS WebSocket Gateway using Socket.IO.
+
+The frontend uses WebSocket transport without continuous HTTP polling loops.
+
+### 16.1 Room Structure
+
+- `session:{sessionId}` â€” Authorized session members.
+- `host:{sessionId}` â€” Host-specific information.
+- `user:{userId}` â€” Individual submission status.
+
+Room subscriptions require authentication and authorization.
+
+### 16.2 Client Events
+
+- `session:join`
+- `session:leave`
+
+### 16.3 Server Events
+
+- `session:updated`
+- `poll:opened`
+- `poll:closed`
+- `results:updated`
+- `leaderboard:updated`
+- `submission:processed`
+- `submission:failed`
+- `session:ended`
+
+Results are broadcast after successful database persistence.
+
+Result visibility must respect session membership and quiz-answer confidentiality.
+
+### 16.4 Reconnection Strategy
+
+After reconnecting, the client:
+
+1. Revalidates authentication.
+2. Rejoins authorized rooms.
+3. Retrieves the latest authoritative session state.
+4. Retrieves current results and submission status.
+5. Resumes real-time updates.
+
+Versioning and snapshot reconciliation prevent stale updates from overwriting newer state.
+
+### 16.5 Broadcast Optimization
+
+Result broadcasts may be coalesced within an initial 250â€“500 millisecond window.
+
+The final interval will be selected using measured latency and throughput.
+
+Critical lifecycle and submission status events should not be unnecessarily delayed.
+
+## 17. Backend Module Organization
+
+Each NestJS service follows a modular structure.
+
+```text
+src/
+â”œâ”€â”€ common/
+â”‚   â”œâ”€â”€ decorators/
+â”‚   â”œâ”€â”€ filters/
+â”‚   â”œâ”€â”€ guards/
+â”‚   â”œâ”€â”€ interceptors/
+â”‚   â””â”€â”€ pipes/
+â”œâ”€â”€ config/
+â”œâ”€â”€ modules/
+â”œâ”€â”€ database/
+â”œâ”€â”€ app.module.ts
+â””â”€â”€ main.ts
+```
+
+Feature modules contain controllers, services, DTOs, entities, and tests as appropriate.
+
+Controllers handle HTTP request and response concerns.
+
+Services contain business logic.
+
+DTOs validate external input.
+
+Database entities represent persistent data.
+
+Kafka handlers and WebSocket gateways delegate business logic to services.
+
+## 18. REST API Design
+
+All business APIs use the `/api/v1` prefix.
+
+### Auth Service
+
+| Method | Endpoint |
+|---|---|
+| POST | `/api/v1/auth/register` |
+| POST | `/api/v1/auth/login` |
+| GET | `/api/v1/auth/me` |
+
+### Session Service
+
+| Method | Endpoint |
+|---|---|
+| POST | `/api/v1/sessions` |
+| GET | `/api/v1/sessions` |
+| GET | `/api/v1/sessions/:id` |
+| PATCH | `/api/v1/sessions/:id` |
+| DELETE | `/api/v1/sessions/:id` |
+| POST | `/api/v1/sessions/join` |
+| POST | `/api/v1/sessions/:id/polls` |
+| GET | `/api/v1/sessions/:id/polls` |
+| PATCH | `/api/v1/polls/:id` |
+| DELETE | `/api/v1/polls/:id` |
+| POST | `/api/v1/polls/:id/open` |
+| POST | `/api/v1/polls/:id/close` |
+| POST | `/api/v1/polls/:id/responses` |
+| GET | `/api/v1/submissions/:id/status` |
+
+### Response Service
+
+| Method | Endpoint |
+|---|---|
+| GET | `/api/v1/polls/:id/results` |
+| GET | `/api/v1/polls/:id/analytics` |
+| GET | `/api/v1/sessions/:id/analytics` |
+| GET | `/api/v1/sessions/:id/leaderboard` |
+| GET | `/api/v1/sessions/:id/export` |
+
+These endpoints represent the initial API inventory. Session start/end operations, administrative operations, request contracts, pagination, and authorization details will be finalized before implementation.
+
+## 19. Error Handling
+
+A global NestJS exception filter provides consistent error responses.
+
+Example:
+
+```json
+{
+  "statusCode": 409,
+  "errorCode": "DUPLICATE_SUBMISSION",
+  "message": "You have already submitted a response for this poll.",
+  "timestamp": "2026-12-07T18:30:00.000Z",
+  "path": "/api/v1/polls/123/responses",
+  "requestId": "request-uuid"
+}
+```
+
+Internal stack traces, credentials, and sensitive information must not be exposed.
+
+Appropriate HTTP status codes are used for validation failures, authentication failures, authorization failures, conflicts, rate limits, and unavailable dependencies.
+
+## 20. Frontend Architecture
+
+The frontend is implemented using React and TypeScript.
+
+Proposed directory structure:
+
+```text
+frontend/src/
+â”œâ”€â”€ api/
+â”œâ”€â”€ components/
+â”œâ”€â”€ features/
+â”œâ”€â”€ hooks/
+â”œâ”€â”€ layouts/
+â”œâ”€â”€ pages/
+â”œâ”€â”€ routes/
+â”œâ”€â”€ services/
+â”œâ”€â”€ types/
+â”œâ”€â”€ utils/
+â”œâ”€â”€ App.tsx
+â””â”€â”€ main.tsx
+```
+
+Required screens include:
+
+- Registration and login.
+- Host dashboard.
+- Session builder.
+- Poll and quiz builder.
+- Live host session.
+- Participant join screen.
+- Participant polling screen.
+- Live results.
+- Leaderboard.
+- Analytics dashboard.
+
+The frontend maintains typed API contracts, reusable components, protected routes, accessible controls, responsive layouts, and loading, empty, and error states.
+
+Server data and local UI state are managed separately.
+
+Optimistic updates must not incorrectly represent queued submissions as successfully processed responses.
+
+## 21. Analytics and Aggregation
+
+The platform supports:
+
+- Total responses per poll.
+- Option-wise vote distribution.
+- Participation rate.
+- Response-time statistics.
+- Quiz scores.
+- Leaderboard rankings.
+- Session-level analytics.
+- Filtered CSV exports.
+
+Initial analytics use PostgreSQL aggregation queries.
+
+Multi-choice percentages must clearly define their denominator because multiple options can be selected by one participant.
+
+Participation rates must use a documented eligible-participant definition.
+
+Caching and pre-aggregation are introduced only when supported by query analysis and performance measurements.
+
+## 22. Security
+
+Security measures include:
+
+- Secure password hashing.
+- JWT authentication.
+- Role-based authorization.
+- Resource ownership validation.
+- Session membership validation.
+- DTO input validation.
+- Parameterized database queries.
+- Restricted database credentials.
+- API rate limiting.
+- Configured CORS policies.
+- Environment-based secret management.
+- WebSocket room authorization.
+- Sensitive log-data redaction.
+- HTTPS and secure WebSocket transport in deployed environments.
+
+Actual security verification remains pending.
+
+## 23. Failure Handling and Recovery
+
+| Failure | Proposed Recovery |
+|---|---|
+| Kafka unavailable | Retain pending outbox events and retry, subject to design approval |
+| Consumer unavailable | Resume retained events after restart |
+| PostgreSQL unavailable | Controlled failure, pause, and recovery |
+| Duplicate Kafka event | Idempotent database processing |
+| Concurrent submission | Atomic reservation and unique constraints |
+| WebSocket disconnection | Reconnect and retrieve authoritative state |
+| Invalid event | Dead Letter Queue |
+| Service crash | Container restart and durable-state recovery |
+
+Processing status events must be recoverable. The final mechanism for reliable status propagation and missed broadcasts remains to be implemented.
+
+## 24. Health Checks and Observability
+
+Each service exposes:
+
+- `GET /health/live`
+- `GET /health/ready`
+
+Structured logs include service names, request identifiers, event identifiers, and processing durations where appropriate.
+
+Important metrics:
+
+- API throughput.
+- API error rate.
+- p50, p95, and p99 latency.
+- Kafka consumer lag.
+- Pending outbox events.
+- Retry and DLQ counts.
+- Response processing latency.
+- Active WebSocket connections.
+- Submission-to-result latency.
+
+## 25. Testing Strategy
+
+The project includes:
+
+- Unit tests.
+- API integration tests.
+- End-to-end tests.
+- Duplicate Kafka event tests.
+- Concurrent submission tests.
+- Poll closing race-condition tests.
+- Authentication and authorization tests.
+- Consumer restart tests.
+- Kafka and database failure tests.
+- WebSocket reconnection tests.
+- Load tests with at least 200 concurrent participants.
+
+Test evidence and known issues will be maintained in `docs/testing-performance-report.md`.
+
+## 26. Performance Evaluation
+
+The proposed performance testing tool is k6.
+
+Performance evaluation will measure:
+
+- Request throughput.
+- API latency.
+- p95 response time.
+- Error rate.
+- Kafka consumer lag.
+- End-to-end processing latency.
+- Final response count and duplicate prevention.
+
+**Current status:** Performance tests have not been executed.
+
+No measured throughput, latency, or reliability claims are made at this stage.
+
+## 27. Deployment Architecture
+
+The complete application will run using Docker Compose.
+
+| Component | Proposed Port |
+|---|---:|
+| React Frontend | 5173 |
+| Auth Service | 3001 |
+| Session Service | 3002 |
+| Response Service | 3003 |
+| PostgreSQL | 5432 |
+| Kafka | 9092 |
+
+PostgreSQL and Kafka use persistent volumes.
+
+Services use environment variables for configuration.
+
+The repository provides `.env.example` without actual secrets.
+
+Proposed startup command after implementation:
+
+```bash
+docker compose up --build
+```
+
+Detailed startup, migration, seed, and verification instructions will be added to `README.md`.
+
+## 28. Repository Structure
+
+```text
+real-time-live-polling-platform/
+â”œâ”€â”€ services/
+â”‚   â”œâ”€â”€ auth-service/
+â”‚   â”œâ”€â”€ session-service/
+â”‚   â””â”€â”€ response-service/
+â”œâ”€â”€ frontend/
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ requirements.md
+â”‚   â”œâ”€â”€ user-stories.md
+â”‚   â”œâ”€â”€ architecture.md
+â”‚   â”œâ”€â”€ ai-utilization-report.md
+â”‚   â””â”€â”€ testing-performance-report.md
+â”œâ”€â”€ load-tests/
+â”œâ”€â”€ postman/
+â”œâ”€â”€ compose.yaml
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ AI_LOG.md
+â””â”€â”€ README.md
+```
+
+This is the planned final repository structure.
+
+## 29. Architectural Trade-offs
+
+| Decision | Benefit | Trade-off |
+|---|---|---|
+| Three independent services | Clear responsibilities | Distributed-system complexity |
+| Single PostgreSQL instance | Simpler local infrastructure | Shared infrastructure dependency |
+| Kafka | Decoupled processing | Eventual consistency |
+| Transactional outbox | Durable submission acceptance | Additional storage and publishing logic |
+| Composite partition key | Improved workload distribution | No global poll ordering |
+| Socket.IO | Rooms and reconnection | Connection-management overhead |
+| Database aggregation | Simpler initial implementation | Potential query cost at scale |
+| No initial Redis | Reduced infrastructure complexity | Limited multi-instance coordination |
+| No initial API Gateway | Simpler implementation | Multiple frontend service endpoints |
+
+## 30. Limitations and Open Decisions
+
+- Transactional Outbox Pattern requires confirmation against the project brief.
+- Administrative permissions require clarification.
+- Final physical database schema and migration strategy remain pending.
+- API request and response contracts require detailed design.
+- Poll deletion and modification policies require finalization.
+- Reliable submission-status propagation requires implementation.
+- Retry and rate-limit values require validation.
+- Production-grade high availability is not included initially.
+- Performance and security characteristics have not yet been verified.
+- The architecture must be updated to reflect actual implementation decisions.
+
+## 31. Future Enhancements
+
+- Multi-broker Kafka deployment.
+- Horizontal service scaling.
+- Redis-backed WebSocket coordination.
+- API Gateway.
+- Advanced monitoring and distributed tracing.
+- Automated CI/CD pipelines.
+- Database replication and backup automation.
+- Evidence-based caching and pre-aggregation.
+
+## 32. Conclusion
+
+The proposed architecture provides a foundation for a reliable, maintainable, event-driven live polling platform.
+
+The design separates authentication, session management, and response processing while using PostgreSQL for relational integrity, Kafka for asynchronous communication, and Socket.IO for real-time updates.
+
+All proposed design decisions will be reviewed, implemented, tested, and updated using actual project evidence.
