@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+tmp/
+temp/
+.cache/
+
+# Database and Kafka local data
+data/
+postgres-data/
+kafka-data/
+
+# Local Docker configuration
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yml
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Load testing output
+load-tests/results/
