@@ -695,3 +695,352 @@ Refer to the following file for individual AI
 interaction records:
 
 [AI_LOG.md](../AI_LOG.md)
+
+
+# Day 3 – AI Utilization and Justification Report
+
+**Date:** December 10, 2026
+
+**Project:** Real-Time Live Polling & Feedback Platform
+
+**Phase:** PostgreSQL Database Foundation
+
+**Developer:** Aniket Gosavi
+
+**AI Tool:** OpenAI ChatGPT
+
+**Branch:** `feat/database-foundation`
+
+## 1. Objective
+
+The objective of this phase was to establish a structured, secure, testable, and reproducible PostgreSQL database foundation for the three backend services.
+
+AI was used for technical guidance, implementation assistance, code generation, troubleshooting, test preparation, and documentation.
+
+AI-generated outputs were not treated as automatically correct. Implementation results were evaluated through local execution and database verification.
+
+## 2. Areas of AI Utilization
+
+| Area | Purpose of AI Assistance | Validation Method |
+|---|---|---|
+| PostgreSQL configuration | Docker Compose configuration | Container health and database connectivity |
+| Database architecture | Schema ownership and relationships | PostgreSQL catalogue inspection |
+| TypeORM configuration | Database connection and entity configuration | Backend builds and integration tests |
+| Database entities | Column definitions and relationships | Migration execution and schema inspection |
+| Constraints | Data integrity and duplicate prevention | SQL constraint tests |
+| Indexes | Query performance considerations | EXPLAIN ANALYZE |
+| Migrations | Schema version management | Migration execution and catalogue verification |
+| Seed scripts | Reproducible development fixtures | Record counts and integrity checks |
+| Concurrency | Duplicate submission prevention | Concurrent SQL insert tests |
+| Database permissions | Least-privilege service access | Role and permission tests |
+| Integration testing | Backend and database connectivity | Jest and Supertest |
+| Troubleshooting | Development environment issues | Command execution and output inspection |
+| Documentation | Technical report preparation | Comparison with implementation evidence |
+
+## 3. Level of AI Assistance
+
+AI assistance during this phase was substantial.
+
+ChatGPT provided implementation examples, complete code drafts, PowerShell commands, SQL scripts, TypeORM entity definitions, migration guidance, automated test scripts, and documentation drafts.
+
+The developer executed commands in the local development environment, provided terminal outputs, and participated in troubleshooting.
+
+The generated implementation must continue to be reviewed and understood by the developer before final submission.
+
+AI-generated implementation is not represented as independently authored work.
+
+## 4. Significant AI-Assisted Activities
+
+The following prompt descriptions are summaries of the interactions rather than verbatim transcripts.
+
+### Activity 1: Database Architecture
+
+**Prompt summary:** Design the PostgreSQL database foundation for three independently runnable backend services.
+
+**AI output:**
+
+- Shared PostgreSQL database with separate service-owned schemas.
+- Entity and relationship definitions.
+- Database roles and permission boundaries.
+- Primary keys, foreign keys, unique constraints, and check constraints.
+
+**Design rationale:**
+
+Separate schemas provide logical ownership boundaries while maintaining relational integrity through PostgreSQL constraints.
+
+**Validation:**
+
+Schema ownership, role permissions, table relationships, and database constraints were inspected and tested.
+
+**Limitation:**
+
+A shared PostgreSQL instance introduces infrastructure coupling between services.
+
+### Activity 2: TypeORM Integration
+
+**Prompt summary:** Configure TypeORM database connectivity for all three NestJS services.
+
+**AI output:**
+
+- Environment-based database configuration.
+- TypeORM asynchronous module initialization.
+- Entity registration.
+- Database readiness checks.
+- Explicit migration configuration.
+
+**Validation:**
+
+All three services successfully built and connected to the expected database using their assigned database roles.
+
+The database integration E2E tests passed.
+
+### Activity 3: Database Constraints and Indexes
+
+**Prompt summary:** Implement and verify relational integrity, duplicate prevention, and indexes.
+
+**AI output:**
+
+- Foreign key relationships.
+- Unique constraints for event identifiers and participant responses.
+- Check constraints.
+- Query-oriented indexes.
+- SQL verification scripts.
+
+**Validation:**
+
+Database tests confirmed constraint enforcement and the presence of 18 business-table indexes.
+
+Fourteen representative SQL query execution plans were examined.
+
+**Limitation:**
+
+The initial query analysis used a small seeded dataset. Production-scale performance has not yet been established.
+
+### Activity 4: Seed Data Generation
+
+**Prompt summary:** Prepare deterministic development and testing data for users, sessions, polls, options, memberships, and responses.
+
+**AI output:**
+
+- Fixed UUID-based seed records.
+- Transactional seed scripts.
+- Environment safety checks.
+- Seed integrity verification.
+- Repeated seed execution verification script.
+
+**Validation:**
+
+A total of 112 seed records across seven business tables were verified.
+
+All ten seed integrity checks passed.
+
+**Limitation:**
+
+The separate repeated-execution fingerprint test has been prepared, but its execution results remain pending confirmation.
+
+### Activity 5: Database Concurrency Testing
+
+**Prompt summary:** Verify that simultaneous insert attempts cannot create duplicate participant responses.
+
+**AI output:**
+
+- Concurrent PowerShell jobs.
+- Independent PostgreSQL connections.
+- SQL conflict handling.
+- Duplicate detection and cleanup procedures.
+
+**Validation:**
+
+| Metric | Observed Result |
+|---|---:|
+| Concurrent insert attempts | 24 |
+| Successful inserts | 6 |
+| Duplicate inserts prevented | 18 |
+| Unexpected errors | 0 |
+
+Temporary test records were removed, and seed integrity was verified again.
+
+**Limitation:**
+
+These tests validate database-level concurrency behaviour. They do not yet validate Kafka event processing or concurrent HTTP submission APIs.
+
+### Activity 6: Backend Integration Testing
+
+**Prompt summary:** Prepare integration tests for all three backend services using an isolated PostgreSQL database.
+
+**AI output:**
+
+- Jest and Supertest test suites.
+- Database connection verification.
+- Service role verification.
+- Entity registration checks.
+- Liveness and readiness endpoint tests.
+- Structured error-response tests.
+
+**Validation:**
+
+All 24 E2E integration tests passed.
+
+All 15 unit tests also passed.
+
+### Activity 7: Consolidated Verification
+
+**Prompt summary:** Execute remaining service verification tasks together to reduce manual execution time.
+
+**AI output:**
+
+A consolidated PowerShell procedure covering builds, unit tests, linting, production dependency audits, E2E tests, seed integrity, and Git whitespace validation.
+
+**Validation:**
+
+The remaining consolidated verification completed in 68.11 seconds.
+
+All application tests passed. Git whitespace verification identified two documentation formatting issues.
+
+## 5. AI Mistakes and Corrections
+
+### Issue 1: Reserved PostgreSQL Identifier
+
+An earlier AI-assisted database role configuration used `session_user` as a role name.
+
+PostgreSQL treats `SESSION_USER` as a special SQL identifier. This caused role creation problems and an unintended role resolution during a grant operation.
+
+**Correction:**
+
+The service role was renamed to `session_service_user`.
+
+Role creation, schema ownership, and database access were subsequently verified.
+
+**Learning point:**
+
+Generated SQL identifiers must be checked against database-specific syntax and reserved identifiers.
+
+### Issue 2: Incorrect Working Directory Handling
+
+An earlier command loop used relative service paths in a way that resulted in repeated execution against the Response Service instead of independently verifying all three services.
+
+**Correction:**
+
+Absolute service paths and explicit directory handling were introduced.
+
+Subsequent builds and integration tests verified each service independently.
+
+**Learning point:**
+
+Automation scripts must validate their execution context rather than assume the current working directory.
+
+### Issue 3: Documentation Whitespace
+
+AI-assisted documentation contained trailing whitespace.
+
+Git whitespace validation detected the issue in `docs/architecture.md`.
+
+**Correction procedure:**
+
+A PowerShell whitespace cleanup procedure was provided.
+
+Final verification of the correction remains pending confirmation.
+
+**Learning point:**
+
+Generated documentation should undergo repository formatting checks before committing.
+
+### Issue 4: Verification Script Availability
+
+An attempted verification command failed because the referenced PowerShell script was not present at the expected location.
+
+The complete script and file creation instructions were subsequently provided.
+
+The exact reason for the missing file was not established.
+
+**Learning point:**
+
+Required script paths should be verified before execution.
+
+## 6. Alternative Approaches Considered
+
+| Decision | Alternative | Rationale for Selected Approach |
+|---|---|---|
+| Separate PostgreSQL schemas | Independent databases | Simpler local infrastructure and relational integrity |
+| Explicit migrations | Automatic schema synchronization | Reviewable and reproducible schema changes |
+| Database unique constraints | Application-only duplicate checks | Stronger protection against concurrent inserts |
+| Query-based aggregation | Precomputed aggregates | Lower initial implementation complexity |
+| Sequential testing | Parallel testing | Reduced resource contention on the development machine |
+| Isolated test database | Testing against development data | Protection of development records |
+
+These decisions should be reassessed when application requirements, mentor feedback, and performance measurements justify changes.
+
+## 7. Responsible AI Usage
+
+The following practices guide AI-assisted development:
+
+- Generated code must be reviewed before final submission.
+- Implementation decisions must be explainable without AI assistance.
+- Test results must be based on actual execution.
+- Credentials and production secrets must not be committed.
+- AI-generated suggestions must be validated against project requirements.
+- Known errors and limitations must be documented.
+- Unverified functionality must not be represented as completed.
+- Significant AI interactions must be recorded in `AI_LOG.md`.
+
+## 8. Verified Results
+
+| Verification Category | Result |
+|---|---|
+| Database verification tests and groups | 63/63 passed |
+| Backend unit tests | 15/15 passed |
+| Backend E2E integration tests | 24/24 passed |
+| Additional seed integrity checks | 10/10 passed |
+| Backend builds | 3/3 passed |
+| Lint errors | 0 |
+| Lint warnings | 0 |
+| Reported production dependency vulnerabilities | 0 |
+
+These results establish the verified state of the current database and backend foundation.
+
+## 9. Pending Validation
+
+The following AI-assisted outputs require additional execution evidence:
+
+- Complete migration rollback and reapplication verification.
+- Repeated seed execution and fingerprint comparison.
+- Synthetic 100,000-record index benchmark.
+- Final Git whitespace and secret protection checks.
+- Development dependency vulnerability review.
+- Independent developer review of generated implementation.
+
+Application-level Kafka processing, authentication workflows, real-time communication, and load testing remain outside the completed database foundation verification.
+
+## 10. Developer Learning and Self-Assessment
+
+The technical concepts covered during this phase include:
+
+- PostgreSQL schema ownership.
+- Relational database normalization.
+- Primary and foreign keys.
+- Unique and check constraints.
+- Database transactions.
+- Database-level concurrency control.
+- TypeORM entities and migrations.
+- Database indexing and execution plans.
+- Least-privilege database access.
+- Seed idempotency.
+- Unit and integration testing.
+
+The developer should complete the following personal assessment before final submission:
+
+- Concepts that can be explained independently: [To be completed by developer]
+- Components that can be implemented without AI: [To be completed by developer]
+- AI-generated code independently reviewed: [To be completed by developer]
+- Areas requiring additional practice: [To be completed by developer]
+- Implementation decisions personally evaluated or modified: [To be completed by developer]
+
+This section is intentionally left for the developer's own assessment rather than generating unsupported claims of independent understanding.
+
+## 11. Conclusion
+
+AI provided substantial implementation and troubleshooting assistance during the database foundation phase.
+
+Local execution and testing provided evidence for the verified implementation behaviour.
+
+The developer remains responsible for understanding the generated code, evaluating architectural decisions, addressing outstanding limitations, and demonstrating the implementation independently during the final technical evaluation.
