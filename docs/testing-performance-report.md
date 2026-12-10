@@ -608,4 +608,857 @@ event processing, concurrency, reliability, and
 performance.
 
 This report will be updated throughout development
-using actual test execution results.
+using actual test execution results
+
+---
+
+# Day 3 – PostgreSQL Database Foundation Testing
+
+**Project:** Real-Time Live Polling & Feedback Platform  
+**Developer:** Aniket Gosavi  
+**Phase:** Part 1 – Database Foundation  
+**Status:** Final verification pending
+
+## 1. Testing Objectives
+
+The database foundation testing strategy is designed to verify:
+
+- Database connectivity and availability.
+- Database schema integrity.
+- Primary and foreign key constraints.
+- Unique and check constraints.
+- Database role permissions.
+- Transactional consistency.
+- Duplicate response prevention.
+- Migration reproducibility.
+- Seed data integrity.
+- NestJS and TypeORM integration.
+- Query execution performance.
+
+## 2. Testing Environment
+
+| Component | Configuration |
+|---|---|
+| Operating System | Windows |
+| Node.js | 24.15.0 |
+| Database | PostgreSQL 17 |
+| ORM | TypeORM |
+| Backend Framework | NestJS |
+| Unit Testing | Jest |
+| Integration Testing | Supertest |
+| Database Testing | PostgreSQL SQL |
+| Automation | PowerShell |
+| Infrastructure | Docker |
+
+### Database Isolation
+
+| Configuration | Development | Testing |
+|---|---|---|
+| Database | live_polling_db | live_polling_test_db |
+| Port | 5432 | 5433 |
+| Container | live-polling-postgres | live-polling-postgres-test |
+
+Automated database tests are designed to execute against an isolated test database.
+
+## 3. Verified Development Observations
+
+The following observations were recorded during the development setup.
+
+| Test ID | Test scenario | Expected result | Observed result | Status |
+|---|---|---|---|---|
+| DEV-01 | Start PostgreSQL container | Database available | Container healthy | PASS |
+| DEV-02 | Connect Auth Service | Successful connection | Connection established | PASS |
+| DEV-03 | Connect Session Service | Successful connection | Connection established | PASS |
+| DEV-04 | Connect Response Service | Successful connection | Connection established | PASS |
+| DEV-05 | Auth database role login | Login successful | Login successful | PASS |
+| DEV-06 | Session database role login | Login successful | Login successful | PASS |
+| DEV-07 | Response database role login | Login successful | Login successful | PASS |
+| DEV-08 | Execute initial Auth migration | Users table created | Migration executed | PASS |
+| DEV-09 | Execute initial Session migration | Session tables created | Migration executed | PASS |
+| DEV-10 | Execute initial Response migration | Response tables created | Migration executed | PASS |
+
+These observations represent initial development verification, not final acceptance of the complete database foundation.
+
+## 4. Database Availability Testing
+
+### 4.1 Healthy Database
+
+All three services successfully returned healthy database readiness responses.
+
+| Service | Expected status | Observed status | Result |
+|---|---|---|---|
+| Auth Service | HTTP 200 | Healthy | PASS |
+| Session Service | HTTP 200 | Healthy | PASS |
+| Response Service | HTTP 200 | Healthy | PASS |
+
+### 4.2 Database Failure
+
+PostgreSQL was stopped to observe application behavior.
+
+| Test | Expected result | Observed result | Status |
+|---|---|---|---|
+| Auth liveness | Available | Available | PASS |
+| Session liveness | Available | Available | PASS |
+| Response liveness | Available | Available | PASS |
+| Auth readiness | HTTP 503 | HTTP 503 | PASS |
+| Session readiness | HTTP 503 | HTTP 503 | PASS |
+| Response readiness | HTTP 503 | HTTP 503 | PASS |
+
+### 4.3 Database Recovery
+
+PostgreSQL was restarted after the failure test.
+
+All three readiness endpoints subsequently reported healthy database connectivity.
+
+The exact recovery duration was not measured. Automatic reconnection behavior without application restarts requires further verification.
+
+### 4.4 Observed Database Health Indicator Timings
+
+| Service | Initial observation | After database restart |
+|---|---:|---:|
+| Auth Service | 41 ms | 29 ms |
+| Session Service | 28 ms | 31 ms |
+| Response Service | 42 ms | 21 ms |
+
+These values are individual health indicator observations. They do not represent average API latency, p95 latency, throughput, or production performance.
+
+## 5. Migration Testing
+
+The expected migration inventory consists of seven migrations.
+
+| Service | Expected migrations | Final verification |
+|---|---:|---|
+| Auth Service | 2 | Pending |
+| Session Service | 3 | Pending |
+| Response Service | 2 | Pending |
+| Total | 7 | Pending |
+
+### Migration Test Cases
+
+| Test ID | Scenario | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| MIG-01 | Initialize fresh database | Roles and schemas created | Not recorded | Pending |
+| MIG-02 | Apply Auth migrations | Auth schema available | Not recorded | Pending |
+| MIG-03 | Apply Session migrations | Session schema available | Not recorded | Pending |
+| MIG-04 | Apply Response migrations | Response schema available | Not recorded | Pending |
+| MIG-05 | Check migration history | Seven applied migrations | Not recorded | Pending |
+| MIG-06 | Rollback migrations | Reverse dependency rollback succeeds | Not recorded | Pending |
+| MIG-07 | Reapply migrations | Schema recreated successfully | Not recorded | Pending |
+
+Migration rollback testing must use a disposable isolated database.
+
+## 6. Primary Key Testing
+
+Test file: `database/tests/01-primary-key-tests.sql`
+
+| Test ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| PK-01 | Verify primary key inventory | Seven primary keys | Pending |
+| PK-02 | Insert duplicate primary key | PostgreSQL rejects insertion | Pending |
+| PK-03 | Insert null primary key | PostgreSQL rejects insertion | Pending |
+| PK-04 | Duplicate composite primary key | PostgreSQL rejects insertion | Pending |
+| PK-05 | Insert valid unique record | Insertion succeeds | Pending |
+
+Expected PostgreSQL error codes include:
+
+- 23505: Unique violation.
+- 23502: Not-null violation.
+
+## 7. Foreign Key Testing
+
+Test file: `database/tests/02-foreign-key-tests.sql`
+
+The test suite is designed to verify all nine foreign key relationships.
+
+| Scenario | Expected result | Status |
+|---|---|---|
+| Session references nonexistent host | Rejected | Pending |
+| Poll references nonexistent session | Rejected | Pending |
+| Option references nonexistent poll | Rejected | Pending |
+| Membership references nonexistent session | Rejected | Pending |
+| Membership references nonexistent user | Rejected | Pending |
+| Response references nonexistent poll | Rejected | Pending |
+| Response references nonexistent participant | Rejected | Pending |
+| Response option references nonexistent response | Rejected | Pending |
+| Response option references nonexistent option | Rejected | Pending |
+| Delete referenced parent record | Restricted | Pending |
+| Delete response with dependent options | Dependent options removed | Pending |
+
+Expected PostgreSQL foreign key violation code: 23503.
+
+The prepared suite contains 15 checks, including relationship inventory and deletion behavior.
+
+## 8. Unique Constraint Testing
+
+Test file: `database/tests/03-unique-constraint-tests.sql`
+
+| Scenario | Expected result | Status |
+|---|---|---|
+| Duplicate user email | Rejected | Pending |
+| Duplicate session join code | Rejected | Pending |
+| Duplicate session membership | Rejected | Pending |
+| Duplicate response event identifier | Rejected | Pending |
+| Duplicate poll-participant response | Rejected | Pending |
+| Valid distinct record | Accepted | Pending |
+
+The prepared suite contains seven checks, including constraint inventory verification.
+
+Database uniqueness is required because application-level duplicate checks alone cannot guarantee correctness under concurrent requests.
+
+## 9. Check Constraint Testing
+
+Test file: `database/tests/04-check-constraint-tests.sql`
+
+| Scenario | Expected result | Status |
+|---|---|---|
+| Negative poll points | Rejected | Pending |
+| Invalid poll position | Rejected | Pending |
+| Non-quiz poll with positive points | Rejected | Pending |
+| Invalid rating range | Rejected | Pending |
+| Missing required rating boundaries | Rejected | Pending |
+| Rating boundaries on non-rating poll | Rejected | Pending |
+| Invalid option position | Rejected | Pending |
+| Negative response score | Rejected | Pending |
+| Simultaneous text and rating answers | Rejected | Pending |
+| Valid constraint-compliant records | Accepted | Pending |
+
+Expected PostgreSQL check violation code: 23514.
+
+The prepared suite contains 13 checks.
+
+## 10. Database Permission Testing
+
+Test file: `database/tests/05-permission-tests.sql`
+
+| Permission scenario | Expected result | Status |
+|---|---|---|
+| Service roles have no superuser privilege | Restricted | Pending |
+| Auth role accesses owned schema | Allowed | Pending |
+| Session role accesses owned schema | Allowed | Pending |
+| Response role accesses owned schema | Allowed | Pending |
+| Unauthorized schema creation | Denied | Pending |
+| Session role reads password hashes | Denied | Pending |
+| Response role reads password hashes | Denied | Pending |
+| Required foreign key reference privileges | Allowed | Pending |
+| Limited poll metadata access | Allowed | Pending |
+| Unauthorized cross-schema writes | Denied | Pending |
+
+Expected PostgreSQL insufficient privilege code: 42501.
+
+The prepared permission suite contains 11 checks.
+
+Initial development role login and schema ownership observations were successful. The complete permission suite requires separate execution.
+
+## 11. Transaction Testing
+
+Test file: `database/tests/06-transaction-tests.sql`
+
+| Test ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| TX-01 | Valid response and option insertion | Both operations succeed within transaction | Pending |
+| TX-02 | Invalid dependent option insertion | Transaction rolled back | Pending |
+| TX-03 | Duplicate event insertion | No partial response persisted | Pending |
+| TX-04 | Simulated cross-schema operation failure | Related changes rolled back | Pending |
+| TX-05 | Savepoint rollback | Earlier valid changes preserved within transaction | Pending |
+| TX-06 | Verify baseline dataset | Original seed data remains unchanged | Pending |
+
+The tests focus on transactional consistency and rollback behavior.
+
+They do not independently establish crash durability or Kafka offset consistency.
+
+## 12. Seed Data Testing
+
+### 12.1 Expected Dataset
+
+| Entity | Expected records | Actual records | Status |
+|---|---:|---|---|
+| Users | 13 | Not recorded | Pending |
+| Sessions | 3 | Not recorded | Pending |
+| Polls | 6 | Not recorded | Pending |
+| Options | 16 | Not recorded | Pending |
+| Session participants | 20 | Not recorded | Pending |
+| Responses | 30 | Not recorded | Pending |
+| Response options | 24 | Not recorded | Pending |
+| Total | 112 | Not recorded | Pending |
+
+### 12.2 Seed Integrity
+
+Test file: `database/tests/verify-seed.sql`
+
+The integrity checks cover:
+
+- Expected record counts.
+- Valid host roles.
+- Valid participant roles.
+- Response membership consistency.
+- Selected option ownership.
+- Poll lifecycle consistency.
+- Rating boundaries.
+- Submission timestamps.
+- Quiz score correctness.
+- Answer format consistency.
+
+### 12.3 Seed Idempotency
+
+Script: `scripts/test-seed-idempotency.ps1`
+
+The script is designed to execute the seed process repeatedly and compare record counts and dataset fingerprints.
+
+Expected result: repeated execution does not introduce duplicate records or unexpected modifications.
+
+Actual result: pending execution.
+
+## 13. Database Concurrency Testing
+
+Test script: `database/tests/08-concurrency-tests.ps1`
+
+The concurrency test design uses independent PostgreSQL connections and approximately synchronized insertion attempts.
+
+| Test ID | Scenario | Attempts | Expected insertions | Expected duplicates | Status |
+|---|---|---:|---:|---:|---|
+| CC-01 | Same participant, same poll, different event IDs | 10 | 1 | 9 | Pending |
+| CC-02 | Same participant, same poll, same event ID | 10 | 1 | 9 | Pending |
+| CC-03 | Different participants, same poll | 4 | 4 | 0 | Pending |
+| CC-04 | Remove temporary test records | N/A | N/A | N/A | Pending |
+| CC-05 | Verify original seed integrity | N/A | N/A | N/A | Pending |
+
+The concurrency tests are designed to verify database-level duplicate prevention.
+
+### Limitations
+
+- These tests execute direct SQL operations.
+- They do not exercise the future response submission API.
+- They do not exercise Kafka producer or consumer behavior.
+- The second scenario exercises both response uniqueness constraints.
+- They do not represent 200 concurrent application users.
+- No production throughput or latency claims can be made from these tests.
+
+## 14. Index and Query Performance Testing
+
+Test file: `database/tests/07-index-analysis.sql`
+
+The expected business index inventory consists of 18 indexes.
+
+| Index category | Expected count | Actual count |
+|---|---:|---|
+| Primary Key indexes | 7 | Pending |
+| Unique constraint indexes | 5 | Pending |
+| Explicit indexes | 6 | Pending |
+| Total | 18 | Pending |
+
+### 14.1 Query Analysis
+
+The prepared analysis covers:
+
+| Query ID | Query purpose |
+|---|---|
+| Q-01 | User email lookup |
+| Q-02 | Host session dashboard |
+| Q-03 | Session join code lookup |
+| Q-04 | Session status filtering |
+| Q-05 | Ordered poll retrieval |
+| Q-06 | Ordered option retrieval |
+| Q-07 | Duplicate participant response lookup |
+| Q-08 | Duplicate event lookup |
+| Q-09 | Participant response history |
+| Q-10 | Poll option distribution |
+| Q-11 | Quiz leaderboard |
+| Q-12 | Participation rate |
+| Q-13 | Average response delay |
+| Q-14 | Average rating |
+
+PostgreSQL execution plans are inspected using:
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+```
+
+Measurements to record:
+
+- Planning time.
+- Execution time.
+- Scan type.
+- Estimated and actual rows.
+- Buffer usage.
+- Sorting and aggregation operations.
+
+Actual execution plan observations remain pending.
+
+### 14.2 Synthetic Index Benchmark
+
+The benchmark design uses a temporary table containing 100,000 synthetic records.
+
+The same email lookup query is executed before and after creating an email index.
+
+| Metric | Without index | With index |
+|---|---|---|
+| Execution time – Run 1 | Pending | Pending |
+| Execution time – Run 2 | Pending | Pending |
+| Execution time – Run 3 | Pending | Pending |
+| Average execution time | Pending | Pending |
+| Scan type | Pending | Pending |
+| Buffer usage | Pending | Pending |
+
+Performance improvement will be calculated using actual measurements.
+
+```text
+Improvement (%) =
+(Baseline Time - Optimized Time)
+/
+Baseline Time × 100
+```
+
+This benchmark demonstrates index behavior on synthetic data. It does not establish production application performance.
+
+## 15. NestJS Unit Testing
+
+The existing backend foundation unit tests are retained.
+
+| Service | Expected tests | Day 3 actual result | Status |
+|---|---:|---|---|
+| Auth Service | 5 | Not recorded | Pending |
+| Session Service | 5 | Not recorded | Pending |
+| Response Service | 5 | Not recorded | Pending |
+| Total | 15 | Not recorded | Pending |
+
+The earlier backend foundation milestone recorded 15 passing unit tests. They must be rerun after database integration.
+
+## 16. NestJS Database Integration Testing
+
+Each service has eight prepared E2E tests.
+
+Test file: `test/app.e2e-spec.ts`
+
+| Test ID | Test scenario | Expected result |
+|---|---|---|
+| E2E-01 | Root API | HTTP 200 |
+| E2E-02 | Liveness endpoint | Service available |
+| E2E-03 | Database readiness | Database connection healthy |
+| E2E-04 | Unknown API route | Structured HTTP 404 |
+| E2E-05 | TypeORM initialization | DataSource initialized |
+| E2E-06 | Database identity | Expected database and role |
+| E2E-07 | Entity registration | Expected service entities |
+| E2E-08 | Database table access | Owned tables query successfully |
+
+### Service-Level Results
+
+| Service | Expected tests | Actual passed | Status |
+|---|---:|---|---|
+| Auth Service | 8 | Not recorded | Pending |
+| Session Service | 8 | Not recorded | Pending |
+| Response Service | 8 | Not recorded | Pending |
+| Total | 24 | Not recorded | Pending |
+
+Execution command:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-e2e.ps1
+```
+
+The test configuration guards require the isolated test database on port 5433.
+
+## 17. Build and Code Quality Verification
+
+| Service | Build | Unit tests | Lint | Production audit |
+|---|---|---|---|---|
+| Auth Service | Pending | Pending | Pending | Pending |
+| Session Service | Pending | Pending | Pending | Pending |
+| Response Service | Pending | Pending | Pending | Pending |
+
+Initial TypeORM installation builds completed successfully across the three services.
+
+Production dependency audits at that stage reported zero vulnerabilities. Development dependency audits reported vulnerabilities requiring further review.
+
+The final dependency state must be audited again before reporting current results.
+
+## 18. Issues Encountered During Development
+
+| Issue | Cause | Resolution or next action |
+|---|---|---|
+| Docker Engine unavailable | Docker Desktop not running | Start Docker Desktop and verify engine availability |
+| PostgreSQL role creation error | Reserved session_user identifier | Use session_service_user |
+| Service port conflict | Existing process occupying port 3002 | Identify existing process and verify intended service instance |
+| Incorrect service build loop | Working directory was not restored correctly | Use absolute service paths and directory restoration |
+| Database readiness failure | PostgreSQL intentionally stopped | Restart PostgreSQL and verify readiness |
+| E2E execution script missing | scripts/test-e2e.ps1 was not present | Prepare and save the required script |
+
+The E2E script correction has been provided, but successful execution has not yet been recorded.
+
+## 19. Final Verification Automation
+
+Script: `scripts/verify-database.ps1`
+
+The centralized verification script is designed to execute 30 verification checks covering:
+
+- Required project files.
+- Docker and PostgreSQL availability.
+- Migration history counts.
+- Business table inventory.
+- Seed integrity.
+- Database constraints.
+- Database permissions.
+- Transaction behavior.
+- Index analysis.
+- Concurrent insertions.
+- Backend builds.
+- Unit tests.
+- Lint checks.
+- Production dependency audits.
+- E2E tests.
+- Selected Git secret protection checks.
+- Git diff whitespace checks.
+
+Execution command:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-database.ps1
+```
+
+### Final Verification Result
+
+| Metric | Result |
+|---|---|
+| Expected verification checks | 30 |
+| Actual passed checks | Not recorded |
+| Actual failed checks | Not recorded |
+| Execution duration | Not recorded |
+| Overall result | Pending |
+
+Migration rollback, migration reapplication, and seed idempotency require separate verification.
+
+The script does not constitute a complete repository security audit.
+
+## 20. Application Load Testing
+
+Application load testing will be performed after the response submission API, Kafka processing, and real-time result delivery are implemented.
+
+The planned load testing target is at least 200 concurrent participants.
+
+| Metric | Actual result |
+|---|---|
+| Concurrent participants | Not measured |
+| Requests per second | Not measured |
+| Successful submissions | Not measured |
+| Error rate | Not measured |
+| Average API latency | Not measured |
+| p95 API latency | Not measured |
+| Kafka consumer lag | Not measured |
+| Response processing delay | Not measured |
+| Real-time result delivery latency | Not measured |
+
+No load testing results are claimed during the database foundation phase.
+
+## 21. Evidence Collection
+
+The following evidence must be retained after actual test execution:
+
+- Migration execution output.
+- Migration rollback and reapplication output.
+- Seed integrity results.
+- Seed idempotency results.
+- SQL constraint test output.
+- Database permission test output.
+- Concurrency test output.
+- Query execution plans.
+- Synthetic index benchmark measurements.
+- Jest unit test summaries.
+- NestJS E2E test summaries.
+- Build and lint results.
+- Dependency audit results.
+- Final verification summary.
+
+Evidence must not contain database passwords, access tokens, or other sensitive credentials.
+
+## 22. Testing Summary
+
+| Test category | Prepared cases or groups | Final status |
+|---|---:|---|
+| Primary Key tests | 5 | Pending |
+| Foreign Key tests | 15 | Pending |
+| Unique constraint tests | 7 | Pending |
+| Check constraint tests | 13 | Pending |
+| Permission tests | 11 | Pending |
+| Transaction tests | 6 | Pending |
+| Index inventory assertion | 1 | Pending |
+| Concurrency tests | 5 | Pending |
+| NestJS unit tests | 15 | Pending |
+| NestJS E2E tests | 24 | Pending |
+| Total | 102 | Pending |
+
+The total combines prepared test cases and verification groups. It is not a count of successfully executed tests.
+
+Additional migration, seed, query analysis, benchmark, and automation checks are reported separately to avoid misleading double counting.
+
+## 23. Conclusion
+
+Initial PostgreSQL connectivity, service database role login, initial schema migrations, and database health monitoring have been verified during development.
+
+A comprehensive database foundation testing strategy has been prepared to evaluate integrity, security, concurrency, transaction behavior, and service integration.
+
+Final acceptance remains pending until the complete verification suite has been executed and actual results have been recorded.
+
+Performance conclusions will only be made using measured and reproducible evidence. 
+
+# Day 3 – Database Foundation Verification Results
+
+**Date:** December 10, 2026
+
+**Phase:** Part 1 – PostgreSQL Database Foundation
+
+**Developer:** Aniket Gosavi
+
+**Branch:** `feat/database-foundation`
+
+## 1. Verification Summary
+
+The database foundation was verified using PostgreSQL integration tests, constraint validation, permission checks, concurrency tests, NestJS unit tests, and end-to-end integration tests.
+
+Testing was performed against an isolated PostgreSQL test database to protect development data.
+
+| Test Category | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Primary key tests | 5 | 5 | 0 |
+| Foreign key tests | 15 | 15 | 0 |
+| Unique constraint tests | 7 | 7 | 0 |
+| Check constraint tests | 13 | 13 | 0 |
+| Permission tests | 11 | 11 | 0 |
+| Transaction tests | 6 | 6 | 0 |
+| Index analysis group | 1 | 1 | 0 |
+| Concurrency test groups | 5 | 5 | 0 |
+| Unit tests | 15 | 15 | 0 |
+| E2E integration tests | 24 | 24 | 0 |
+| **Total** | **102** | **102** | **0** |
+
+The total combines individual tests and database verification groups. It does not represent 102 independent application-level automated tests.
+
+An additional 10 seed integrity checks passed.
+
+## 2. Backend Service Verification
+
+| Verification | Auth Service | Session Service | Response Service |
+|---|---|---|---|
+| TypeScript build | PASS | PASS | PASS |
+| Unit tests | 5/5 | 5/5 | 5/5 |
+| E2E tests | 8/8 | 8/8 | 8/8 |
+| Lint errors | 0 | 0 | 0 |
+| Lint warnings | 0 | 0 | 0 |
+| Production dependency vulnerabilities reported | 0 | 0 | 0 |
+
+Production dependency audits were executed using:
+
+```bash
+npm audit --omit=dev
+```
+
+These results do not guarantee the absence of undiscovered vulnerabilities or development dependency vulnerabilities.
+
+## 3. Unit Test Execution Results
+
+| Service | Test Suites | Tests Passed | Execution Time |
+|---|---:|---:|---:|
+| Auth Service | 2 | 5 | 3.880 s |
+| Session Service | 2 | 5 | 3.158 s |
+| Response Service | 2 | 5 | 3.529 s |
+| Total | 6 | 15 | 10.567 s |
+
+Unit tests cover the application controller and common DTO validation behaviour, including invalid email addresses, short passwords, and unexpected request properties.
+
+## 4. End-to-End Integration Testing
+
+Each backend service successfully passed the following eight integration tests:
+
+1. Root API returns HTTP 200.
+2. Liveness endpoint returns the expected service status.
+3. Readiness endpoint confirms database connectivity.
+4. Unknown API route returns a structured HTTP 404 response.
+5. TypeORM DataSource initializes successfully.
+6. Application connects using the expected database and database role.
+7. All expected service entities are registered.
+8. Application can query its owned business tables.
+
+| Service | Tests Passed | Execution Time |
+|---|---:|---:|
+| Auth Service | 8/8 | 5.262 s |
+| Session Service | 8/8 | 5.996 s |
+| Response Service | 8/8 | 3.971 s |
+| Total | 24/24 | 15.229 s |
+
+These tests validate the backend and database foundation. Authentication workflows, poll submission APIs, Kafka processing, and real-time communication require additional testing after implementation.
+
+## 5. Database Concurrency Results
+
+Concurrent database insert attempts were executed using separate PostgreSQL connections.
+
+| Scenario | Attempts | Inserted | Duplicates Prevented | Errors |
+|---|---:|---:|---:|---:|
+| Same participant and poll | 10 | 1 | 9 | 0 |
+| Same event and participant | 10 | 1 | 9 | 0 |
+| Different participants | 4 | 4 | 0 | 0 |
+| Total | 24 | 6 | 18 | 0 |
+
+Additional verification confirmed that temporary concurrency records were removed and the original seed data remained valid.
+
+These results demonstrate database-level duplicate prevention through unique constraints and conflict handling.
+
+They do not yet demonstrate Kafka consumer idempotency or concurrent HTTP request handling.
+
+## 6. Database Index Analysis
+
+A total of 18 business-table indexes were verified.
+
+Fourteen representative SQL queries were analysed using:
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+```
+
+| Query | Execution Time |
+|---|---:|
+| User email lookup | 0.045 ms |
+| Host dashboard | 0.620 ms |
+| Session join code lookup | 0.025 ms |
+| Session status filtering | 0.022 ms |
+| Poll ordering | 0.056 ms |
+| Option ordering | 0.036 ms |
+| Duplicate participant response lookup | 0.028 ms |
+| Event ID lookup | 0.021 ms |
+| Participant response history | 0.035 ms |
+| Option distribution | 0.136 ms |
+| Quiz leaderboard | 0.571 ms |
+| Participation rate | 2.578 ms |
+| Response delay analysis | 0.331 ms |
+| Rating aggregation | 0.049 ms |
+
+These measurements were obtained using a small seeded dataset.
+
+The participation-rate query had the highest observed execution time among these queries. Its join strategy should be reassessed using a larger representative dataset.
+
+The reported values are individual SQL execution measurements, not average API latency or production performance guarantees.
+
+## 7. Seed Data Integrity
+
+| Table | Verified Record Count |
+|---|---:|
+| Users | 13 |
+| Sessions | 3 |
+| Polls | 6 |
+| Options | 16 |
+| Session participants | 20 |
+| Responses | 30 |
+| Response options | 24 |
+| Total | 112 |
+
+All ten seed integrity checks passed:
+
+- Record counts
+- Host roles
+- Participant roles
+- Session membership
+- Selected option relationships
+- Draft poll validation
+- Rating validation
+- Response timestamps
+- Quiz scoring
+- Answer format
+
+The final integrity check confirmed that the original seed dataset remained valid after concurrency and backend integration testing.
+
+## 8. Database Availability Testing
+
+Database availability was manually verified by stopping and restarting PostgreSQL.
+
+Observed behaviour:
+
+- Liveness endpoints remained available during the database outage.
+- Readiness endpoints returned HTTP 503 while PostgreSQL was unavailable.
+- Readiness endpoints reported healthy database connectivity after PostgreSQL restarted.
+
+This demonstrates the distinction between application liveness and dependency readiness.
+
+Automated recovery testing and recovery-time measurements remain future work.
+
+## 9. Execution Environment
+
+| Component | Configuration |
+|---|---|
+| Operating system | Windows |
+| Runtime | Node.js 24.15.0 |
+| Package manager | npm 11.12.1 |
+| Database | PostgreSQL 17 |
+| Container runtime | Docker Desktop |
+| Database integration | TypeORM |
+| Test framework | Jest and Supertest |
+| Total system RAM observed | 7.78 GB |
+| Available RAM observed | 0.57 GB |
+
+Sequential testing was selected to reduce resource contention on the development machine.
+
+The consolidated remaining verification run completed in 68.11 seconds. This duration includes service checks, E2E tests, seed verification, and Git checks. It is not an application load-test result.
+
+## 10. Issues Identified During Verification
+
+### Issue 1: Interrupted Consolidated Verification
+
+The initial verification output stopped during the Session Service build.
+
+The exact cause was not established.
+
+The Session Service build was subsequently executed independently and completed successfully. The remaining service checks were then executed using a consolidated sequential testing procedure.
+
+### Issue 2: Documentation Whitespace
+
+Git whitespace validation identified trailing spaces in `docs/architecture.md` at lines 855 and 863.
+
+This was a documentation formatting issue rather than an application or database failure.
+
+A whitespace correction procedure was prepared. Final verification of the correction is pending confirmation.
+
+### Issue 3: Experimental VM Modules Warning
+
+Jest displayed an experimental VM Modules warning during test execution.
+
+The warning did not prevent successful completion of the unit or E2E test suites.
+
+Runtime and testing-tool compatibility should continue to be monitored.
+
+## 11. Additional Verification Status
+
+| Verification | Status |
+|---|---|
+| Migration application, rollback and reapplication | Script prepared; execution results pending |
+| Repeated seed execution and data fingerprint comparison | Script prepared; execution results pending |
+| Synthetic 100,000-record index benchmark | SQL prepared; execution results pending |
+| Final Git whitespace verification | Pending confirmation |
+| Final Git secret protection verification | Pending confirmation |
+| Development dependency vulnerability review | Pending |
+
+Actual results will be recorded after the corresponding checks are executed and verified.
+
+## 12. Performance Testing Limitations
+
+The current verification covers the database and backend foundation.
+
+The following application-level performance measurements are not yet available:
+
+- HTTP request throughput
+- HTTP response latency percentiles
+- Concurrent participant submission performance
+- Kafka producer and consumer throughput
+- Kafka consumer lag
+- Real-time result delivery latency
+- Application error rate under load
+- Performance with 200 or more concurrent participants
+
+These measurements will be collected after the required application workflows are implemented.
+
+No estimated or fabricated load-testing results are presented as measured evidence.
+
+## 13. Conclusion
+
+The PostgreSQL database foundation and all three NestJS backend services successfully passed the executed database, unit, and integration tests.
+
+The verified results include 102 tests and verification groups, together with 10 additional seed integrity checks.
+
+The current implementation provides a tested foundation for authentication, session management, poll management, response processing, and analytics.
+
+Remaining migration, seed idempotency, benchmark, and repository checks must be verified before declaring all Day 3 acceptance criteria complete.

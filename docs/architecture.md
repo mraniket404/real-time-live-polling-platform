@@ -1,4 +1,4 @@
-﻿# System Architecture & Technical Design
+# System Architecture & Technical Design
 
 ## Real-Time Live Polling & Feedback Platform
 
@@ -853,3 +853,402 @@ The proposed architecture provides a foundation for a reliable, maintainable, ev
 The design separates authentication, session management, and response processing while using PostgreSQL for relational integrity, Kafka for asynchronous communication, and Socket.IO for real-time updates.
 
 All proposed design decisions will be reviewed, implemented, tested, and updated using actual project evidence.
+
+
+
+---
+
+# 33. Database Foundation Implementation Update
+
+**Phase:** Part 1 – Database Foundation
+**Status:** Implementation in progress; final verification pending
+
+## 33.1 Updated System Architecture
+
+The database foundation extends the three independently runnable NestJS services with PostgreSQL persistence using TypeORM.
+
+```mermaid
+flowchart TD
+    FE[React Frontend - Planned]
+
+    AUTH[Auth Service - Port 3001]
+    SESSION[Session Service - Port 3002]
+    RESPONSE[Response Service - Port 3003]
+
+    KAFKA[Apache Kafka - Planned]
+    WS[WebSocket Gateway - Planned]
+
+    FE --> AUTH
+    FE --> SESSION
+    FE --> RESPONSE
+
+    SESSION -.-> KAFKA
+    KAFKA -.-> RESPONSE
+    RESPONSE -.-> WS
+    WS -.-> FE
+
+    subgraph PG[PostgreSQL 17]
+        AS[Auth Schema]
+        SS[Session Schema]
+        RS[Response Schema]
+    end
+
+    AUTH --> AS
+    SESSION --> SS
+    RESPONSE --> RS
+```
+
+The database connectivity layer has been introduced across all three services. Authentication, polling business logic, Kafka processing, frontend integration, and WebSocket communication remain subsequent implementation milestones.
+
+## 33.2 Service Infrastructure
+
+| Component | Technology | Port | Status |
+|---|---|---|---|
+| Auth Service | NestJS and TypeORM | 3001 | Foundation implemented |
+| Session Service | NestJS and TypeORM | 3002 | Foundation implemented |
+| Response Service | NestJS and TypeORM | 3003 | Foundation implemented |
+| Development Database | PostgreSQL 17 | 5432 | Connectivity verified |
+| Test Database | PostgreSQL 17 | 5433 | Verification pending |
+| Frontend | React and TypeScript | 5173 | Planned |
+| Event Broker | Apache Kafka | 9092 | Planned |
+| Real-Time Gateway | Socket.IO | 3003 | Planned |
+
+## 33.3 Database Deployment Architecture
+
+PostgreSQL runs inside a Docker container using the PostgreSQL 17 image.
+
+Development container configuration:
+
+- Container name: `live-polling-postgres`
+- Database name: `live_polling_db`
+- Host binding: `127.0.0.1:5432`
+- Persistent storage: Docker named volume
+- Health monitoring: `pg_isready`
+- Restart policy: `unless-stopped`
+- Network: `polling-network`
+
+The localhost port binding prevents direct exposure of PostgreSQL to external network interfaces.
+
+The NestJS services currently run as local Node.js processes. Complete application containerization will be implemented during the deployment milestone.
+
+## 33.4 Database Ownership and Service Boundaries
+
+The current design uses one physical PostgreSQL database with three service-owned schemas.
+
+```mermaid
+flowchart LR
+    A[Auth Service] --> AU[auth_user]
+    S[Session Service] --> SU[session_service_user]
+    R[Response Service] --> RU[response_user]
+
+    subgraph DB[live_polling_db]
+        AS[auth schema]
+        SS[session schema]
+        RS[response schema]
+    end
+
+    AU --> AS
+    SU --> SS
+    RU --> RS
+
+    SU -. Limited references .-> AS
+    RU -. Limited references .-> AS
+    RU -. Restricted access .-> SS
+```
+
+Each service connects using its own database role.
+
+Cross-schema permissions are explicitly granted where required for referential integrity or limited data access.
+
+The session and response services must not have access to user password hashes.
+
+This approach provides logical separation rather than complete physical database independence.
+
+## 33.5 Implemented Database Entities
+
+| Service | Entity | Database table |
+|---|---|---|
+| Auth | User | auth.users |
+| Session | Session | session.sessions |
+| Session | Poll | session.polls |
+| Session | Option | session.options |
+| Session | SessionParticipant | session.session_participants |
+| Response | Response | response.responses |
+| Response | ResponseOption | response.response_options |
+
+Detailed column definitions, relationships, constraints, and indexing decisions are documented in `docs/database-design.md`.
+
+Submission request tracking and transactional outbox entities are not part of the current seven-table foundation. Their implementation remains subject to architecture review.
+
+## 33.6 TypeORM Configuration
+
+Each service contains an independent database configuration module.
+
+```text
+src/
+├── config/
+│   └── database.config.ts
+├── database/
+│   ├── data-source.ts
+│   ├── migrations/
+│   └── seeds/
+└── app.module.ts
+```
+
+The database configuration is loaded through NestJS ConfigService.
+
+Required environment variables:
+
+| Variable | Purpose |
+|---|---|
+| DB_HOST | PostgreSQL hostname |
+| DB_PORT | PostgreSQL port |
+| DB_NAME | Database name |
+| DB_USERNAME | Service database role |
+| DB_PASSWORD | Service database password |
+| DB_SCHEMA | Service-owned schema |
+
+The TypeORM configuration uses:
+
+- PostgreSQL database driver.
+- Automatic entity registration through feature modules.
+- Disabled automatic schema synchronization.
+- Environment-based credentials.
+- Connection retry configuration.
+- Disabled default query logging.
+
+Schema modifications are managed through migrations rather than automatic synchronization.
+
+## 33.7 Database Initialization and Migrations
+
+The database initialization design uses:
+
+```text
+database/init/01-initialize-database.sh
+```
+
+The initialization script is responsible for creating service roles, schemas, and initial schema permissions.
+
+PostgreSQL initialization scripts execute when a new database volume is initialized. They do not automatically re-execute against an existing populated volume.
+
+TypeORM migrations then create the business tables, constraints, indexes, and additional permissions.
+
+Migration dependency order:
+
+```mermaid
+flowchart TD
+    A[PostgreSQL Initialization]
+    B[Auth Migrations]
+    C[Session Migrations]
+    D[Response Migrations]
+    E[Development Seed Data]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+Migration rollback must follow the reverse dependency order.
+
+| Service | Expected migrations |
+|---|---:|
+| Auth Service | 2 |
+| Session Service | 3 |
+| Response Service | 2 |
+| Total | 7 |
+
+The three initial schema migrations were executed during development. The complete migration inventory and clean-environment reproducibility require final verification.
+
+## 33.8 Database Integrity and Concurrency
+
+The database design includes the following expected integrity mechanisms:
+
+| Mechanism | Expected count |
+|---|---:|
+| Primary Keys | 7 |
+| Foreign Keys | 9 |
+| Unique Constraints | 5 |
+| Check Constraints | 7 |
+| Business Indexes | 18 |
+
+Duplicate response persistence is prevented through the composite unique constraint on poll_id and participant_id.
+
+Duplicate event persistence is prevented through a unique event_id constraint.
+
+The future Kafka consumer will use transactional insertion and conflict handling to support idempotent processing.
+
+```mermaid
+flowchart TD
+    A[Kafka Response Event]
+    B[Begin Database Transaction]
+    C[Attempt Response Insert]
+    D{New Response?}
+    E[Persist Selected Options and Score]
+    F[Validate Conflict and Duplicate Identity]
+    G[Commit Transaction]
+    H[Commit Kafka Offset]
+    I[Handle Processing Failure]
+
+    A --> B
+    B --> C
+    C --> D
+    D -->|Yes| E
+    D -->|No| F
+    E --> G
+    F -->|Valid Duplicate| G
+    F -->|Unexpected Conflict| I
+    G --> H
+```
+
+This diagram represents the proposed consumer implementation, not an already implemented Kafka workflow.
+
+## 33.9 Database Health Monitoring
+
+Each service exposes two health endpoints.
+
+| Endpoint | Responsibility |
+|---|---|
+| GET /health/live | Application liveness |
+| GET /health/ready | Database-dependent readiness |
+
+The readiness endpoint uses NestJS Terminus and the TypeORM database health indicator.
+
+Development observations:
+
+- All three services successfully connected to PostgreSQL.
+- Readiness reported a healthy database connection.
+- Stopping PostgreSQL caused readiness endpoints to return HTTP 503.
+- Application liveness remained available.
+- Readiness returned to a healthy state after PostgreSQL restarted.
+
+These observations demonstrate basic dependency health monitoring. Automated outage testing and recovery-time measurements remain pending.
+
+## 33.10 Development and Test Isolation
+
+The testing design uses a separate PostgreSQL container and database.
+
+| Environment | Database | Port |
+|---|---|---:|
+| Development | live_polling_db | 5432 |
+| Testing | live_polling_test_db | 5433 |
+
+Automated database tests must execute against the isolated test environment.
+
+E2E tests include database configuration guards to reduce the risk of connecting to the development database accidentally.
+
+The proposed testing workflow includes:
+
+- Database constraint verification.
+- Schema permission verification.
+- Transaction rollback tests.
+- Seed integrity verification.
+- Concurrent duplicate insertion tests.
+- Query execution plan analysis.
+- NestJS and TypeORM integration tests.
+
+## 33.11 Database Seed Architecture
+
+Seed scripts are organized by service ownership.
+
+```mermaid
+flowchart LR
+    A[Auth Seed]
+    B[Session Seed]
+    C[Response Seed]
+
+    A --> B
+    B --> C
+```
+
+The expected development dataset contains 112 records across seven business tables.
+
+Fixed identifiers are used to support repeatable fixture creation and relationship consistency.
+
+Seed responses are synthetic fixtures inserted directly into the database. They are not evidence of Kafka processing or production traffic.
+
+Seed execution, idempotency, and integrity must be verified before reporting successful results.
+
+## 33.12 Query Performance Strategy
+
+The initial performance strategy uses PostgreSQL indexes and relational aggregation queries.
+
+Query execution plans are evaluated using:
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+```
+
+The analysis considers:
+
+- Estimated and actual row counts.
+- Sequential and index scans.
+- Query planning time.
+- Query execution time.
+- Buffer usage.
+- Aggregation and sorting operations.
+
+The initial dataset is too small to establish production-scale query performance.
+
+Redis caching, additional indexes, and pre-aggregated analytics tables will only be introduced when justified by realistic measurements.
+
+## 33.13 Security Considerations
+
+The database foundation incorporates the following security design decisions:
+
+- Separate database credentials per service.
+- Restricted schema access.
+- Limited cross-schema permissions.
+- Environment-based configuration.
+- Localhost-bound database ports.
+- Password hashing for seed users.
+- Git exclusion of local credentials.
+- Disabled automatic schema synchronization.
+
+Current database roles also own their service schemas. Separating migration credentials from runtime credentials is a future production security improvement.
+
+## 33.14 Architecture Decision Record
+
+| Decision | Selected approach | Justification |
+|---|---|---|
+| Database | PostgreSQL | Relational integrity and transactional consistency |
+| Database access | TypeORM | NestJS integration and typed entity mapping |
+| Service isolation | Separate schemas | Explicit ownership with reduced development complexity |
+| Identifiers | UUID | Independent identifier generation |
+| Schema management | Migrations | Reproducible and version-controlled changes |
+| Duplicate prevention | Unique constraints | Database-level concurrency protection |
+| Testing isolation | Separate database container | Protect development records |
+| Initial analytics | SQL aggregation | Avoid premature infrastructure complexity |
+| Caching | Deferred | Require performance evidence before introduction |
+
+## 33.15 Current Architecture Limitations
+
+- All service schemas share a single PostgreSQL instance.
+- Physical database high availability is not implemented.
+- Runtime and migration database roles are not separated.
+- Cross-schema analytics access requires further design.
+- Application-level business validation is not yet implemented.
+- Authentication and authorization remain pending.
+- Kafka integration and asynchronous response processing remain pending.
+- Real-time communication and frontend implementation remain pending.
+- Complete migration, seed, and database test verification remains pending.
+- Performance under 200 or more concurrent participants has not been measured.
+
+## 33.16 Next Implementation Milestone
+
+The next implementation milestone is Authentication and Role-Based Access Control.
+
+Planned responsibilities:
+
+- User registration.
+- User login.
+- Secure password hashing.
+- JWT access token generation.
+- JWT verification.
+- Authentication guards.
+- Role-based authorization guards.
+- Protected user profile endpoint.
+- Authentication API documentation.
+- Authentication unit and integration tests.
+
+The authentication implementation will build on the existing Auth Service and PostgreSQL users entity.

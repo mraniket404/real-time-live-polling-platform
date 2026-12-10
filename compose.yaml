@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: live-polling-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Database name is required}
+      POSTGRES_USER: ${POSTGRES_USER:?Database user is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Database password is required}
+
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Auth database password is required}
+      SESSION_DB_PASSWORD: ${SESSION_DB_PASSWORD:?Session database password is required}
+      RESPONSE_DB_PASSWORD: ${RESPONSE_DB_PASSWORD:?Response database password is required}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - polling-network
+
+volumes:
+  postgres_data:
+
+networks:
+  polling-network:
+    driver: bridge

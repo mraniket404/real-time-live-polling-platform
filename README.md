@@ -1,295 +1,896 @@
 # Real-Time Live Polling & Feedback Platform
 
-An event-driven full-stack application designed to support
-real-time polling, quizzes, participant feedback, and analytics
-during live sessions.
+A full-stack, event-driven platform designed to support live polling, quizzes, participant feedback, real-time results, and session analytics.
 
-## Project Overview
+## Project Information
 
-This project is being developed as an individual full-stack
-engineering internship assignment.
+| Field | Details |
+|---|---|
+| Developer | Aniket Gosavi |
+| Project Type | Individual Internship Project |
+| Organization | Tekdi Technologies |
+| Domain | Full-Stack Development and Event-Driven Systems |
+| Current Phase | Database Foundation |
+| Project Status | In Development |
 
-The platform aims to allow hosts to create live sessions,
-manage polls and quizzes, collect concurrent participant
-responses, and display real-time results.
+## 1. Project Overview
 
-## Project Scope
+The platform enables hosts to create live sessions, conduct polls and quizzes, collect participant responses, and view real-time results.
 
-### Part 1: Real-Time Live Polling & Feedback Platform
+The system is designed to handle concurrent participant submissions using asynchronous event processing, database-level integrity constraints, and real-time communication.
 
-- User authentication and role-based authorization
-- Live session and poll management
-- Participant response submission
-- Event-driven response processing using Kafka
-- Real-time results using WebSockets
-- Quiz leaderboard and analytics
-- Concurrent submission handling
-- Performance and reliability testing
+The project consists of two parts:
 
-### Part 2: API Optimization of Production Apps
+- Part 1: Real-Time Live Polling & Feedback Platform.
+- Part 2: API Optimization of Production Applications.
 
-- API request auditing
-- Identification of redundant and duplicate requests
-- API performance optimization
-- Before-and-after performance comparison
-- Regression testing
+Part 2 will begin after the required Part 1 review and repository access approval.
 
-Part 2 will begin after Part 1 review and access to the
-assigned production application.
+## 2. Planned Features
 
-## Technology Stack
+### Authentication and Authorization
 
-| Technology | Purpose |
-| --- | --- |
-| NestJS | Backend framework |
-| TypeScript | Type-safe development |
-| PostgreSQL | Relational database (planned) |
-| TypeORM | Database access and migrations (planned) |
-| Apache Kafka | Event-driven communication (planned) |
-| Socket.IO | Real-time communication (planned) |
-| React | Frontend development (planned) |
-| Docker Compose | Container orchestration (planned) |
-| Swagger | API documentation |
-| Jest | Unit and integration testing |
-| Supertest | HTTP endpoint testing |
-| k6 | Performance testing (planned) |
-| Git and GitHub | Version control |
+- User registration and login.
+- JWT-based authentication.
+- Role-based access control.
+- Admin, Host, and Participant roles.
 
-## System Architecture
+### Session Management
 
-The project follows a service-oriented, event-driven
-architecture with three independently runnable backend
-services.
+- Create, update, and manage sessions.
+- Unique session join codes.
+- Session lifecycle management.
+- Participant membership management.
+- Search, filtering, and pagination.
 
-| Service | Port | Responsibility |
-| --- | --- | --- |
-| Auth Service | 3001 | Authentication and user management |
-| Session Service | 3002 | Session, poll and participant management |
-| Response Service | 3003 | Response processing and analytics |
+### Poll Management
 
-The backend services are initialized. Business functionality,
-database integration, and event processing are pending.
+- Single-choice polls.
+- Multiple-choice polls.
+- Rating polls.
+- Short-text polls.
+- Quiz configuration and scoring.
+- Poll opening and closing.
 
-## Repository Structure
+### Event-Driven Response Processing
+
+- Apache Kafka producer and consumer.
+- Asynchronous response persistence.
+- Duplicate response prevention.
+- Idempotent event processing.
+- Retry and dead-letter queue handling.
+
+### Real-Time Communication
+
+- Live poll updates.
+- Real-time result distribution.
+- Connection status monitoring.
+- Reconnection and state recovery.
+
+### Analytics
+
+- Participation rates.
+- Option distribution.
+- Average response time.
+- Average ratings.
+- Quiz leaderboards.
+- CSV export.
+
+## 3. Technology Stack
+
+| Category | Technology |
+|---|---|
+| Frontend | React, TypeScript |
+| Backend | NestJS, TypeScript |
+| Database | PostgreSQL 17 |
+| ORM | TypeORM |
+| Event Broker | Apache Kafka |
+| Real-Time Communication | Socket.IO |
+| Authentication | JWT |
+| Password Hashing | bcrypt |
+| API Documentation | Swagger / OpenAPI |
+| Testing | Jest, Supertest, SQL |
+| Load Testing | k6 |
+| Infrastructure | Docker, Docker Compose |
+| Version Control | Git, GitHub |
+
+Kafka, Socket.IO, frontend features, JWT authentication, and load testing are planned implementation milestones.
+
+## 4. System Architecture
+
+The application follows a service-oriented architecture with three independently runnable backend services.
+
+```mermaid
+flowchart TD
+    FE[React Frontend - Planned]
+
+    A[Auth Service]
+    S[Session Service]
+    R[Response Service]
+
+    K[Apache Kafka - Planned]
+    W[WebSocket Gateway - Planned]
+
+    FE --> A
+    FE --> S
+    FE --> R
+
+    S -.-> K
+    K -.-> R
+    R -.-> W
+    W -.-> FE
+
+    subgraph DB[PostgreSQL]
+        AS[Auth Schema]
+        SS[Session Schema]
+        RS[Response Schema]
+    end
+
+    A --> AS
+    S --> SS
+    R --> RS
+```
+
+### Service Responsibilities
+
+| Service | Responsibility | Port |
+|---|---|---:|
+| Auth Service | User management and authentication | 3001 |
+| Session Service | Sessions, polls, memberships and response acceptance | 3002 |
+| Response Service | Response persistence, analytics and real-time results | 3003 |
+| Frontend | User interface | 5173 |
+| PostgreSQL | Persistent relational storage | 5432 |
+| Kafka | Asynchronous event processing | 9092 |
+
+Frontend and Kafka ports represent planned configuration.
+
+## 5. Repository Structure
 
 ```text
 real-time-live-polling-platform/
 ├── services/
 │   ├── auth-service/
+│   │   ├── src/
+│   │   │   ├── common/
+│   │   │   ├── config/
+│   │   │   ├── database/
+│   │   │   │   ├── migrations/
+│   │   │   │   └── seeds/
+│   │   │   ├── health/
+│   │   │   └── users/
+│   │   └── test/
 │   ├── session-service/
+│   │   ├── src/
+│   │   │   ├── common/
+│   │   │   ├── config/
+│   │   │   ├── database/
+│   │   │   ├── health/
+│   │   │   ├── sessions/
+│   │   │   ├── polls/
+│   │   │   ├── options/
+│   │   │   └── session-participants/
+│   │   └── test/
 │   └── response-service/
+│       ├── src/
+│       │   ├── common/
+│       │   ├── config/
+│       │   ├── database/
+│       │   ├── health/
+│       │   ├── responses/
+│       │   └── response-options/
+│       └── test/
+├── database/
+│   ├── init/
+│   └── tests/
+├── scripts/
 ├── docs/
-│   ├── requirements.md
-│   ├── user-stories.md
-│   ├── architecture.md
-│   ├── ai-utilization-report.md
-│   └── testing-performance-report.md
+├── frontend/
+├── load-tests/
+├── postman/
+├── compose.yaml
+├── .env.example
 ├── .gitignore
 ├── AI_LOG.md
 └── README.md
 ```
 
-## Prerequisites
+Frontend, load-tests, and postman directories are reserved for subsequent milestones and may not yet contain tracked files.
 
-The following environment is used for development:
+## 6. Prerequisites
 
-- Node.js v24.15.0
-- npm v11.12.1
-- Git
-- Docker Desktop
-- Docker Compose
+Install the following tools before running the project:
 
-## Getting Started
+- Node.js 24 LTS.
+- npm.
+- Git.
+- Docker Desktop with Docker Compose.
+- Visual Studio Code or another code editor.
+- Windows PowerShell for the provided automation scripts.
 
-### Clone the Repository
+Development environment used:
 
-```bash
+| Tool | Version |
+|---|---|
+| Node.js | 24.15.0 |
+| npm | 11.12.1 |
+| PostgreSQL | 17 |
+| Docker Engine | 29.10.1 |
+| Docker Compose | 5.8.1 |
+
+Verify installation:
+
+```powershell
+node --version
+npm --version
+git --version
+docker --version
+docker compose version
+```
+
+## 7. Clone the Repository
+
+```powershell
 git clone https://github.com/mraniket404/real-time-live-polling-platform.git
+```
+
+```powershell
 cd real-time-live-polling-platform
 ```
 
-### Install Dependencies
+Repository access may be required.
 
-Run the following command inside each backend service:
+During development, switch to the appropriate feature branch if the required changes have not yet been merged into main.
 
-```bash
-npm ci
-```
+## 8. Environment Configuration
 
-### Configure Environment Variables
-
-Create a local `.env` file using the `.env.example`
-provided inside each service.
-
-For Windows PowerShell:
+Create the root environment file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-The current environment configuration contains the service
-port and application environment.
+Create environment files for each backend service:
 
-Actual `.env` files must not be committed to Git.
+```powershell
+Copy-Item services/auth-service/.env.example services/auth-service/.env
 
-### Start Backend Services
+Copy-Item services/session-service/.env.example services/session-service/.env
 
-Open three separate terminals.
+Copy-Item services/response-service/.env.example services/response-service/.env
+```
 
-Auth Service:
+Do not overwrite existing environment files containing valid local configuration.
 
-```bash
+### Root Environment Variables
+
+```env
+POSTGRES_DB=live_polling_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=replace_with_local_admin_password
+POSTGRES_PORT=5432
+
+AUTH_DB_PASSWORD=replace_with_auth_password
+SESSION_DB_PASSWORD=replace_with_session_password
+RESPONSE_DB_PASSWORD=replace_with_response_password
+```
+
+Replace all placeholder passwords with appropriate local development values.
+
+### Auth Service Configuration
+
+```env
+PORT=3001
+NODE_ENV=development
+
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=live_polling_db
+DB_USERNAME=auth_user
+DB_PASSWORD=replace_with_auth_password
+DB_SCHEMA=auth
+
+SEED_ENABLED=false
+SEED_PASSWORD=replace_with_local_seed_password
+```
+
+### Session Service Configuration
+
+```env
+PORT=3002
+NODE_ENV=development
+
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=live_polling_db
+DB_USERNAME=session_service_user
+DB_PASSWORD=replace_with_session_password
+DB_SCHEMA=session
+
+SEED_ENABLED=false
+```
+
+### Response Service Configuration
+
+```env
+PORT=3003
+NODE_ENV=development
+
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=live_polling_db
+DB_USERNAME=response_user
+DB_PASSWORD=replace_with_response_password
+DB_SCHEMA=response
+
+SEED_ENABLED=false
+```
+
+Service database passwords must match the corresponding PostgreSQL role passwords.
+
+Environment files containing credentials must never be committed to Git.
+
+## 9. Install Backend Dependencies
+
+Run the following commands from the repository root:
+
+```powershell
+$services = @(
+    "auth-service",
+    "session-service",
+    "response-service"
+)
+
+foreach ($service in $services) {
+    Push-Location "services/$service"
+
+    try {
+        npm ci
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "Dependency installation failed: $service"
+        }
+    }
+    finally {
+        Pop-Location
+    }
+}
+```
+
+The lockfiles are maintained to support reproducible dependency installation.
+
+## 10. Start PostgreSQL
+
+Ensure Docker Desktop is running.
+
+```powershell
+docker compose up -d postgres
+```
+
+Check container status:
+
+```powershell
+docker compose ps
+```
+
+Check database readiness:
+
+```powershell
+docker exec live-polling-postgres pg_isready -U postgres -d live_polling_db
+```
+
+Inspect PostgreSQL logs if required:
+
+```powershell
+docker compose logs postgres
+```
+
+The database initialization script is located at:
+
+```text
+database/init/01-initialize-database.sh
+```
+
+Initialization scripts execute only when PostgreSQL initializes a fresh database volume.
+
+Existing database volumes must be migrated or configured explicitly. Changing environment variables does not automatically update existing database role passwords.
+
+## 11. Database Architecture
+
+The project uses one PostgreSQL database with three service-owned schemas.
+
+| Schema | Database role | Tables |
+|---|---|---:|
+| auth | auth_user | 1 |
+| session | session_service_user | 4 |
+| response | response_user | 2 |
+
+### Business Tables
+
+- auth.users
+- session.sessions
+- session.polls
+- session.options
+- session.session_participants
+- response.responses
+- response.response_options
+
+The database design uses UUID identifiers, relational constraints, schema permissions, and explicit indexes.
+
+Automatic TypeORM schema synchronization is disabled.
+
+See `docs/database-design.md` for detailed database documentation.
+
+## 12. Run Database Migrations
+
+Migrations must execute in dependency order.
+
+### Auth Service
+
+```powershell
+cd services/auth-service
+npm run migration:run
+npm run migration:show
+cd ../..
+```
+
+### Session Service
+
+```powershell
+cd services/session-service
+npm run migration:run
+npm run migration:show
+cd ../..
+```
+
+### Response Service
+
+```powershell
+cd services/response-service
+npm run migration:run
+npm run migration:show
+cd ../..
+```
+
+Stop immediately if any migration fails.
+
+Expected migration inventory:
+
+| Service | Migrations |
+|---|---:|
+| Auth | 2 |
+| Session | 3 |
+| Response | 2 |
+| Total | 7 |
+
+Migration rollback must follow the reverse dependency order.
+
+Migration rollback and reapplication should be tested against an isolated test database rather than a populated development database.
+
+## 13. Seed Development Data
+
+Development seed scripts provide synthetic records for testing and future feature development.
+
+Before executing the seed scripts:
+
+1. Set `SEED_ENABLED=true` in all three service environment files.
+2. Configure a valid local `SEED_PASSWORD` in the Auth Service environment file.
+3. Ensure all migrations have completed.
+4. Ensure the database is a permitted local development database.
+
+Run the centralized seed script:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\seed.ps1
+```
+
+Expected dataset:
+
+| Entity | Records |
+|---|---:|
+| Users | 13 |
+| Sessions | 3 |
+| Polls | 6 |
+| Options | 16 |
+| Session Participants | 20 |
+| Responses | 30 |
+| Response Options | 24 |
+| Total | 112 |
+
+Development users:
+
+| Role | Example email |
+|---|---|
+| Admin | admin@example.com |
+| Host | host1@example.com |
+| Host | host2@example.com |
+| Participant | participant1@example.com |
+
+The remaining participant accounts follow the configured seed naming convention.
+
+Seed passwords are supplied through local environment configuration and are not stored in this README.
+
+Authentication endpoints are not yet implemented, so these accounts cannot currently be used to demonstrate login.
+
+Seeded responses are direct database fixtures, not Kafka-generated responses.
+
+Disable seed execution after use by setting `SEED_ENABLED=false`.
+
+## 14. Start Backend Services
+
+Open three separate terminals from the repository root.
+
+### Terminal 1 — Auth Service
+
+```powershell
 cd services/auth-service
 npm run start:dev
 ```
 
-Session Service:
+### Terminal 2 — Session Service
 
-```bash
+```powershell
 cd services/session-service
 npm run start:dev
 ```
 
-Response Service:
+### Terminal 3 — Response Service
 
-```bash
+```powershell
 cd services/response-service
 npm run start:dev
 ```
 
-## API Documentation
+All three services must have valid database configuration.
 
-Swagger documentation is available at:
+## 15. API Documentation
+
+Swagger documentation is available when the corresponding service is running.
 
 | Service | Swagger URL |
-| --- | --- |
-| Auth Service | http://localhost:3001/docs |
-| Session Service | http://localhost:3002/docs |
-| Response Service | http://localhost:3003/docs |
+|---|---|
+| Auth | http://localhost:3001/docs |
+| Session | http://localhost:3002/docs |
+| Response | http://localhost:3003/docs |
 
-All versioned application APIs use the `/api/v1` prefix.
+OpenAPI JSON is available at `/docs-json` on each service.
 
-## Health Check Endpoints
+The API version prefix is:
 
-Each backend service provides:
+```text
+/api/v1
+```
 
-- `GET /health/live`
-- `GET /health/ready`
+Current API functionality is limited to the backend foundation and health endpoints. Business endpoints will be added during subsequent milestones.
 
-The current readiness checks are placeholders.
-Database and Kafka dependency checks will be added
-during infrastructure integration.
+## 16. Health Endpoints
 
-## Backend Foundation Features
+Each backend service exposes:
 
-- Independent NestJS applications
-- Environment-based configuration
-- Global API version prefix
-- Global DTO validation configuration
-- Structured API exception handling
-- Swagger documentation
-- Liveness and readiness endpoints
-- Unit and end-to-end tests
+```text
+GET /health/live
+GET /health/ready
+```
 
-## Testing
+Liveness indicates application availability.
 
-Run the following commands inside each service:
+Readiness checks database connectivity.
 
-```bash
-npm run test
-npm run test:e2e
+Example verification:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/health/live
+Invoke-RestMethod http://localhost:3001/health/ready
+
+Invoke-RestMethod http://localhost:3002/health/live
+Invoke-RestMethod http://localhost:3002/health/ready
+
+Invoke-RestMethod http://localhost:3003/health/live
+Invoke-RestMethod http://localhost:3003/health/ready
+```
+
+When PostgreSQL is unavailable, database-dependent readiness is expected to return HTTP 503.
+
+## 17. Testing
+
+The project includes unit tests, E2E tests, database constraint tests, transaction tests, permission tests, and concurrency tests.
+
+### 17.1 Unit Tests
+
+Execute within any backend service:
+
+```powershell
+npm run test -- --runInBand
+```
+
+### 17.2 Build Verification
+
+```powershell
 npm run build
+```
+
+### 17.3 Code Quality
+
+```powershell
 npm run lint
+```
+
+### 17.4 Production Dependency Audit
+
+```powershell
 npm audit --omit=dev
 ```
 
-### Current Automated Test Results
+Audit results depend on the installed dependencies and current vulnerability database.
 
-| Service | Unit Tests | E2E Tests | Total Passed |
-| --- | --- | --- | --- |
-| Auth Service | 5 | 4 | 9 |
-| Session Service | 5 | 4 | 9 |
-| Response Service | 5 | 4 | 9 |
-| Total | 15 | 12 | 27 |
+### 17.5 Isolated Test Database
 
-All 27 foundation tests passed during the latest
-recorded automated test runs.
+The test environment uses:
 
-These tests cover basic controller behavior, standalone
-validation, health endpoints, API routing, and structured
-API error responses.
+| Configuration | Value |
+|---|---|
+| Container | live-polling-postgres-test |
+| Database | live_polling_test_db |
+| Host | 127.0.0.1 |
+| Port | 5433 |
 
-Business logic, concurrency, Kafka reliability, and load
-testing have not yet been implemented.
+Create a local `.env.test` file containing:
 
-## Security Practices
+```env
+POSTGRES_DB=live_polling_test_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=replace_with_test_admin_password
 
-- Environment files excluded from version control
-- Private key files excluded from version control
-- Unknown DTO properties rejected
-- Internal server error details hidden from clients
-- Production dependency vulnerability auditing
+AUTH_DB_PASSWORD=replace_with_test_auth_password
+SESSION_DB_PASSWORD=replace_with_test_session_password
+RESPONSE_DB_PASSWORD=replace_with_test_response_password
+```
 
-Authentication, authorization, and rate limiting will be
-implemented in subsequent development phases.
+Use unquoted values compatible with the PowerShell environment parser.
 
-## Documentation
+Start a new isolated PostgreSQL test container if one does not already exist:
 
-- [Requirements](docs/requirements.md)
-- [User Stories](docs/user-stories.md)
-- [System Architecture](docs/architecture.md)
-- [Testing and Performance Report](docs/testing-performance-report.md)
-- [AI Utilization Report](docs/ai-utilization-report.md)
-- [AI Usage Log](AI_LOG.md)
+```powershell
+$initPath = (Resolve-Path database/init).Path
 
-## Development Status
+docker run -d `
+    --name live-polling-postgres-test `
+    --env-file .env.test `
+    -p 127.0.0.1:5433:5432 `
+    --mount "type=bind,source=$initPath,target=/docker-entrypoint-initdb.d,readonly" `
+    postgres:17
+```
 
-- [x] Development environment setup
-- [x] Git repository initialization
-- [x] Requirements analysis
-- [x] User stories and acceptance criteria
-- [x] Proposed system architecture
-- [x] Backend service initialization
-- [x] Environment configuration
-- [x] Global validation configuration
-- [x] Global exception handling
-- [x] Swagger documentation
-- [x] Basic health endpoints
-- [x] Foundation automated tests
-- [ ] PostgreSQL integration
-- [ ] Database migrations and seed data
-- [ ] Authentication and authorization
-- [ ] Session and poll management
-- [ ] Kafka integration
-- [ ] Response processing
-- [ ] Idempotency and concurrency handling
-- [ ] Real-time communication
-- [ ] React frontend
-- [ ] Analytics and leaderboard
-- [ ] Docker Compose integration
-- [ ] Performance and reliability testing
-- [ ] Production API optimization
+If the test container already exists, start it instead:
 
-## Current Limitations
+```powershell
+docker start live-polling-postgres-test
+```
 
-- PostgreSQL and Kafka are not yet integrated.
-- Readiness endpoints do not check external dependencies.
-- Validation tests currently verify standalone pipe behavior.
-- Unmatched routes outside the API prefix return the
-  default Express error response.
-- Jest currently requires the experimental VM modules flag.
-- Performance and concurrency testing are pending.
+Wait until PostgreSQL is ready.
 
-## AI Utilization
+```powershell
+docker exec live-polling-postgres-test pg_isready -U postgres -d live_polling_test_db
+```
 
-AI assistance is documented in AI_LOG.md and the
-AI Utilization Report.
+Before running integration tests, apply all seven migrations and seed the isolated database using test-specific environment variables and the corresponding test database role credentials.
 
-Generated suggestions and code must be reviewed,
-understood, and validated before acceptance.
+Do not run migrations against development configuration when preparing the test environment.
 
-## Author
+### 17.6 E2E Tests
 
-Aniket Gosavi
+Run from the repository root after preparing the isolated test database:
 
-Full-Stack Engineering Intern
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-e2e.ps1
+```
+
+The E2E tests are designed to verify:
+
+- Root API availability.
+- Application liveness.
+- Database readiness.
+- Global exception handling.
+- TypeORM initialization.
+- Database identity.
+- Entity registration.
+- Database table access.
+
+### 17.7 Database Tests
+
+The database test suite is located at:
+
+```text
+database/tests/
+```
+
+| File | Responsibility |
+|---|---|
+| 01-primary-key-tests.sql | Primary Key validation |
+| 02-foreign-key-tests.sql | Referential integrity |
+| 03-unique-constraint-tests.sql | Duplicate prevention |
+| 04-check-constraint-tests.sql | Data validation |
+| 05-permission-tests.sql | Database role security |
+| 06-transaction-tests.sql | Transaction and rollback |
+| 07-index-analysis.sql | Index and query analysis |
+| 08-concurrency-tests.ps1 | Concurrent insertion |
+| verify-seed.sql | Seed data integrity |
+
+### 17.8 Final Database Verification
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-database.ps1
+```
+
+The script requires a prepared and seeded test database.
+
+It checks migration history, business tables, database constraints, permissions, transactions, concurrency, backend builds, unit tests, E2E tests, dependency audits, and selected Git security checks.
+
+Migration rollback and seed idempotency must also be verified separately.
+
+Actual test outcomes are documented in `docs/testing-performance-report.md`.
+
+## 18. Security Practices
+
+The project follows these security practices:
+
+- Environment-based credential configuration.
+- Git exclusion of local secrets.
+- Separate PostgreSQL service roles.
+- Restricted cross-schema permissions.
+- Password hashing.
+- Input validation.
+- Global exception handling.
+- Localhost-bound database ports.
+- Disabled automatic schema synchronization.
+
+JWT authentication, role-based API authorization, and application-level rate limiting will be implemented in subsequent milestones.
+
+## 19. Git Workflow
+
+Development follows a feature branch and Pull Request workflow.
+
+Branch examples:
+
+```text
+main
+docs/requirements-analysis
+docs/system-architecture
+feat/backend-foundation
+feat/database-foundation
+```
+
+Commit examples:
+
+```text
+docs: document database design
+feat: implement PostgreSQL database foundation
+test: add database integration tests
+fix: resolve migration permission issue
+```
+
+Changes should be reviewed, tested, and documented before merging.
+
+Production application optimization changes must follow the assigned repository review process.
+
+## 20. Project Documentation
+
+| Document | Purpose |
+|---|---|
+| docs/requirements.md | Functional and non-functional requirements |
+| docs/user-stories.md | User stories and acceptance criteria |
+| docs/architecture.md | System architecture and technical decisions |
+| docs/database-design.md | Database design and implementation details |
+| docs/testing-performance-report.md | Testing evidence and performance measurements |
+| docs/ai-utilization-report.md | AI assistance and justification |
+| AI_LOG.md | Detailed AI usage records |
+
+The Part 2 optimization report will be prepared after production repository access and API auditing.
+
+## 21. Development Progress
+
+| Milestone | Status |
+|---|---|
+| Requirements Analysis | Completed |
+| System Architecture | Initial design completed |
+| NestJS Backend Foundation | Completed |
+| PostgreSQL Database Foundation | Implementation and verification in progress |
+| Authentication and Authorization | Pending |
+| Session Management | Pending |
+| Poll Management | Pending |
+| Kafka Integration | Pending |
+| Response Processing | Pending |
+| Real-Time Communication | Pending |
+| React Frontend | Pending |
+| Analytics and Leaderboard | Pending |
+| Load Testing | Pending |
+| Complete Docker Deployment | Pending |
+| Part 2 API Optimization | Awaiting Part 1 review |
+
+## 22. Current Limitations
+
+- Authentication and polling business APIs are not yet implemented.
+- Kafka and WebSocket integration are pending.
+- Frontend development is pending.
+- Services currently share one physical PostgreSQL instance.
+- Database runtime and migration credentials are not separated.
+- Full database migration and testing verification remains pending.
+- Production-scale performance has not been measured.
+- Complete application deployment through Docker Compose remains pending.
+
+## 23. Troubleshooting
+
+### Docker Engine Unavailable
+
+Ensure Docker Desktop is running before executing Docker commands.
+
+```powershell
+docker info
+```
+
+### Database Connection Failure
+
+Check the database container:
+
+```powershell
+docker compose ps
+```
+
+Verify the database host, port, schema, username, and password in the corresponding service environment file.
+
+### Port Already in Use
+
+Identify the process using the required port:
+
+```powershell
+Get-NetTCPConnection -LocalPort 3001 -ErrorAction SilentlyContinue
+```
+
+Inspect the owning process before stopping it.
+
+### Missing Database Tables
+
+Verify migration status within the affected service:
+
+```powershell
+npm run migration:show
+```
+
+Apply missing migrations in the correct dependency order.
+
+### E2E Tests Aborted
+
+Ensure the test database is available on port 5433 and that the test environment variables match the expected database identity.
+
+Use the centralized E2E script rather than executing database integration tests against development configuration.
+
+### Database Shutdown
+
+Stop the development database without deleting its persistent volume:
+
+```powershell
+docker compose stop postgres
+```
+
+Avoid deleting database volumes unless the data is disposable and deletion is explicitly intended.
+
+## 24. AI Utilization
+
+AI assistance has been used for technical explanations, architecture drafts, implementation suggestions, testing scripts, troubleshooting, and documentation drafts.
+
+Significant AI usage, validation, modifications, limitations, and learning outcomes are documented in `AI_LOG.md` and `docs/ai-utilization-report.md`.
+
+Generated suggestions require developer review and actual execution before being treated as verified implementation.
+
+## 25. Developer
+
+**Aniket Gosavi**
+
+Full-Stack Engineer Intern
+
+GitHub: https://github.com/mraniket404
+
+## 26. Project Status
+
+This repository is under active development as part of an individual internship assignment.
+
+Implementation progress, verified test outcomes, and architectural decisions will be updated throughout the development lifecycle.

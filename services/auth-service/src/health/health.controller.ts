@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import {
   HealthCheck,
   HealthCheckService,
+  TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
 import { ApiTags } from '@nestjs/swagger';
 
@@ -10,6 +11,7 @@ import { ApiTags } from '@nestjs/swagger';
 export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
+    private readonly database: TypeOrmHealthIndicator,
   ) {}
 
   @Get('live')
@@ -23,6 +25,11 @@ export class HealthController {
   @Get('ready')
   @HealthCheck()
   ready() {
-    return this.health.check([]);
+    return this.health.check([
+      () =>
+        this.database.pingCheck('database', {
+          timeout: 3000,
+        }),
+    ]);
   }
 }
