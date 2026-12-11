@@ -1,82 +1,149 @@
+
 # Real-Time Live Polling & Feedback Platform
 
-A full-stack, event-driven platform designed to support live polling, quizzes, participant feedback, real-time results, and session analytics.
+An event-driven full-stack platform for live polling, quizzes, participant feedback, real-time results, and session analytics.
 
-## Project Information
+**Developer:** Aniket Gosavi
+**Organization:** Tekdi Technologies
+**Role:** Full-Stack Engineer Intern
+**Project Type:** Individual Internship Project
+**Status:** In Development
+**Current Phase:** Kafka Integration
+**Last Updated:** 11 December 2026
 
-| Field | Details |
-|---|---|
-| Developer | Aniket Gosavi |
-| Project Type | Individual Internship Project |
-| Organization | Tekdi Technologies |
-| Domain | Full-Stack Development and Event-Driven Systems |
-| Current Phase | Database Foundation |
-| Project Status | In Development |
+---
 
 ## 1. Project Overview
 
-The platform enables hosts to create live sessions, conduct polls and quizzes, collect participant responses, and view real-time results.
+The Real-Time Live Polling & Feedback Platform enables hosts to create and manage live sessions, conduct polls and quizzes, collect participant responses, and visualize results.
 
-The system is designed to handle concurrent participant submissions using asynchronous event processing, database-level integrity constraints, and real-time communication.
+The system is designed to support concurrent participant submissions through asynchronous event processing, database-level integrity constraints, and real-time communication.
 
-The project consists of two parts:
+The internship assignment consists of two parts:
 
-- Part 1: Real-Time Live Polling & Feedback Platform.
-- Part 2: API Optimization of Production Applications.
+- **Part 1:** Real-Time Live Polling & Feedback Platform.
+- **Part 2:** API Optimization of Production Applications.
 
-Part 2 will begin after the required Part 1 review and repository access approval.
+Part 2 will begin after Part 1 review and repository access approval.
 
-## 2. Planned Features
+## 2. Development Progress
 
-### Authentication and Authorization
+| Module | Status |
+|---|---|
+| Requirements Analysis | Implemented |
+| System Architecture | Initial Design Completed |
+| NestJS Backend Foundation | Implemented |
+| PostgreSQL Database Foundation | Implemented |
+| Authentication and Authorization | Implemented |
+| Session Management | Implemented |
+| Participant Joining | Implemented |
+| Poll and Quiz Management | Implemented |
+| Kafka Infrastructure | Next Phase |
+| Response Submission API | Planned |
+| Kafka Producer and Consumer | Planned |
+| Duplicate Submission Prevention | Planned |
+| Consumer Idempotency | Planned |
+| Retry and Dead Letter Queue | Planned |
+| Real-Time WebSocket Communication | Planned |
+| Quiz Scoring and Leaderboard | Planned |
+| React Frontend | Planned |
+| Analytics and CSV Export | Planned |
+| Complete Docker Deployment | Planned |
+| 200+ Participant Load Testing | Planned |
+| Production API Optimization | Awaiting Part 1 Review |
+
+Implementation status does not imply that all regression tests or production-readiness checks have been completed.
+
+## 3. Features
+
+### 3.1 Authentication and Authorization
 
 - User registration and login.
-- JWT-based authentication.
+- Secure password hashing using bcrypt.
+- RS256 JWT authentication.
 - Role-based access control.
 - Admin, Host, and Participant roles.
+- Authenticated user profile retrieval.
+- Duplicate email registration protection.
+- Configurable rate limiting.
+- Helmet security headers.
+- CORS configuration.
+- Standardized API error responses.
 
-### Session Management
+Public registration creates Participant accounts only.
 
-- Create, update, and manage sessions.
-- Unique session join codes.
-- Session lifecycle management.
-- Participant membership management.
-- Search, filtering, and pagination.
+Host provisioning and administrative permissions remain subject to policy confirmation.
 
-### Poll Management
+### 3.2 Session Management
+
+- Session creation, retrieval, update, and deletion.
+- Host-specific session ownership.
+- Cryptographically secure join codes.
+- Session search, filtering, and pagination.
+- Controlled session lifecycle.
+- Concurrent operation protection.
+- Automatic closure of open polls when a session ends.
+
+### 3.3 Participant Management
+
+- Join sessions using unique join codes.
+- Idempotent participant membership.
+- Concurrent joining protection.
+- Late-joiner support.
+- Active poll retrieval.
+- Participant-safe session snapshots.
+- State recovery for existing participants.
+
+### 3.4 Poll and Quiz Management
 
 - Single-choice polls.
 - Multiple-choice polls.
 - Rating polls.
 - Short-text polls.
-- Quiz configuration and scoring.
+- Quiz configuration.
+- Correct-answer configuration.
+- Configurable quiz points.
+- Poll creation, retrieval, update, and deletion.
 - Poll opening and closing.
+- Search, filtering, and pagination.
+- Host ownership validation.
+- Transactional poll and option persistence.
+- Concurrent poll creation protection.
+- Participant-safe response mapping.
+- Batch option retrieval to avoid N+1 queries.
 
-### Event-Driven Response Processing
+### 3.5 Event-Driven Response Processing — Planned
 
 - Apache Kafka producer and consumer.
-- Asynchronous response persistence.
+- Asynchronous participant response processing.
 - Duplicate response prevention.
 - Idempotent event processing.
-- Retry and dead-letter queue handling.
+- Consumer offset management.
+- Retry processing.
+- Dead Letter Queue.
+- Automated quiz scoring.
 
-### Real-Time Communication
+### 3.6 Real-Time Communication — Planned
 
-- Live poll updates.
+- WebSocket-based live updates.
+- Live poll lifecycle notifications.
 - Real-time result distribution.
 - Connection status monitoring.
-- Reconnection and state recovery.
+- Automatic reconnection.
+- State recovery after reconnection.
 
-### Analytics
+### 3.7 Analytics — Planned
 
-- Participation rates.
+- Poll participation rates.
+- Session participation rates.
 - Option distribution.
 - Average response time.
 - Average ratings.
 - Quiz leaderboards.
+- Top scorers.
 - CSV export.
 
-## 3. Technology Stack
+## 4. Technology Stack
 
 | Category | Technology |
 |---|---|
@@ -85,18 +152,23 @@ Part 2 will begin after the required Part 1 review and repository access approva
 | Database | PostgreSQL 17 |
 | ORM | TypeORM |
 | Event Broker | Apache Kafka |
+| Kafka Client | KafkaJS |
 | Real-Time Communication | Socket.IO |
-| Authentication | JWT |
+| Authentication | JWT RS256, Passport.js |
 | Password Hashing | bcrypt |
 | API Documentation | Swagger / OpenAPI |
-| Testing | Jest, Supertest, SQL |
+| Unit Testing | Jest |
+| Integration Testing | Supertest |
+| Database Testing | SQL |
+| Functional Testing | Node.js |
 | Load Testing | k6 |
+| Static Analysis | Oxlint |
 | Infrastructure | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 
-Kafka, Socket.IO, frontend features, JWT authentication, and load testing are planned implementation milestones.
+Kafka, KafkaJS, Socket.IO, React, and k6 represent planned implementation milestones.
 
-## 4. System Architecture
+## 5. System Architecture
 
 The application follows a service-oriented architecture with three independently runnable backend services.
 
@@ -109,11 +181,11 @@ flowchart TD
     R[Response Service]
 
     K[Apache Kafka - Planned]
-    W[WebSocket Gateway - Planned]
+    W[Socket.IO Gateway - Planned]
 
-    FE --> A
-    FE --> S
-    FE --> R
+    FE -.-> A
+    FE -.-> S
+    FE -.-> R
 
     S -.-> K
     K -.-> R
@@ -131,36 +203,42 @@ flowchart TD
     R --> RS
 ```
 
+Dashed connections represent planned functionality.
+
 ### Service Responsibilities
 
 | Service | Responsibility | Port |
 |---|---|---:|
-| Auth Service | User management and authentication | 3001 |
-| Session Service | Sessions, polls, memberships and response acceptance | 3002 |
-| Response Service | Response persistence, analytics and real-time results | 3003 |
-| Frontend | User interface | 5173 |
-| PostgreSQL | Persistent relational storage | 5432 |
-| Kafka | Asynchronous event processing | 9092 |
+| Auth Service | Identity management and authentication | 3001 |
+| Session Service | Sessions, polls, quizzes and participant memberships | 3002 |
+| Response Service | Database foundation and planned response processing | 3003 |
+| Frontend | Planned React user interface | 5173 |
+| PostgreSQL | Relational data persistence | 5432 |
+| Kafka | Planned asynchronous event processing | 9092 |
 
-Frontend and Kafka ports represent planned configuration.
+For detailed architecture decisions, refer to:
 
-## 5. Repository Structure
+[System Architecture](docs/architecture.md)
+
+## 6. Repository Structure
 
 ```text
 real-time-live-polling-platform/
 ├── services/
 │   ├── auth-service/
 │   │   ├── src/
+│   │   │   ├── auth/
 │   │   │   ├── common/
 │   │   │   ├── config/
 │   │   │   ├── database/
-│   │   │   │   ├── migrations/
-│   │   │   │   └── seeds/
 │   │   │   ├── health/
 │   │   │   └── users/
+│   │   ├── scripts/
 │   │   └── test/
+│   │
 │   ├── session-service/
 │   │   ├── src/
+│   │   │   ├── auth/
 │   │   │   ├── common/
 │   │   │   ├── config/
 │   │   │   ├── database/
@@ -170,6 +248,7 @@ real-time-live-polling-platform/
 │   │   │   ├── options/
 │   │   │   └── session-participants/
 │   │   └── test/
+│   │
 │   └── response-service/
 │       ├── src/
 │       │   ├── common/
@@ -179,6 +258,7 @@ real-time-live-polling-platform/
 │       │   ├── responses/
 │       │   └── response-options/
 │       └── test/
+│
 ├── database/
 │   ├── init/
 │   └── tests/
@@ -196,18 +276,19 @@ real-time-live-polling-platform/
 
 Frontend, load-tests, and postman directories are reserved for subsequent milestones and may not yet contain tracked files.
 
-## 6. Prerequisites
+## 7. Prerequisites
 
-Install the following tools before running the project:
+Install the following tools:
 
 - Node.js 24 LTS.
 - npm.
 - Git.
-- Docker Desktop with Docker Compose.
+- Docker Desktop.
+- Docker Compose.
+- Windows PowerShell.
 - Visual Studio Code or another code editor.
-- Windows PowerShell for the provided automation scripts.
 
-Development environment used:
+### Development Environment
 
 | Tool | Version |
 |---|---|
@@ -227,41 +308,74 @@ docker --version
 docker compose version
 ```
 
-## 7. Clone the Repository
+## 8. Installation and Setup
+
+### 8.1 Clone the Repository
 
 ```powershell
 git clone https://github.com/mraniket404/real-time-live-polling-platform.git
-```
 
-```powershell
 cd real-time-live-polling-platform
 ```
 
 Repository access may be required.
 
-During development, switch to the appropriate feature branch if the required changes have not yet been merged into main.
+### 8.2 Install Backend Dependencies
 
-## 8. Environment Configuration
-
-Create the root environment file:
+From the repository root:
 
 ```powershell
-Copy-Item .env.example .env
+$services = @(
+    "auth-service",
+    "session-service",
+    "response-service"
+)
+
+foreach ($service in $services) {
+    Push-Location "services/$service"
+
+    try {
+        npm ci
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "Installation failed: $service"
+        }
+    }
+    finally {
+        Pop-Location
+    }
+}
 ```
 
-Create environment files for each backend service:
+Each backend service maintains its own dependency configuration and lockfile.
+
+## 9. Environment Configuration
+
+Create missing environment files without overwriting existing configuration.
 
 ```powershell
-Copy-Item services/auth-service/.env.example services/auth-service/.env
+if (!(Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 
-Copy-Item services/session-service/.env.example services/session-service/.env
+$services = @(
+    "auth-service",
+    "session-service",
+    "response-service"
+)
 
-Copy-Item services/response-service/.env.example services/response-service/.env
+foreach ($service in $services) {
+    $directory = "services/$service"
+
+    if (!(Test-Path "$directory/.env")) {
+        Copy-Item "$directory/.env.example" "$directory/.env"
+    }
+}
 ```
 
-Do not overwrite existing environment files containing valid local configuration.
+### 9.1 Root Environment Variables
 
-### Root Environment Variables
+File: `.env`
 
 ```env
 POSTGRES_DB=live_polling_db
@@ -274,9 +388,9 @@ SESSION_DB_PASSWORD=replace_with_session_password
 RESPONSE_DB_PASSWORD=replace_with_response_password
 ```
 
-Replace all placeholder passwords with appropriate local development values.
+### 9.2 Auth Service Environment
 
-### Auth Service Configuration
+File: `services/auth-service/.env`
 
 ```env
 PORT=3001
@@ -289,11 +403,26 @@ DB_USERNAME=auth_user
 DB_PASSWORD=replace_with_auth_password
 DB_SCHEMA=auth
 
+JWT_PRIVATE_KEY_PATH=keys/private.pem
+JWT_PUBLIC_KEY_PATH=keys/public.pem
+JWT_ACCESS_TOKEN_TTL=900
+JWT_ISSUER=live-polling-auth
+JWT_AUDIENCE=live-polling-platform
+
+CORS_ORIGINS=http://localhost:5173
+
+RATE_LIMIT_TTL=60000
+RATE_LIMIT_MAX=100
+AUTH_LOGIN_RATE_LIMIT=5
+AUTH_REGISTER_RATE_LIMIT=5
+
 SEED_ENABLED=false
 SEED_PASSWORD=replace_with_local_seed_password
 ```
 
-### Session Service Configuration
+### 9.3 Session Service Environment
+
+File: `services/session-service/.env`
 
 ```env
 PORT=3002
@@ -306,10 +435,22 @@ DB_USERNAME=session_service_user
 DB_PASSWORD=replace_with_session_password
 DB_SCHEMA=session
 
+JWT_PUBLIC_KEY_PATH=keys/public.pem
+JWT_ISSUER=live-polling-auth
+JWT_AUDIENCE=live-polling-platform
+
+CORS_ORIGINS=http://localhost:5173
+
+RATE_LIMIT_TTL=60000
+RATE_LIMIT_MAX=100
+SESSION_JOIN_RATE_LIMIT=10
+
 SEED_ENABLED=false
 ```
 
-### Response Service Configuration
+### 9.4 Response Service Environment
+
+File: `services/response-service/.env`
 
 ```env
 PORT=3003
@@ -327,58 +468,65 @@ SEED_ENABLED=false
 
 Service database passwords must match the corresponding PostgreSQL role passwords.
 
-Environment files containing credentials must never be committed to Git.
+Use the latest service-specific `.env.example` files as the configuration reference.
 
-## 9. Install Backend Dependencies
+Never commit actual environment files, credentials, or private signing keys.
 
-Run the following commands from the repository root:
+## 10. JWT Key Configuration
+
+Generate the RSA signing and verification keys during initial setup.
 
 ```powershell
-$services = @(
-    "auth-service",
-    "session-service",
-    "response-service"
-)
+cd services/auth-service
 
-foreach ($service in $services) {
-    Push-Location "services/$service"
+node scripts/generate-jwt-keys.cjs
 
-    try {
-        npm ci
-
-        if ($LASTEXITCODE -ne 0) {
-            throw "Dependency installation failed: $service"
-        }
-    }
-    finally {
-        Pop-Location
-    }
-}
+cd ../..
 ```
 
-The lockfiles are maintained to support reproducible dependency installation.
+Copy the public verification key into the Session Service.
 
-## 10. Start PostgreSQL
+```powershell
+New-Item -ItemType Directory `
+    -Path services/session-service/keys `
+    -Force
+
+Copy-Item `
+    services/auth-service/keys/public.pem `
+    services/session-service/keys/public.pem
+```
+
+The Auth Service signs JWT access tokens using its private key.
+
+The Session Service verifies access tokens using the corresponding public key.
+
+Never copy the private signing key into other services.
+
+Existing keys must not be regenerated unnecessarily.
+
+## 11. PostgreSQL Setup
 
 Ensure Docker Desktop is running.
+
+Start PostgreSQL:
 
 ```powershell
 docker compose up -d postgres
 ```
 
-Check container status:
+Verify container status:
 
 ```powershell
 docker compose ps
 ```
 
-Check database readiness:
+Verify database readiness:
 
 ```powershell
 docker exec live-polling-postgres pg_isready -U postgres -d live_polling_db
 ```
 
-Inspect PostgreSQL logs if required:
+Inspect database logs:
 
 ```powershell
 docker compose logs postgres
@@ -392,44 +540,64 @@ database/init/01-initialize-database.sh
 
 Initialization scripts execute only when PostgreSQL initializes a fresh database volume.
 
-Existing database volumes must be migrated or configured explicitly. Changing environment variables does not automatically update existing database role passwords.
+Changing environment variables does not automatically modify passwords for existing PostgreSQL roles.
 
-## 11. Database Architecture
+## 12. Database Architecture
 
 The project uses one PostgreSQL database with three service-owned schemas.
 
-| Schema | Database role | Tables |
-|---|---|---:|
-| auth | auth_user | 1 |
-| session | session_service_user | 4 |
-| response | response_user | 2 |
+| Schema | Database Role |
+|---|---|
+| auth | auth_user |
+| session | session_service_user |
+| response | response_user |
 
 ### Business Tables
 
-- auth.users
-- session.sessions
-- session.polls
-- session.options
-- session.session_participants
-- response.responses
-- response.response_options
+| Table | Responsibility |
+|---|---|
+| auth.users | User identities and roles |
+| session.sessions | Live session information |
+| session.polls | Poll and quiz configuration |
+| session.options | Poll answer options |
+| session.session_participants | Participant memberships |
+| response.responses | Participant responses |
+| response.response_options | Selected response options |
 
-The database design uses UUID identifiers, relational constraints, schema permissions, and explicit indexes.
+### Database Design Principles
 
-Automatic TypeORM schema synchronization is disabled.
+- UUID-based identifiers.
+- Normalized relational schema.
+- Primary key constraints.
+- Foreign key constraints.
+- Unique constraints.
+- Check constraints.
+- Explicit indexes.
+- Restricted cross-schema permissions.
+- Transactional persistence.
+- Pessimistic row-level locking.
+- Disabled automatic schema synchronization.
 
-See `docs/database-design.md` for detailed database documentation.
+Detailed documentation:
 
-## 12. Run Database Migrations
+[Database Design](docs/database-design.md)
 
-Migrations must execute in dependency order.
+## 13. Database Migrations
+
+Migrations must execute in dependency order:
+
+1. Auth Service.
+2. Session Service.
+3. Response Service.
 
 ### Auth Service
 
 ```powershell
 cd services/auth-service
+
 npm run migration:run
 npm run migration:show
+
 cd ../..
 ```
 
@@ -437,8 +605,10 @@ cd ../..
 
 ```powershell
 cd services/session-service
+
 npm run migration:run
 npm run migration:show
+
 cd ../..
 ```
 
@@ -446,44 +616,37 @@ cd ../..
 
 ```powershell
 cd services/response-service
+
 npm run migration:run
 npm run migration:show
+
 cd ../..
 ```
 
 Stop immediately if any migration fails.
 
-Expected migration inventory:
-
-| Service | Migrations |
-|---|---:|
-| Auth | 2 |
-| Session | 3 |
-| Response | 2 |
-| Total | 7 |
-
 Migration rollback must follow the reverse dependency order.
 
-Migration rollback and reapplication should be tested against an isolated test database rather than a populated development database.
+Rollback and reapplication should be tested against an isolated test database.
 
-## 13. Seed Development Data
+## 14. Development Seed Data
 
-Development seed scripts provide synthetic records for testing and future feature development.
+Seed scripts provide synthetic data for local development and testing.
 
-Before executing the seed scripts:
+Before execution:
 
-1. Set `SEED_ENABLED=true` in all three service environment files.
-2. Configure a valid local `SEED_PASSWORD` in the Auth Service environment file.
-3. Ensure all migrations have completed.
-4. Ensure the database is a permitted local development database.
+- Set `SEED_ENABLED=true` in all three service environment files.
+- Configure a valid local `SEED_PASSWORD` in the Auth Service.
+- Ensure all migrations have completed.
+- Verify that the database is a permitted local development database.
 
-Run the centralized seed script:
+Execute:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\seed.ps1
 ```
 
-Expected dataset:
+### Seed Dataset
 
 | Entity | Records |
 |---|---:|
@@ -496,26 +659,30 @@ Expected dataset:
 | Response Options | 24 |
 | Total | 112 |
 
-Development users:
+Existing development records may increase these totals.
 
-| Role | Example email |
+### Development Accounts
+
+| Role | Email |
 |---|---|
 | Admin | admin@example.com |
 | Host | host1@example.com |
 | Host | host2@example.com |
 | Participant | participant1@example.com |
 
-The remaining participant accounts follow the configured seed naming convention.
-
-Seed passwords are supplied through local environment configuration and are not stored in this README.
-
-Authentication endpoints are not yet implemented, so these accounts cannot currently be used to demonstrate login.
+Passwords are supplied through local environment configuration.
 
 Seeded responses are direct database fixtures, not Kafka-generated responses.
 
-Disable seed execution after use by setting `SEED_ENABLED=false`.
+Disable seed execution after use:
 
-## 14. Start Backend Services
+```env
+SEED_ENABLED=false
+```
+
+Never execute development seed scripts against a production database.
+
+## 15. Running Backend Services
 
 Open three separate terminals from the repository root.
 
@@ -523,6 +690,7 @@ Open three separate terminals from the repository root.
 
 ```powershell
 cd services/auth-service
+
 npm run start:dev
 ```
 
@@ -530,6 +698,7 @@ npm run start:dev
 
 ```powershell
 cd services/session-service
+
 npm run start:dev
 ```
 
@@ -537,487 +706,52 @@ npm run start:dev
 
 ```powershell
 cd services/response-service
+
 npm run start:dev
 ```
 
-All three services must have valid database configuration.
+### Verify Service Readiness
 
-## 15. API Documentation
+```powershell
+Invoke-RestMethod http://localhost:3001/health/ready
 
-Swagger documentation is available when the corresponding service is running.
+Invoke-RestMethod http://localhost:3002/health/ready
 
-| Service | Swagger URL |
-|---|---|
-| Auth | http://localhost:3001/docs |
-| Session | http://localhost:3002/docs |
-| Response | http://localhost:3003/docs |
+Invoke-RestMethod http://localhost:3003/health/ready
+```
 
-OpenAPI JSON is available at `/docs-json` on each service.
+All services require valid database configuration.
 
-The API version prefix is:
+## 16. API Reference
+
+All business APIs use the following version prefix:
 
 ```text
 /api/v1
 ```
 
-Current API functionality is limited to the backend foundation and health endpoints. Business endpoints will be added during subsequent milestones.
+Protected endpoints require:
 
-## 16. Health Endpoints
-
-Each backend service exposes:
-
-```text
-GET /health/live
-GET /health/ready
+```http
+Authorization: Bearer <access_token>
+Content-Type: application/json
 ```
 
-Liveness indicates application availability.
-
-Readiness checks database connectivity.
-
-Example verification:
-
-```powershell
-Invoke-RestMethod http://localhost:3001/health/live
-Invoke-RestMethod http://localhost:3001/health/ready
-
-Invoke-RestMethod http://localhost:3002/health/live
-Invoke-RestMethod http://localhost:3002/health/ready
-
-Invoke-RestMethod http://localhost:3003/health/live
-Invoke-RestMethod http://localhost:3003/health/ready
-```
-
-When PostgreSQL is unavailable, database-dependent readiness is expected to return HTTP 503.
-
-## 17. Testing
-
-The project includes unit tests, E2E tests, database constraint tests, transaction tests, permission tests, and concurrency tests.
-
-### 17.1 Unit Tests
-
-Execute within any backend service:
-
-```powershell
-npm run test -- --runInBand
-```
-
-### 17.2 Build Verification
-
-```powershell
-npm run build
-```
-
-### 17.3 Code Quality
-
-```powershell
-npm run lint
-```
-
-### 17.4 Production Dependency Audit
-
-```powershell
-npm audit --omit=dev
-```
-
-Audit results depend on the installed dependencies and current vulnerability database.
-
-### 17.5 Isolated Test Database
-
-The test environment uses:
-
-| Configuration | Value |
-|---|---|
-| Container | live-polling-postgres-test |
-| Database | live_polling_test_db |
-| Host | 127.0.0.1 |
-| Port | 5433 |
-
-Create a local `.env.test` file containing:
-
-```env
-POSTGRES_DB=live_polling_test_db
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=replace_with_test_admin_password
-
-AUTH_DB_PASSWORD=replace_with_test_auth_password
-SESSION_DB_PASSWORD=replace_with_test_session_password
-RESPONSE_DB_PASSWORD=replace_with_test_response_password
-```
-
-Use unquoted values compatible with the PowerShell environment parser.
-
-Start a new isolated PostgreSQL test container if one does not already exist:
-
-```powershell
-$initPath = (Resolve-Path database/init).Path
-
-docker run -d `
-    --name live-polling-postgres-test `
-    --env-file .env.test `
-    -p 127.0.0.1:5433:5432 `
-    --mount "type=bind,source=$initPath,target=/docker-entrypoint-initdb.d,readonly" `
-    postgres:17
-```
-
-If the test container already exists, start it instead:
-
-```powershell
-docker start live-polling-postgres-test
-```
-
-Wait until PostgreSQL is ready.
-
-```powershell
-docker exec live-polling-postgres-test pg_isready -U postgres -d live_polling_test_db
-```
-
-Before running integration tests, apply all seven migrations and seed the isolated database using test-specific environment variables and the corresponding test database role credentials.
-
-Do not run migrations against development configuration when preparing the test environment.
-
-### 17.6 E2E Tests
-
-Run from the repository root after preparing the isolated test database:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-e2e.ps1
-```
-
-The E2E tests are designed to verify:
-
-- Root API availability.
-- Application liveness.
-- Database readiness.
-- Global exception handling.
-- TypeORM initialization.
-- Database identity.
-- Entity registration.
-- Database table access.
-
-### 17.7 Database Tests
-
-The database test suite is located at:
-
-```text
-database/tests/
-```
-
-| File | Responsibility |
-|---|---|
-| 01-primary-key-tests.sql | Primary Key validation |
-| 02-foreign-key-tests.sql | Referential integrity |
-| 03-unique-constraint-tests.sql | Duplicate prevention |
-| 04-check-constraint-tests.sql | Data validation |
-| 05-permission-tests.sql | Database role security |
-| 06-transaction-tests.sql | Transaction and rollback |
-| 07-index-analysis.sql | Index and query analysis |
-| 08-concurrency-tests.ps1 | Concurrent insertion |
-| verify-seed.sql | Seed data integrity |
-
-### 17.8 Final Database Verification
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-database.ps1
-```
-
-The script requires a prepared and seeded test database.
-
-It checks migration history, business tables, database constraints, permissions, transactions, concurrency, backend builds, unit tests, E2E tests, dependency audits, and selected Git security checks.
-
-Migration rollback and seed idempotency must also be verified separately.
-
-Actual test outcomes are documented in `docs/testing-performance-report.md`.
-
-## 18. Security Practices
-
-The project follows these security practices:
-
-- Environment-based credential configuration.
-- Git exclusion of local secrets.
-- Separate PostgreSQL service roles.
-- Restricted cross-schema permissions.
-- Password hashing.
-- Input validation.
-- Global exception handling.
-- Localhost-bound database ports.
-- Disabled automatic schema synchronization.
-
-JWT authentication, role-based API authorization, and application-level rate limiting will be implemented in subsequent milestones.
-
-## 19. Git Workflow
-
-Development follows a feature branch and Pull Request workflow.
-
-Branch examples:
-
-```text
-main
-docs/requirements-analysis
-docs/system-architecture
-feat/backend-foundation
-feat/database-foundation
-```
-
-Commit examples:
-
-```text
-docs: document database design
-feat: implement PostgreSQL database foundation
-test: add database integration tests
-fix: resolve migration permission issue
-```
-
-Changes should be reviewed, tested, and documented before merging.
-
-Production application optimization changes must follow the assigned repository review process.
-
-## 20. Project Documentation
-
-| Document | Purpose |
-|---|---|
-| docs/requirements.md | Functional and non-functional requirements |
-| docs/user-stories.md | User stories and acceptance criteria |
-| docs/architecture.md | System architecture and technical decisions |
-| docs/database-design.md | Database design and implementation details |
-| docs/testing-performance-report.md | Testing evidence and performance measurements |
-| docs/ai-utilization-report.md | AI assistance and justification |
-| AI_LOG.md | Detailed AI usage records |
-
-The Part 2 optimization report will be prepared after production repository access and API auditing.
-
-## 21. Development Progress
-
-| Milestone | Status |
-|---|---|
-| Requirements Analysis | Completed |
-| System Architecture | Initial design completed |
-| NestJS Backend Foundation | Completed |
-| PostgreSQL Database Foundation | Implementation and verification in progress |
-| Authentication and Authorization | Pending |
-| Session Management | Pending |
-| Poll Management | Pending |
-| Kafka Integration | Pending |
-| Response Processing | Pending |
-| Real-Time Communication | Pending |
-| React Frontend | Pending |
-| Analytics and Leaderboard | Pending |
-| Load Testing | Pending |
-| Complete Docker Deployment | Pending |
-| Part 2 API Optimization | Awaiting Part 1 review |
-
-## 22. Current Limitations
-
-- Authentication and polling business APIs are not yet implemented.
-- Kafka and WebSocket integration are pending.
-- Frontend development is pending.
-- Services currently share one physical PostgreSQL instance.
-- Database runtime and migration credentials are not separated.
-- Full database migration and testing verification remains pending.
-- Production-scale performance has not been measured.
-- Complete application deployment through Docker Compose remains pending.
-
-## 23. Troubleshooting
-
-### Docker Engine Unavailable
-
-Ensure Docker Desktop is running before executing Docker commands.
-
-```powershell
-docker info
-```
-
-### Database Connection Failure
-
-Check the database container:
-
-```powershell
-docker compose ps
-```
-
-Verify the database host, port, schema, username, and password in the corresponding service environment file.
-
-### Port Already in Use
-
-Identify the process using the required port:
-
-```powershell
-Get-NetTCPConnection -LocalPort 3001 -ErrorAction SilentlyContinue
-```
-
-Inspect the owning process before stopping it.
-
-### Missing Database Tables
-
-Verify migration status within the affected service:
-
-```powershell
-npm run migration:show
-```
-
-Apply missing migrations in the correct dependency order.
-
-### E2E Tests Aborted
-
-Ensure the test database is available on port 5433 and that the test environment variables match the expected database identity.
-
-Use the centralized E2E script rather than executing database integration tests against development configuration.
-
-### Database Shutdown
-
-Stop the development database without deleting its persistent volume:
-
-```powershell
-docker compose stop postgres
-```
-
-Avoid deleting database volumes unless the data is disposable and deletion is explicitly intended.
-
-## 24. AI Utilization
-
-AI assistance has been used for technical explanations, architecture drafts, implementation suggestions, testing scripts, troubleshooting, and documentation drafts.
-
-Significant AI usage, validation, modifications, limitations, and learning outcomes are documented in `AI_LOG.md` and `docs/ai-utilization-report.md`.
-
-Generated suggestions require developer review and actual execution before being treated as verified implementation.
-
-## 25. Developer
-
-**Aniket Gosavi**
-
-Full-Stack Engineer Intern
-
-GitHub: https://github.com/mraniket404
-
-## 26. Project Status
-
-This repository is under active development as part of an individual internship assignment.
-
-Implementation progress, verified test outcomes, and architectural decisions will be updated throughout the development lifecycle.
-
-## Authentication and Authorization
-
-The Authentication Service provides centralized identity management and secure access control for the Real-Time Live Polling & Feedback Platform.
-
-### Implemented Features
-
-- User registration with input validation.
-- Secure password hashing using bcrypt.
-- User login and credential verification.
-- RS256-signed JWT access tokens.
-- Role-based access control (RBAC).
-- Admin, Host, and Participant roles.
-- Authenticated user profile retrieval.
-- Concurrent duplicate registration protection.
-- Configurable API rate limiting.
-- Helmet security headers and CORS.
-- Standardized API error responses.
-- Swagger/OpenAPI documentation.
-- Automated unit and E2E testing.
-
-### Authentication Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| NestJS | Backend framework |
-| PostgreSQL | User persistence |
-| TypeORM | Database access |
-| bcrypt | Password hashing |
-| Passport.js | Authentication strategy |
-| JWT RS256 | Signed access tokens |
-| NestJS Throttler | Rate limiting |
-| Helmet | HTTP security headers |
-| Swagger | API documentation |
-| Jest and Supertest | Automated testing |
-| Oxlint | Static code analysis |
-
-### Authentication Service Setup
-
-Ensure Docker Desktop and the PostgreSQL development container are running.
-
-From the repository root:
-
-```powershell
-docker compose up -d postgres
-```
-
-Navigate to the Authentication Service:
-
-```powershell
-cd services/auth-service
-npm ci
-```
-
-Create a local environment configuration if one does not already exist:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Configure the database credentials to match the PostgreSQL initialization configuration.
-
-Generate the RSA signing and verification keys:
-
-```powershell
-node scripts/generate-jwt-keys.cjs
-```
-
-This command is required for initial setup. Existing key files must not be overwritten.
-
-Apply database migrations:
-
-```powershell
-npm run migration:run
-```
-
-For a fresh database, follow the complete project migration order: Auth Service, Session Service, and Response Service.
-
-Start the Authentication Service:
-
-```powershell
-npm run start:dev
-```
-
-### Environment Variables
-
-| Variable | Development Configuration |
-|---|---|
-| PORT | 3001 |
-| NODE_ENV | development |
-| DB_HOST | 127.0.0.1 |
-| DB_PORT | 5432 |
-| DB_NAME | live_polling_db |
-| DB_SCHEMA | auth |
-| DB_USERNAME | auth_user |
-| DB_PASSWORD | Local database role password |
-| JWT_PRIVATE_KEY_PATH | keys/private.pem |
-| JWT_PUBLIC_KEY_PATH | keys/public.pem |
-| JWT_ACCESS_TOKEN_TTL | 900 |
-| JWT_ISSUER | live-polling-auth |
-| JWT_AUDIENCE | live-polling-platform |
-| CORS_ORIGINS | http://localhost:5173 |
-| RATE_LIMIT_TTL | 60000 |
-| RATE_LIMIT_MAX | 100 |
-| AUTH_LOGIN_RATE_LIMIT | 5 |
-| AUTH_REGISTER_RATE_LIMIT | 5 |
-
-Actual credentials and private signing keys must never be committed to Git.
-
-### API Endpoints
+### 16.1 Authentication API
 
 Base URL:
 
-`http://localhost:3001/api/v1`
+```text
+http://localhost:3001/api/v1
+```
 
-| Method | Endpoint | Authentication | Success Status |
+| Method | Endpoint | Access | Success Status |
 |---|---|---|---|
 | POST | /auth/register | Public | 201 |
 | POST | /auth/login | Public | 200 |
-| GET | /auth/me | Bearer JWT | 200 |
+| GET | /auth/me | Authenticated | 200 |
 
 ### Registration Example
-
-**POST /api/v1/auth/register**
 
 ```json
 {
@@ -1027,13 +761,9 @@ Base URL:
 }
 ```
 
-Public registration creates Participant accounts only.
-
-Host and Admin roles cannot be assigned through the public registration endpoint.
+Public registration does not allow clients to assign Host or Admin roles.
 
 ### Login Example
-
-**POST /api/v1/auth/login**
 
 ```json
 {
@@ -1042,328 +772,29 @@ Host and Admin roles cannot be assigned through the public registration endpoint
 }
 ```
 
-Successful authentication returns an access token, token type, expiration duration, and safe user profile.
+Successful login returns an access token, token type, expiration duration, and safe user profile.
 
-### Authenticated Profile
-
-**GET /api/v1/auth/me**
-
-Include the access token in the request header:
-
-```text
-Authorization: Bearer <access-token>
-```
-
-The endpoint validates the token and retrieves the current user profile.
-
-### API Documentation
-
-| Resource | URL |
-|---|---|
-| Swagger UI | http://localhost:3001/docs |
-| OpenAPI JSON | http://localhost:3001/docs-json |
-| Liveness | http://localhost:3001/health/live |
-| Readiness | http://localhost:3001/health/ready |
-
-### Authentication Security
-
-- Passwords are hashed using bcrypt with a cost factor of 12.
-- Passwords exceeding 72 UTF-8 bytes are rejected.
-- Password hashes are excluded from normal user queries.
-- Sensitive password fields are excluded from API responses.
-- Access tokens expire after 15 minutes by default.
-- JWT signatures, issuer, audience, expiration, and role claims are validated.
-- Public registration rejects unauthorized role assignment.
-- PostgreSQL unique constraints prevent duplicate email registration.
-- Registration and login have independent rate limiting policies.
-
-### Authentication Testing
-
-Run unit tests from the Auth Service directory:
-
-```powershell
-npm test -- --runInBand --no-cache
-```
-
-Run static analysis:
-
-```powershell
-npm run lint -- --deny-warnings
-```
-
-Build the application:
-
-```powershell
-npm run build
-```
-
-Check production dependencies:
-
-```powershell
-npm audit --omit=dev
-```
-
-### End-to-End Testing
-
-E2E tests require the isolated PostgreSQL test database to be initialized with the required migrations and test configuration.
-
-From the repository root:
-
-```powershell
-docker start live-polling-postgres-test
-```
-
-Verify database readiness:
-
-```powershell
-docker exec live-polling-postgres-test pg_isready -U postgres -d live_polling_test_db
-```
-
-Execute the authentication test runner:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-auth-e2e.ps1
-```
-
-The test database is isolated from the development database.
-
-### Latest Verified Testing Results
-
-| Verification | Result |
-|---|---|
-| Unit test suites | 11 passed |
-| Unit tests | 83/83 passed |
-| E2E test suites | 8 passed |
-| E2E tests | 120/120 passed |
-| Combined automated tests | 203 passed |
-| Static analysis files | 57 |
-| Lint warnings | 0 |
-| Lint errors | 0 |
-
-Additional RBAC unit tests and final regression checks remain pending verification.
-
-### Current Implementation Status
-
-| Component | Status |
-|---|---|
-| Requirements analysis | Completed |
-| Architecture planning | Completed |
-| NestJS backend foundation | Implemented |
-| PostgreSQL database foundation | Implemented |
-| Authentication and authorization | Implemented — final verification pending |
-| Session management | Planned |
-| Poll management | Planned |
-| Kafka event processing | Planned |
-| Idempotent response processing | Planned |
-| Real-time communication | Planned |
-| Analytics and leaderboard | Planned |
-| React frontend | Planned |
-| Integrated Docker deployment | Planned |
-| Production-scale performance testing | Planned |
-| Part 2 API optimization | Pending Part 1 acceptance |
-
-### Current Limitations
-
-- Cross-service JWT verification is pending.
-- Resource ownership authorization is pending.
-- Host provisioning and Admin privileges require policy confirmation.
-- Refresh tokens and immediate token revocation are not implemented.
-- Rate limiting currently uses single-instance in-memory storage.
-- Production-scale performance measurements are pending.
-- Final dependency audit and regression verification are pending.
-
-### Technical Documentation
-
-- [Requirements](docs/requirements.md)
-- [User Stories](docs/user-stories.md)
-- [System Architecture](docs/architecture.md)
-- [Database Design](docs/database-design.md)
-- [Authentication and Authorization Design](docs/authentication-design.md)
-- [Testing and Performance Report](docs/testing-performance-report.md)
-- [AI Utilization Report](docs/ai-utilization-report.md)
-- [AI Utilization Log](AI_LOG.md)
-
----
-
-# Session Management — Day 5
-
-## Overview
-
-The Session Service provides authenticated session management, host ownership enforcement, controlled lifecycle transitions, participant joining, and participant state recovery.
-
-## Implemented Features
-
-- Session creation, retrieval, update, and deletion.
-- Session search, filtering, and pagination.
-- Cryptographically secure join code generation.
-- Host-specific session ownership.
-- Session lifecycle: DRAFT → LIVE → ENDED.
-- Participant joining using join codes.
-- Idempotent participant membership.
-- Concurrent joining protection.
-- Late-joiner support.
-- Participant state recovery.
-- RS256 JWT verification.
-- Role-based authorization.
-- User-based rate limiting.
-- CORS and Helmet security configuration.
-- Swagger API documentation.
-
-## Session Service Setup
-
-### 1. Start PostgreSQL
-
-From the project root:
-
-```powershell
-docker compose up -d postgres
-```
-
-Verify the database container:
-
-```powershell
-docker compose ps
-```
-
-### 2. Configure Environment Variables
-
-Navigate to the Session Service:
-
-```powershell
-cd services/session-service
-```
-
-For a new local setup, create the environment file from the provided example:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Do not overwrite an existing configured environment file.
-
-Configure the required database credentials and JWT verification settings.
-
-| Variable | Example Value |
-|---|---|
-| PORT | 3002 |
-| NODE_ENV | development |
-| DB_HOST | 127.0.0.1 |
-| DB_PORT | 5432 |
-| DB_NAME | live_polling_db |
-| DB_USERNAME | session_service_user |
-| DB_PASSWORD | Your local database password |
-| DB_SCHEMA | session |
-| JWT_PUBLIC_KEY_PATH | keys/public.pem |
-| JWT_ISSUER | live-polling-auth |
-| JWT_AUDIENCE | live-polling-platform |
-| CORS_ORIGINS | http://localhost:5173 |
-| RATE_LIMIT_TTL | 60000 |
-| RATE_LIMIT_MAX | 100 |
-| SESSION_JOIN_RATE_LIMIT | 10 |
-
-Environment files containing credentials must not be committed to the repository.
-
-### 3. Install Dependencies
-
-```powershell
-npm ci
-```
-
-### 4. Configure JWT Public Key
-
-Ensure that the Auth Service RSA key pair has already been generated.
-
-From the Session Service directory:
-
-```powershell
-New-Item -ItemType Directory -Path keys -Force
-
-Copy-Item ../auth-service/keys/public.pem keys/public.pem
-```
-
-Only the public verification key is required by the Session Service.
-
-Never copy the Auth Service private signing key into the Session Service.
-
-### 5. Apply Database Migrations
-
-For a fresh database, execute the existing migrations in the required service order:
-
-1. Auth Service.
-2. Session Service.
-3. Response Service.
-
-The Session Service migration command is:
-
-```powershell
-npm run migration:run
-```
-
-Database synchronization remains disabled.
-
-### 6. Start the Services
-
-Terminal 1 — Auth Service:
-
-```powershell
-cd services/auth-service
-npm run start:dev
-```
-
-Terminal 2 — Session Service:
-
-```powershell
-cd services/session-service
-npm run start:dev
-```
-
-Run these commands from the project root in separate terminals.
-
-### 7. Verify Service Health
-
-```powershell
-curl.exe http://localhost:3001/health/ready
-```
-
-```powershell
-curl.exe http://localhost:3002/health/ready
-```
-
-Both services should report successful readiness checks before API testing.
-
-## Session API Reference
+### 16.2 Session Management API
 
 Base URL:
 
-`http://localhost:3002/api/v1`
+```text
+http://localhost:3002/api/v1
+```
 
-All session endpoints require a valid JWT access token.
-
-| Method | Endpoint | Required Role | Description |
+| Method | Endpoint | Role | Success Status |
 |---|---|---|---|
-| POST | /sessions | HOST | Create a session |
-| GET | /sessions | HOST | List owned sessions |
-| GET | /sessions/:id | HOST | Retrieve owned session |
-| PATCH | /sessions/:id | HOST | Update draft session |
-| DELETE | /sessions/:id | HOST | Delete draft session |
-| POST | /sessions/:id/start | HOST | Start session |
-| POST | /sessions/:id/end | HOST | End session |
-| POST | /sessions/join | PARTICIPANT | Join live session |
-| GET | /sessions/:id/state | PARTICIPANT | Retrieve participant state |
+| POST | /sessions | HOST | 201 |
+| GET | /sessions | HOST | 200 |
+| GET | /sessions/:id | HOST | 200 |
+| PATCH | /sessions/:id | HOST | 200 |
+| DELETE | /sessions/:id | HOST | 204 |
+| POST | /sessions/:id/start | HOST | 200 |
+| POST | /sessions/:id/end | HOST | 200 |
+| POST | /sessions/join | PARTICIPANT | 200 |
+| GET | /sessions/:id/state | PARTICIPANT | 200 |
 
-## Example Requests
-
-### Create Session
-
-Endpoint:
-
-`POST /api/v1/sessions`
-
-Authorization:
-
-`Bearer HOST_ACCESS_TOKEN`
-
-Request body:
+### Create Session Example
 
 ```json
 {
@@ -1372,48 +803,7 @@ Request body:
 }
 ```
 
-Expected HTTP status: 201 Created.
-
-New sessions are created with DRAFT status.
-
-### List Sessions
-
-Endpoint:
-
-`GET /api/v1/sessions?page=1&limit=10&status=DRAFT`
-
-Optional query parameters:
-
-| Parameter | Description |
-|---|---|
-| search | Search title and description |
-| status | Filter by DRAFT, LIVE, or ENDED |
-| page | Page number |
-| limit | Number of records per page |
-
-Only sessions owned by the authenticated host are returned.
-
-### Start Session
-
-Endpoint:
-
-`POST /api/v1/sessions/:id/start`
-
-Expected HTTP status: 200 OK.
-
-Only a DRAFT session can be started.
-
-### Join Session
-
-Endpoint:
-
-`POST /api/v1/sessions/join`
-
-Authorization:
-
-`Bearer PARTICIPANT_ACCESS_TOKEN`
-
-Request body:
+### Join Session Example
 
 ```json
 {
@@ -1421,41 +811,200 @@ Request body:
 }
 ```
 
-The example join code refers to the existing seeded session and requires the corresponding seed data to be available.
+The example join code requires the corresponding seeded session to be available.
 
-Expected HTTP status: 200 OK.
+### Session Search and Pagination
 
-The response includes participant membership, session information, and currently active polls.
+```http
+GET /api/v1/sessions?search=JavaScript&status=DRAFT&page=1&limit=10
+```
 
-Repeated joining requests return the existing membership.
+Supported parameters:
 
-### Retrieve Participant State
+| Parameter | Description |
+|---|---|
+| search | Search session title and description |
+| status | Filter by session status |
+| page | Page number |
+| limit | Records per page |
+
+Only sessions owned by the authenticated host are returned.
+
+### 16.3 Poll Management API
+
+Base URL:
+
+```text
+http://localhost:3002/api/v1
+```
+
+| Method | Endpoint | Role | Success Status |
+|---|---|---|---|
+| POST | /sessions/:id/polls | HOST | 201 |
+| GET | /sessions/:id/polls | HOST | 200 |
+| GET | /polls/:id | HOST | 200 |
+| PATCH | /polls/:id | HOST | 200 |
+| DELETE | /polls/:id | HOST | 204 |
+| POST | /polls/:id/open | HOST | 200 |
+| POST | /polls/:id/close | HOST | 200 |
+
+All poll management endpoints require a valid JWT, the HOST role, and appropriate resource ownership.
+
+## 17. Poll Types and Configuration
+
+| Poll Type | Description |
+|---|---|
+| SINGLE_CHOICE | Select one option |
+| MULTIPLE_CHOICE | Select multiple options |
+| RATING | Submit a numeric rating |
+| SHORT_TEXT | Submit a text response |
+
+### Single-Choice Poll
+
+```json
+{
+  "question": "Which programming language do you prefer?",
+  "type": "SINGLE_CHOICE",
+  "options": [
+    {
+      "text": "JavaScript"
+    },
+    {
+      "text": "Java"
+    },
+    {
+      "text": "Python"
+    }
+  ]
+}
+```
+
+### Multiple-Choice Poll
+
+```json
+{
+  "question": "Which technologies have you used?",
+  "type": "MULTIPLE_CHOICE",
+  "options": [
+    {
+      "text": "React"
+    },
+    {
+      "text": "Node.js"
+    },
+    {
+      "text": "PostgreSQL"
+    }
+  ]
+}
+```
+
+### Rating Poll
+
+```json
+{
+  "question": "How would you rate this session?",
+  "type": "RATING",
+  "ratingMin": 1,
+  "ratingMax": 5
+}
+```
+
+### Short-Text Poll
+
+```json
+{
+  "question": "What did you learn from this session?",
+  "type": "SHORT_TEXT"
+}
+```
+
+### Quiz Configuration
+
+```json
+{
+  "question": "What does REST stand for?",
+  "type": "SINGLE_CHOICE",
+  "isQuiz": true,
+  "points": 10,
+  "options": [
+    {
+      "text": "Representational State Transfer",
+      "isCorrect": true
+    },
+    {
+      "text": "Remote Execution State Transfer",
+      "isCorrect": false
+    }
+  ]
+}
+```
+
+### Poll Validation Rules
+
+- Questions contain 3 to 500 characters.
+- Choice polls require 2 to 10 options.
+- Option text contains 1 to 200 characters.
+- Duplicate options are rejected.
+- Rating boundaries are between 1 and 10.
+- Rating minimum must be less than rating maximum.
+- Rating and short-text polls cannot contain options.
+- Quiz points are between 1 and 100.
+- Single-choice quizzes require exactly one correct answer.
+- Multiple-choice quizzes require at least one correct answer.
+- Normal polls cannot contain correct answers.
+- Normal polls must have zero points.
+
+These are current implementation rules and remain subject to project requirement review.
+
+## 18. Poll Search, Filtering and Pagination
 
 Endpoint:
 
-`GET /api/v1/sessions/:id/state`
+```http
+GET /api/v1/sessions/:id/polls
+```
 
-Authorization:
+| Parameter | Description | Default |
+|---|---|---|
+| search | Search poll questions | None |
+| type | Filter by poll type | None |
+| status | Filter by poll status | None |
+| isQuiz | Filter quizzes or normal polls | None |
+| page | Page number | 1 |
+| limit | Records per page | 10 |
 
-`Bearer PARTICIPANT_ACCESS_TOKEN`
+Maximum page size: 100.
 
-Expected HTTP status: 200 OK for an existing member of a live or ended session.
+Example:
 
-This endpoint provides a participant-safe session snapshot for initial loading and future reconnection recovery.
+```http
+GET /api/v1/sessions/:id/polls?type=SINGLE_CHOICE&isQuiz=true&page=1&limit=10
+```
 
-### End Session
+Example empty response:
 
-Endpoint:
+```json
+{
+  "data": [],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 0,
+    "totalPages": 0,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
+```
 
-`POST /api/v1/sessions/:id/end`
+The listing endpoint returns a paginated object.
 
-Expected HTTP status: 200 OK.
+Individual poll retrieval returns a single poll response object.
 
-Only a LIVE session can be ended.
+## 19. Lifecycle Management
 
-Ending a session also closes its open polls within the same database transaction.
-
-## Session Lifecycle
+### Session Lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -1475,50 +1024,87 @@ stateDiagram-v2
 
 Deletion remains subject to database integrity constraints.
 
-## Security
+### Poll Lifecycle
 
-The Session Service implements:
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> OPEN: Open poll
+    OPEN --> CLOSED: Close poll
+    CLOSED --> [*]
+```
 
-- RS256 JWT signature verification.
-- Token issuer and audience validation.
-- Token expiration validation.
-- Role-based authorization.
-- Host ownership validation.
-- Participant membership validation.
-- DTO input validation.
+Lifecycle rules:
+
+- Newly created polls have DRAFT status.
+- Only draft polls can be modified or deleted.
+- Polls can be opened only within live sessions.
+- Closed polls cannot be reopened.
+- Ending a session automatically closes its open polls.
+
+## 20. Concurrency and Data Consistency
+
+The system uses database-level protections rather than relying only on frontend restrictions.
+
+Implemented mechanisms include:
+
+- Unique email constraints.
+- Unique participant membership constraints.
+- Unique session join codes.
+- Transactional poll and option persistence.
+- Session-first pessimistic row-level locking.
+- Consistent database snapshots for poll retrieval.
+- Batch option retrieval.
 - Parameterized database queries.
-- CORS restrictions.
-- Helmet security headers.
-- User-based request throttling.
 
-Default local rate limits:
+The planned response processing pipeline will additionally use:
 
-| Operation | Limit |
-|---|---|
-| General protected session endpoints | 100 requests per minute |
-| Participant joining | 10 requests per minute |
+- Unique event identifiers.
+- Unique participant and poll response constraints.
+- Kafka consumer idempotency.
+- Consumer offset commits after database transactions.
+- Retry and Dead Letter Queue processing.
 
-Current rate limits use in-memory storage.
+Database response uniqueness constraints exist, but the Kafka-based response submission workflow is not yet implemented.
 
-Temporary functional testing overrides must not remain enabled in the final runtime environment.
+## 21. Swagger Documentation
 
-## Swagger Documentation
+| Service | Swagger UI | OpenAPI JSON |
+|---|---|---|
+| Auth Service | http://localhost:3001/docs | http://localhost:3001/docs-json |
+| Session Service | http://localhost:3002/docs | http://localhost:3002/docs-json |
+| Response Service | http://localhost:3003/docs | http://localhost:3003/docs-json |
 
-Swagger UI:
+Use the Swagger Authorize option to provide a valid JWT access token.
 
-`http://localhost:3002/docs`
+Export the Session Service OpenAPI specification:
 
-OpenAPI JSON:
+```powershell
+Invoke-WebRequest `
+    -Uri "http://localhost:3002/docs-json" `
+    -OutFile "docs/openapi/session-service.openapi.json"
+```
 
-`http://localhost:3002/docs-json`
+## 22. Health Monitoring
 
-Use the Swagger Authorize option to provide a valid JWT access token when testing protected endpoints.
+Each backend service exposes:
 
-## Testing
+```http
+GET /health/live
+GET /health/ready
+```
+
+Liveness indicates application availability.
+
+Readiness verifies database connectivity.
+
+Database-dependent readiness is expected to return HTTP 503 when PostgreSQL is unavailable.
+
+## 23. Testing and Quality Assurance
 
 ### Unit Tests
 
-From the Session Service directory:
+Execute within the relevant backend service:
 
 ```powershell
 npm test -- --runInBand
@@ -1542,554 +1128,386 @@ npm run lint -- --deny-warnings
 npm audit --omit=dev
 ```
 
-### API Regression Scripts
+Audit results depend on the installed dependencies and current vulnerability database.
 
-Execute the following commands from the project root with Auth Service, Session Service, and PostgreSQL running.
+### Isolated Test Database
+
+| Configuration | Value |
+|---|---|
+| Container | live-polling-postgres-test |
+| Database | live_polling_test_db |
+| Host | 127.0.0.1 |
+| Port | 5433 |
+
+Create a local `.env.test` file:
+
+```env
+POSTGRES_DB=live_polling_test_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=replace_with_test_admin_password
+
+AUTH_DB_PASSWORD=replace_with_test_auth_password
+SESSION_DB_PASSWORD=replace_with_test_session_password
+RESPONSE_DB_PASSWORD=replace_with_test_response_password
+```
+
+Start a new isolated test container if one does not already exist:
+
+```powershell
+$initPath = (Resolve-Path database/init).Path
+
+docker run -d `
+    --name live-polling-postgres-test `
+    --env-file .env.test `
+    -p 127.0.0.1:5433:5432 `
+    --mount "type=bind,source=$initPath,target=/docker-entrypoint-initdb.d,readonly" `
+    postgres:17
+```
+
+If the container already exists:
+
+```powershell
+docker start live-polling-postgres-test
+```
+
+Apply migrations and seed the isolated database using test-specific service credentials and environment variables before executing integration tests.
+
+### End-to-End Testing
+
+From the repository root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-e2e.ps1
+```
+
+### Authentication E2E Testing
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-auth-e2e.ps1
+```
+
+### Database Verification
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-database.ps1
+```
+
+The database test suite is located in:
+
+```text
+database/tests/
+```
+
+It includes primary key, foreign key, unique constraint, check constraint, permission, transaction, index, concurrency, and seed integrity verification.
+
+### Session API Testing
+
+Run the following scripts individually from the project root:
 
 ```powershell
 node scripts/test-session-crud.cjs
-```
 
-```powershell
 node scripts/test-session-lifecycle.cjs
-```
 
-```powershell
 node scripts/test-session-joining.cjs
-```
 
-```powershell
 node scripts/test-session-state.cjs
-```
 
-```powershell
 node scripts/test-late-joiner.cjs
-```
 
-```powershell
-node scripts/test-session-security.cjs
-```
-
-```powershell
 node scripts/test-session-swagger.cjs
 ```
 
-### Regression Testing Considerations
-
-The regression scripts use the local development database and seeded accounts.
-
-Multiple scripts executed within the same rate limit window may receive HTTP 429 responses.
-
-Functional regression testing may require temporary process-level rate limit overrides.
-
-Security testing must be performed separately using the original configured limits.
-
-Restore the original runtime configuration after functional testing.
-
-Some scripts retain temporary test fixtures that require controlled database cleanup.
-
-## Testing Status
-
-| Test Suite | Expected Tests | Status |
-|---|---:|---|
-| Unit Testing | 9 | Passed |
-| Session CRUD | 20 | Passed |
-| Session Lifecycle | 18 | Passed |
-| Participant Joining | 18 | Passed |
-| Session State | 20 | Final evidence pending |
-| Late Joiner | 12 | Final evidence pending |
-| Security Testing | 18 | Final configuration verification pending |
-| Swagger Testing | 20 | Passed |
-| Total | 135 | Final verification pending |
-
-Production build, static analysis, and production dependency audit completed successfully in the recorded execution.
-
-Detailed test results and encountered issues are maintained in the testing and performance report.
-
-## Technical Documentation
-
-- [Project Requirements](docs/requirements.md)
-- [User Stories](docs/user-stories.md)
-- [System Architecture](docs/architecture.md)
-- [Database Design](docs/database-design.md)
-- [Authentication Design](docs/authentication-design.md)
-- [Session Management Design](docs/session-management-design.md)
-- [Testing and Performance Report](docs/testing-performance-report.md)
-- [AI Utilization and Justification Report](docs/ai-utilization-report.md)
-- [AI Interaction Log](AI_LOG.md)
-
-## Development Progress
-
-| Phase | Status |
-|---|---|
-| Requirements and Architecture | Implemented documentation |
-| Backend Foundation | Implemented |
-| PostgreSQL Database Foundation | Implemented |
-| Authentication and Authorization | Implemented |
-| Session Management | Implemented; final verification pending |
-| Poll and Quiz Management | Pending |
-| Kafka Response Processing | Pending |
-| Real-Time WebSocket Communication | Pending |
-| Frontend Development | Pending |
-| Analytics and Leaderboard | Pending |
-| Load and Performance Testing | Pending |
-| Production API Optimization | Pending |
-
-## Current Limitations
-
-- Poll and quiz management APIs are not yet implemented.
-- Kafka lifecycle event publishing is pending.
-- Real-time WebSocket communication is pending.
-- Distributed rate limiting is not implemented.
-- Administrative session permissions require clarification.
-- Some regression test fixtures require cleanup.
-- Isolated integration testing requires further work.
-- Formal high-concurrency performance testing is pending.
-
-## Next Development Phase
-
-The next development phase will implement Poll and Quiz Management, including poll types, answer options, quiz scoring configuration, poll lifecycle operations, and participant-safe poll information.
-
-
----
-
-## Poll and Quiz Management
-
-The Session Service provides poll and quiz management
-functionality for authenticated hosts.
-
-### Supported Features
-
-- Single-choice polls.
-- Multiple-choice polls.
-- Rating polls.
-- Short-text polls.
-- Quiz configuration with correct answers.
-- Configurable quiz points.
-- Poll creation, retrieval, update, and deletion.
-- Poll opening and closing.
-- Host ownership validation.
-- Transaction-based concurrency protection.
-- Search, filtering, and pagination.
-- Participant-safe poll responses.
-- Automatic closure of open polls when a session ends.
-
-### Poll Types
-
-| Type | Description |
-|---|---|
-| SINGLE_CHOICE | Select one option |
-| MULTIPLE_CHOICE | Select multiple options |
-| RATING | Submit a numeric rating |
-| SHORT_TEXT | Submit a text response |
-
-Quiz functionality is supported for single-choice
-and multiple-choice polls.
-
-### Poll Lifecycle
-
-```mermaid
-stateDiagram-v2
-    [*] --> DRAFT
-    DRAFT --> OPEN
-    OPEN --> CLOSED
-    CLOSED --> [*]
-```
-
-Lifecycle rules:
-
-- Newly created polls have DRAFT status.
-- Only draft polls can be modified or deleted.
-- Polls can be opened only within live sessions.
-- Open polls can be closed by their authorized host.
-- Closed polls cannot be reopened.
-- Ending a session automatically closes its open polls.
-
-### Poll Management API
-
-Base URL:
-
-http://localhost:3002/api/v1
-
-| Method | Endpoint | Status |
-|---|---|---|
-| POST | /sessions/:id/polls | 201 |
-| GET | /sessions/:id/polls | 200 |
-| GET | /polls/:id | 200 |
-| PATCH | /polls/:id | 200 |
-| DELETE | /polls/:id | 204 |
-| POST | /polls/:id/open | 200 |
-| POST | /polls/:id/close | 200 |
-
-All poll management endpoints require a valid JWT,
-the HOST role, and appropriate resource ownership.
-
-### Authentication Header
-
-```http
-Authorization: Bearer <access_token>
-Content-Type: application/json
-```
-
-Obtain the access token using the Auth Service
-login endpoint.
-
-### Create a Single-Choice Poll
-
-Endpoint:
-
-POST /api/v1/sessions/:id/polls
-
-Example request:
-
-```json
-{
-  "question": "Which programming language do you prefer?",
-  "type": "SINGLE_CHOICE",
-  "options": [
-    {
-      "text": "JavaScript"
-    },
-    {
-      "text": "Java"
-    },
-    {
-      "text": "Python"
-    }
-  ]
-}
-```
-
-### Create a Multiple-Choice Poll
-
-```json
-{
-  "question": "Which technologies have you used?",
-  "type": "MULTIPLE_CHOICE",
-  "options": [
-    {
-      "text": "React"
-    },
-    {
-      "text": "Node.js"
-    },
-    {
-      "text": "PostgreSQL"
-    }
-  ]
-}
-```
-
-### Create a Rating Poll
-
-```json
-{
-  "question": "How would you rate this session?",
-  "type": "RATING",
-  "ratingMin": 1,
-  "ratingMax": 5
-}
-```
-
-### Create a Short-Text Poll
-
-```json
-{
-  "question": "What did you learn from this session?",
-  "type": "SHORT_TEXT"
-}
-```
-
-### Create a Quiz
-
-```json
-{
-  "question": "What does REST stand for?",
-  "type": "SINGLE_CHOICE",
-  "isQuiz": true,
-  "points": 10,
-  "options": [
-    {
-      "text": "Representational State Transfer",
-      "isCorrect": true
-    },
-    {
-      "text": "Remote Execution State Transfer",
-      "isCorrect": false
-    },
-    {
-      "text": "Resource Event System Technology",
-      "isCorrect": false
-    }
-  ]
-}
-```
-
-### Poll Configuration Rules
-
-- Questions must contain 3 to 500 characters.
-- Choice polls require 2 to 10 options.
-- Option text must contain 1 to 200 characters.
-- Duplicate options are rejected.
-- Rating boundaries must be between 1 and 10.
-- Rating minimum must be less than rating maximum.
-- Quiz points must be between 1 and 100.
-- Single-choice quizzes require one correct answer.
-- Multiple-choice quizzes require at least one
-  correct answer.
-- Normal polls cannot contain correct answers.
-- Normal polls must have zero points.
-
-### Search, Filtering and Pagination
-
-Endpoint:
-
-GET /api/v1/sessions/:id/polls
-
-Supported query parameters:
-
-| Parameter | Description | Default |
-|---|---|---|
-| search | Search poll questions | None |
-| type | Filter by poll type | None |
-| status | Filter by poll status | None |
-| isQuiz | Filter quiz or normal polls | None |
-| page | Page number | 1 |
-| limit | Records per page | 10 |
-
-The maximum page size is 100.
-
-Example:
-
-```http
-GET /api/v1/sessions/:id/polls?search=JavaScript&type=SINGLE_CHOICE&isQuiz=true&page=1&limit=10
-```
-
-Example empty response:
-
-```json
-{
-  "data": [],
-  "meta": {
-    "page": 1,
-    "limit": 10,
-    "total": 0,
-    "totalPages": 0,
-    "hasNextPage": false,
-    "hasPreviousPage": false
-  }
-}
-```
-
-The listing endpoint returns a paginated object.
-
-Individual poll retrieval returns a single poll
-response object.
-
-### Concurrency and Data Consistency
-
-Poll write operations use PostgreSQL transactions
-and pessimistic row-level locking.
-
-A consistent session-first locking strategy
-coordinates conflicting poll and session operations.
-
-Poll creation and option persistence are atomic.
-
-Poll retrieval uses a consistent database snapshot
-and batch option fetching to avoid N+1 queries.
-
-### Security
-
-The module uses:
-
-- RS256 JWT authentication.
-- Role-based authorization.
-- Resource ownership validation.
-- Request DTO validation.
-- UUID validation.
-- Parameterized database queries.
-- User-based rate limiting.
-- Explicit response DTO mapping.
-
-Correct-answer information is excluded from
-participant-facing active poll responses.
-
-### Running the Services
-
-Start PostgreSQL from the project root:
-
-```powershell
-docker compose up -d postgres
-```
-
-Start Auth Service in a separate terminal:
-
-```powershell
-cd services/auth-service
-npm run start:dev
-```
-
-Start Session Service in a separate terminal
-from the project root:
-
-```powershell
-cd services/session-service
-npm run start:dev
-```
-
-Start Response Service in another terminal
-from the project root:
-
-```powershell
-cd services/response-service
-npm run start:dev
-```
-
-Database initialization, migrations, environment
-configuration, JWT keys, and seed data must be
-configured before running the services.
-
-Refer to the existing setup instructions.
-
-### Service Health Checks
-
-```powershell
-Invoke-RestMethod http://localhost:3001/health/ready
-
-Invoke-RestMethod http://localhost:3002/health/ready
-
-Invoke-RestMethod http://localhost:3003/health/ready
-```
-
-### Automated Poll Testing
-
-Run the following commands from the project root
-with the required services running.
+### Poll API Testing
 
 ```powershell
 node scripts/test-poll-creation.cjs
 
-Start-Sleep -Seconds 65
-
 node scripts/test-poll-retrieval.cjs
-
-Start-Sleep -Seconds 65
 
 node scripts/test-poll-update-delete.cjs
 
-Start-Sleep -Seconds 65
-
 node scripts/test-poll-lifecycle.cjs
-
-Start-Sleep -Seconds 65
 
 node scripts/test-poll-pagination.cjs
 
 node scripts/test-poll-swagger.cjs
 ```
 
-The delay helps avoid triggering the local
-authentication rate limit between test suites.
-
-Functional API scripts require local seed accounts
-and the configured SEED_PASSWORD environment value.
-
-Some scripts retain controlled database fixtures
-for inspection and debugging.
-
-Do not execute development test scripts against
-a production database.
-
-### Unit Tests and Code Quality
-
-From the Session Service directory:
+Allow rate-limit windows to reset between functional test suites when required:
 
 ```powershell
-npm run build
-
-npm test -- --runInBand
-
-npm run lint -- --deny-warnings
-
-npm audit --omit=dev
+Start-Sleep -Seconds 65
 ```
 
-Actual execution results are documented in:
+Run security testing separately using the original configured rate limits:
+
+```powershell
+node scripts/test-session-security.cjs
+```
+
+Functional tests require local seed accounts and running backend services.
+
+Restore temporary testing configuration after execution.
+
+Some test scripts retain temporary database fixtures for inspection.
+
+Do not execute development regression scripts against a production database.
+
+## 24. Recorded Testing Results
+
+The following results represent recorded historical test executions.
+
+| Verification | Result |
+|---|---|
+| Authentication Unit Tests | 83/83 Passed |
+| Authentication E2E Tests | 120/120 Passed |
+| Session Unit Tests | 9/9 Passed |
+| Session CRUD Tests | 20/20 Passed |
+| Session Lifecycle Tests | 18/18 Passed |
+| Participant Joining Tests | 18/18 Passed |
+| Session Swagger Tests | 20/20 Passed |
+| Poll Management | Functional testing performed; final regression evidence pending |
+| 200+ Participant Load Testing | Pending |
+
+These results do not represent a fresh consolidated regression run.
+
+Detailed test outcomes, failures, corrections, and pending verification requirements are maintained in:
 
 [Testing and Performance Report](docs/testing-performance-report.md)
 
-### Swagger API Documentation
+## 25. Security Practices
 
-| Service | Documentation |
+The project implements:
+
+- Environment-based credential configuration.
+- Git exclusion of local secrets.
+- Separate PostgreSQL service roles.
+- Restricted cross-schema permissions.
+- bcrypt password hashing with cost factor 12.
+- Password validation with a 72-byte UTF-8 maximum.
+- RS256 JWT access tokens.
+- Default access token expiration of 15 minutes.
+- JWT signature, issuer, audience, and expiration validation.
+- Role-based access control.
+- Resource ownership validation.
+- Participant membership validation.
+- Request DTO validation.
+- UUID validation.
+- Parameterized database queries.
+- Explicit API response mapping.
+- Helmet security headers.
+- CORS restrictions.
+- Configurable rate limiting.
+- Standardized error responses.
+
+Correct-answer information is excluded from participant-facing active poll responses.
+
+### Default Rate Limits
+
+| Operation | Limit |
 |---|---|
-| Auth Service | http://localhost:3001/docs |
-| Session Service | http://localhost:3002/docs |
-| Response Service | http://localhost:3003/docs |
+| Authentication Login | 5 requests/minute |
+| Authentication Registration | 5 requests/minute |
+| General Protected Endpoints | 100 requests/minute |
+| Participant Joining | 10 requests/minute |
 
-Session Service OpenAPI JSON:
+Rate limiting currently uses local in-memory storage.
 
-http://localhost:3002/docs-json
+Distributed rate limiting remains a future consideration.
 
-Export the latest Session Service API specification:
+## 26. Current Limitations
+
+- Kafka infrastructure and event processing are pending.
+- Participant response submission is pending.
+- Real-time WebSocket broadcasting is pending.
+- Automated quiz scoring is pending.
+- Analytics and leaderboard functionality are pending.
+- React frontend development is pending.
+- Full application deployment through Docker Compose is pending.
+- Production-scale performance measurements are pending.
+- Services share one physical PostgreSQL instance.
+- Runtime and migration database credentials are not separated.
+- Refresh tokens and immediate token revocation are not implemented.
+- Host provisioning and Admin permissions require policy confirmation.
+- Some development test fixtures require cleanup.
+- Final regression, migration rollback, and seed idempotency verification remain outstanding where evidence is incomplete.
+
+## 27. Troubleshooting
+
+### Docker Engine Unavailable
+
+Ensure Docker Desktop is running.
 
 ```powershell
-Invoke-WebRequest `
-  -Uri "http://localhost:3002/docs-json" `
-  -OutFile "docs/openapi/session-service.openapi.json"
+docker info
 ```
 
-### Technical Documentation
+### Database Connection Failure
 
-- [Requirements](docs/requirements.md)
-- [User Stories](docs/user-stories.md)
-- [System Architecture](docs/architecture.md)
-- [Database Design](docs/database-design.md)
-- [Authentication Design](docs/authentication-design.md)
-- [Session Management Design](docs/session-management-design.md)
-- [Poll Management Design](docs/poll-management-design.md)
-- [Testing and Performance Report](docs/testing-performance-report.md)
-- [AI Utilization Report](docs/ai-utilization-report.md)
-- [AI Usage Log](AI_LOG.md)
+```powershell
+docker compose ps
 
-### Current Implementation Progress
+docker compose logs postgres
+```
 
-| Module | Status |
+Verify the database host, port, schema, username, and password.
+
+### Service Unreachable
+
+Start the corresponding backend service and inspect its terminal logs.
+
+### Port Already in Use
+
+```powershell
+Get-NetTCPConnection -LocalPort 3001 -ErrorAction SilentlyContinue
+```
+
+Inspect the owning process before stopping it.
+
+### Missing Database Tables
+
+```powershell
+npm run migration:show
+```
+
+Apply missing migrations in the required dependency order.
+
+### HTTP 401 Unauthorized
+
+Verify:
+
+- Access token expiration.
+- JWT signature.
+- Matching public verification key.
+- Token issuer and audience.
+- Required authentication headers.
+
+### HTTP 429 Too Many Requests
+
+Allow the configured rate-limit window to reset.
+
+Perform functional regression and security testing separately.
+
+### E2E Tests Aborted
+
+Verify the isolated database identity, port, credentials, migrations, and required test configuration.
+
+### Stop PostgreSQL
+
+```powershell
+docker compose stop postgres
+```
+
+Avoid deleting persistent database volumes unless data deletion is explicitly intended.
+
+## 28. Git Development Workflow
+
+Development follows a feature branch and Pull Request workflow.
+
+### Branch Examples
+
+```text
+main
+docs/requirements-analysis
+docs/system-architecture
+feat/backend-foundation
+feat/database-foundation
+feat/authentication-authorization
+feat/session-management
+feat/poll-quiz-management
+```
+
+### Commit Examples
+
+```text
+feat: implement PostgreSQL database foundation
+feat: implement authentication and role-based authorization
+feat: implement session management and participant joining
+feat: implement poll and quiz management
+test: add automated API regression tests
+fix: resolve request validation issue
+docs: update technical documentation
+```
+
+Before merging changes:
+
+- Review implementation changes.
+- Execute relevant tests.
+- Verify code quality.
+- Check staged files for credentials.
+- Update technical documentation.
+- Complete the required Pull Request review.
+
+Production application optimization changes must follow the assigned repository approval process.
+
+## 29. Technical Documentation
+
+| Document | Description |
 |---|---|
-| Project Foundation | Implemented |
-| NestJS Backend Foundation | Implemented |
-| PostgreSQL Database Foundation | Implemented |
-| Authentication and Authorization | Implemented |
-| Session Management | Implemented |
-| Participant Joining | Implemented |
-| Poll and Quiz Management | Implemented; final verification pending |
-| Kafka Infrastructure | Planned |
-| Response Submission API | Planned |
-| Kafka Producer and Consumer | Planned |
-| Duplicate Submission Prevention | Planned |
-| Consumer Idempotency | Planned |
-| Retry and Dead-Letter Processing | Planned |
-| Real-Time WebSocket Updates | Planned |
-| Quiz Scoring and Leaderboard | Planned |
-| React Frontend | Planned |
-| Analytics and CSV Export | Planned |
-| Complete Docker Compose Deployment | Planned |
-| 200+ Participant Load Testing | Planned |
+| [Requirements](docs/requirements.md) | Functional and non-functional requirements |
+| [User Stories](docs/user-stories.md) | User stories and acceptance criteria |
+| [System Architecture](docs/architecture.md) | Architecture and technical decisions |
+| [Database Design](docs/database-design.md) | Database schema and implementation |
+| [Authentication Design](docs/authentication-design.md) | Authentication and authorization |
+| [Session Management Design](docs/session-management-design.md) | Session lifecycle and participant joining |
+| [Poll Management Design](docs/poll-management-design.md) | Poll and quiz implementation |
+| [Testing and Performance Report](docs/testing-performance-report.md) | Test evidence and performance measurements |
+| [AI Utilization Report](docs/ai-utilization-report.md) | AI assistance and justification |
+| [AI Usage Log](AI_LOG.md) | Significant AI interactions and validation |
 
-Implementation status does not imply that all
-regression tests or production-readiness checks
-have been completed.
+The Part 2 optimization report will be prepared after production repository access and API auditing.
 
-### Current Limitations
+## 30. AI Utilization
 
-- Kafka-based response processing is not yet implemented.
-- Participant response submission is pending.
-- Real-time broadcasting is pending.
-- Quiz scoring and leaderboard processing are pending.
-- Rate limiting currently uses local in-memory storage.
-- Closed polls cannot be reopened.
-- Full-scale performance testing is pending.
-- Final Poll Management regression evidence is incomplete.
+AI assistance has been substantial across:
 
-The next development phase focuses on Kafka-based
-asynchronous response submission and processing.
+- Technical explanations.
+- Architecture drafts.
+- Implementation guidance.
+- Code generation.
+- Automated test generation.
+- Debugging.
+- Documentation drafts.
+
+Significant AI interactions, implementation decisions, identified defects, corrections, validation activities, and learning reflections are documented in:
+
+- [AI Usage Log](AI_LOG.md)
+- [AI Utilization and Justification Report](docs/ai-utilization-report.md)
+
+AI-generated suggestions require independent developer review, understanding, and actual execution before being treated as verified implementation.
+
+No unverified performance measurements are claimed.
+
+## 31. Next Development Phase
+
+The next development phase focuses on Apache Kafka integration and asynchronous response processing.
+
+Planned implementation:
+
+- Kafka KRaft infrastructure.
+- Kafka topic configuration.
+- Event payload contracts.
+- Participant response submission API.
+- Duplicate submission prevention.
+- Kafka producer.
+- Response Service consumer.
+- Consumer idempotency.
+- Retry and Dead Letter Queue.
+- Quiz scoring.
+- Integration and failure testing.
+
+## 32. Author
+
+**Aniket Gosavi**
+
+Full-Stack Engineer Intern
+Tekdi Technologies
+
+GitHub: [mraniket404](https://github.com/mraniket404)
+
+---
+
+This repository is under active development as part of an individual internship assignment.
+
+Implementation progress, verified test outcomes, architectural decisions, and technical documentation will be updated throughout the development lifecycle.
