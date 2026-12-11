@@ -20,6 +20,7 @@ import { getDatabaseConfig } from './config/database.config';
 
 import { getPositiveInteger } from './config/security.config';
 
+import { PollsModule } from './polls/polls.module';
 @Module({
   imports: [
     // ENVIRONMENT CONFIGURATION
@@ -83,6 +84,7 @@ import { getPositiveInteger } from './config/security.config';
     HealthModule,
     AuthModule,
     SessionsModule,
+    PollsModule,
   ],
 
   controllers: [

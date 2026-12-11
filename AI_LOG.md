@@ -1181,3 +1181,205 @@ Poll and Quiz Management:
 - Poll CRUD operations.
 - Poll lifecycle management.
 - Participant-safe poll responses.
+
+### Day 6 — Explicit Null Validation Bug
+
+- Initial API testing result: 27/30 passed.
+- Issue: Explicit null in the isQuiz field was accepted instead of returning HTTP 400.
+- Impact: An unexpected poll was inserted, causing two additional database integrity assertions to fail.
+- Suspected root cause: Optional field validation allowing null values.
+- Proposed correction: Replace IsOptional with conditional validation that skips only undefined values.
+- Additional improvement: Validate individual option objects and introduce 12 DTO regression tests.
+- Final verification: Pending execution of the corrected regression suite.
+
+
+---
+
+## Entry 009 — Poll and Quiz Management
+
+Date: 11 December 2026
+
+Tool: ChatGPT
+
+Development Phase: Day 6
+
+### Task
+
+Implement Poll and Quiz Management within
+the Session Service.
+
+### Purpose of AI Usage
+
+- Understand poll configuration requirements.
+- Design poll management APIs.
+- Generate DTOs and business validation logic.
+- Assist with database transactions.
+- Coordinate concurrent poll operations.
+- Implement search, filtering, and pagination.
+- Generate automated test scripts.
+- Investigate test failures.
+- Draft technical documentation.
+
+### Prompt Summary
+
+The following requests summarize the AI
+interactions during this development phase.
+
+1. Provide step-by-step Poll Management
+   implementation guidance.
+
+2. Generate poll configuration DTOs and
+   validation logic for supported poll types.
+
+3. Implement poll creation with transactional
+   option persistence.
+
+4. Investigate the explicit null validation
+   failure identified during API testing.
+
+5. Provide updated poll retrieval and
+   management service implementations.
+
+6. Implement poll lifecycle management and
+   concurrency protection.
+
+7. Add search, filtering, and pagination.
+
+8. Update existing retrieval tests to support
+   the paginated response contract.
+
+9. Generate Swagger verification tests.
+
+10. Prepare architecture, technical design,
+    testing, README, and AI usage documentation.
+
+These are prompt summaries rather than
+verbatim conversation transcripts.
+
+### AI Output Summary
+
+AI provided:
+
+- Poll DTO implementations.
+- Poll business validation utility.
+- Poll controller and service implementations.
+- Transaction and locking recommendations.
+- Poll response mapping.
+- Search and pagination logic.
+- Automated functional test scripts.
+- Swagger verification script.
+- Documentation drafts.
+- Debugging recommendations.
+
+### Accepted Suggestions
+
+The implementation incorporated AI-assisted
+approaches for:
+
+- Quiz configuration through isQuiz.
+- Transactional database operations.
+- Session-first locking.
+- Batch option retrieval.
+- Host-only correct-answer visibility.
+- Search and pagination.
+- Automated API validation.
+
+### Modifications and Corrections
+
+The optional field validation approach required
+correction after an explicit null value was
+accepted by the API.
+
+The retrieval test script also required updates
+after pagination changed the listing response
+structure.
+
+Developer-specific manual modifications should
+be added here based on the actual repository
+changes.
+
+### Rejected or Deferred Suggestions
+
+- Additional caching without measured need.
+- Additional search indexes without query analysis.
+- Distributed rate limiting during the current phase.
+- Advanced pagination strategies without evidence
+  of a performance bottleneck.
+
+### Observed Validation Results
+
+Initial poll creation execution:
+
+- Passed: 27
+- Failed: 3
+- Total: 30
+
+Initial poll retrieval execution:
+
+- Passed: 22
+- Failed: 0
+- Total: 22
+
+An additional functional test execution:
+
+- Passed: 32
+- Failed: 0
+- Total: 32
+
+The exact suite associated with the additional
+32-case output requires confirmation.
+
+### AI Mistake Identified
+
+The initial optional field validation did not
+enforce the intended explicit null rejection.
+
+The automated test exposed the defect.
+
+The suggested correction used conditional
+validation that skips only undefined values.
+
+Final successful regression evidence is pending.
+
+### How AI Output Was Validated
+
+- Local code integration.
+- Automated API execution.
+- HTTP status assertions.
+- Database persistence checks.
+- Concurrent request execution.
+- Inspection of actual terminal output.
+
+### Independent Learning Reflection
+
+To be completed by the developer:
+
+- Concepts understood independently:
+- Code reviewed independently:
+- AI suggestions modified and reasons:
+- Tasks I can perform without AI:
+- Remaining technical questions:
+
+### Current Limitations
+
+- Final regression evidence is incomplete.
+- Kafka integration is pending.
+- Real-time event delivery is pending.
+- Response submission and scoring are pending.
+- Large-scale performance testing is pending.
+
+### AI Usage Assessment
+
+AI assistance was substantial for code generation,
+technical guidance, testing, debugging, and
+documentation.
+
+The generated implementation requires independent
+developer review and understanding.
+
+No unverified performance results are claimed.
+
+### Next Development Phase
+
+Kafka infrastructure and asynchronous
+response processing.

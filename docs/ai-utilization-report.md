@@ -1645,3 +1645,274 @@ Local execution identified multiple compatibility and configuration issues that 
 The development phase demonstrates the importance of validating AI-generated outputs through compilation, database inspection, functional testing, and technical review.
 
 Further independent practice and developer-authored reflection are required before the final technical evaluation.
+
+
+
+---
+
+## Day 6 — Poll and Quiz Management
+
+### 1. Development Objective
+
+Implement poll and quiz management within the
+Session Service, including configuration validation,
+CRUD operations, lifecycle management, concurrency
+protection, and paginated retrieval.
+
+### 2. AI Tool Used
+
+Tool: ChatGPT
+
+Date: 11 December 2026
+
+Usage areas:
+
+- Technical design assistance.
+- Business rule definition.
+- Code generation and implementation guidance.
+- DTO validation.
+- Database transaction design.
+- Concurrency protection.
+- Automated test generation.
+- Debugging assistance.
+- Technical documentation.
+
+AI assistance was substantial during this phase.
+
+### 3. AI Assistance Summary
+
+| Area | AI Contribution |
+|---|---|
+| Poll architecture | Suggested module structure and responsibilities |
+| Poll DTOs | Generated validation and response DTOs |
+| Business validation | Suggested poll-specific configuration rules |
+| Quiz configuration | Suggested correct-answer and points validation |
+| Poll creation | Assisted with transactional implementation |
+| Poll retrieval | Suggested batch option fetching |
+| Poll modification | Assisted with update and deletion logic |
+| Poll lifecycle | Suggested controlled state transitions |
+| Concurrency | Recommended consistent locking order |
+| Pagination | Assisted with filtering and response metadata |
+| Testing | Generated automated functional test scripts |
+| Swagger | Assisted with API documentation verification |
+| Documentation | Drafted technical design and reporting sections |
+
+### 4. Architectural Suggestions
+
+AI suggested representing quizzes through an
+isQuiz property instead of introducing a separate
+poll type.
+
+This approach reuses the existing choice poll
+configuration and database structure.
+
+AI also suggested:
+
+- Session-first pessimistic locking.
+- Transactional poll and option persistence.
+- REPEATABLE READ isolation for related read queries.
+- Batch option retrieval to avoid N+1 queries.
+- Explicit host and participant response mapping.
+- Offset-based pagination.
+- Parameterized search queries.
+
+These suggestions require developer understanding,
+validation, and review against project requirements.
+
+### 5. Design Decisions and Trade-offs
+
+#### Pessimistic Locking
+
+Suggested benefit:
+
+Coordinate conflicting poll and session operations.
+
+Trade-off:
+
+Concurrent writes within the same session may
+experience lock contention.
+
+Validation:
+
+Five concurrent poll creation requests completed
+successfully with distinct poll positions.
+
+Large-scale throughput remains unverified.
+
+#### Batch Option Retrieval
+
+Suggested benefit:
+
+Avoid executing an individual option query for
+every poll.
+
+Trade-off:
+
+Options must be grouped by poll ID in application
+memory.
+
+Performance improvement has not yet been quantified.
+
+#### Offset Pagination
+
+Suggested benefit:
+
+Simple implementation and frontend integration.
+
+Trade-off:
+
+Large offsets may become expensive.
+
+Cursor-based pagination may be evaluated later
+if supported by performance measurements.
+
+### 6. AI-Related Defect and Correction
+
+Defect: Explicit null validation.
+
+The earlier implementation used optional field
+validation that allowed null values to bypass
+validation.
+
+An automated test submitted an explicit null
+configuration value.
+
+Expected response: HTTP 400.
+
+Actual response: HTTP 201.
+
+The invalid request created an additional poll.
+
+Initial test execution:
+
+- Passed: 27
+- Failed: 3
+- Total: 30
+
+AI assisted in identifying the behavior of the
+IsOptional decorator and suggested conditional
+validation using ValidateIf.
+
+The intended correction permits omitted optional
+fields but rejects explicit null values for
+non-nullable configuration fields.
+
+The correction was reported as completed.
+
+Final successful regression output must be
+recorded before declaring the defect resolved.
+
+### 7. Test Contract Modification
+
+The original poll listing endpoint returned
+an array of poll objects.
+
+Pagination changed the response contract to
+an object containing data and meta properties.
+
+Existing retrieval tests required modification
+to remain compatible with the new API contract.
+
+AI assisted in updating the assertions while
+preserving the original 22 test cases.
+
+Final execution against the updated contract
+requires confirmation.
+
+### 8. Additional Debugging Assistance
+
+Two local service endpoints were initially
+unreachable.
+
+AI suggested starting the Session Service and
+Response Service in separate terminals.
+
+A missing Swagger test file also caused a
+MODULE_NOT_FOUND error.
+
+AI provided the missing test script and
+execution instructions.
+
+These were local execution and test setup issues.
+
+### 9. Validation of AI Suggestions
+
+Validation activities included:
+
+- Executing automated API tests.
+- Inspecting actual HTTP responses.
+- Checking database persistence.
+- Executing concurrent creation requests.
+- Reviewing role and ownership restrictions.
+- Comparing expected and actual test results.
+
+AI-generated code was not considered correct
+solely because it was generated successfully.
+
+Final regression evidence is maintained in
+the testing and performance report.
+
+### 10. Suggestions Deferred or Not Introduced
+
+The following features were not introduced
+during this implementation phase:
+
+- Redis-based caching.
+- Distributed rate limiting.
+- Cursor-based pagination.
+- Additional search indexes without measurements.
+- Kafka lifecycle event broadcasting.
+- Real-time WebSocket integration.
+
+These features may be considered when justified
+by functional or performance requirements.
+
+### 11. Developer Contribution
+
+The developer executed local setup commands,
+integrated code into the repository, ran test
+scripts, inspected terminal outputs, and
+reported observed failures for investigation.
+
+Independent design decisions, manual code changes,
+and code review activities should be recorded
+by the developer based on actual work performed.
+
+### 12. Developer Reflection
+
+Complete this section independently before
+final submission.
+
+- Which poll business rules can I explain?
+- Why is the session row locked before the poll row?
+- Why does IsOptional allow explicit null values?
+- How does batch retrieval prevent N+1 queries?
+- Why is REPEATABLE READ used for retrieval?
+- What AI suggestions did I independently modify?
+- Which parts could I implement without AI?
+- What limitations did I identify independently?
+
+### 13. Responsible AI Usage
+
+AI-generated suggestions require technical review,
+testing, and independent understanding.
+
+No fabricated test results or performance
+measurements are included in this report.
+
+Implementation-level limits and lifecycle decisions
+remain subject to project requirement review.
+
+### 14. Conclusion
+
+AI assisted extensively with implementation,
+testing, debugging, and documentation during
+the Poll and Quiz Management phase.
+
+Automated testing identified a validation defect
+that required correction.
+
+The developer remains responsible for understanding
+the implementation, validating its behavior,
+and explaining architectural decisions during
+the technical evaluation.
