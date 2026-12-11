@@ -2076,3 +2076,564 @@ The production build, unit tests, static analysis, and production dependency aud
 The expected regression coverage consists of 135 test cases. Final evidence collection, database cleanup, and runtime configuration verification remain necessary before recording a fully verified regression result.
 
 The next development phase will implement Poll and Quiz Management.
+
+
+---
+
+## Day 6 — Poll and Quiz Management Testing
+
+### 1. Testing Overview
+
+Date: 11 December 2026
+
+Service: Session Service
+
+Module: Poll and Quiz Management
+
+The objective of this testing phase is to validate
+poll configuration, quiz rules, authorization,
+lifecycle transitions, database consistency,
+concurrent operations, and paginated retrieval.
+
+### 2. Testing Environment
+
+| Component | Configuration |
+|---|---|
+| Operating System | Windows |
+| Node.js | v24.15.0 |
+| Backend | NestJS and TypeScript |
+| Database | PostgreSQL 17 |
+| Database Name | live_polling_db |
+| Database Runtime | Docker |
+| Auth Service | localhost:3001 |
+| Session Service | localhost:3002 |
+| Response Service | localhost:3003 |
+| Unit Testing | Jest |
+| API Testing | Node.js and Fetch API |
+| API Documentation | Swagger / OpenAPI |
+
+Functional API tests use controlled fixtures
+in the local development database.
+
+These tests are not production load tests.
+
+### 3. Testing Objectives
+
+- Validate all four supported poll types.
+- Validate quiz configuration and correct answers.
+- Reject invalid poll configurations.
+- Enforce authentication and role authorization.
+- Prevent unauthorized access to host resources.
+- Validate poll lifecycle transitions.
+- Verify database persistence.
+- Verify concurrent operation consistency.
+- Protect correct answers from participants.
+- Validate search, filtering, and pagination.
+- Verify OpenAPI documentation.
+
+### 4. Unit Testing
+
+Unit tests cover poll configuration validation
+and existing Session Service functionality.
+
+Poll validation scenarios include:
+
+- Single-choice configuration.
+- Multiple-choice configuration.
+- Rating boundaries.
+- Short-text configuration.
+- Duplicate option rejection.
+- Quiz points validation.
+- Correct-answer validation.
+- Invalid poll-type combinations.
+
+Final unit test execution results must be recorded
+from the actual Jest output.
+
+### 5. Poll Creation API Testing
+
+Test script:
+
+scripts/test-poll-creation.cjs
+
+Total test cases: 30
+
+| Test Category | Expected Result |
+|---|---|
+| Single-choice creation | HTTP 201 |
+| Multiple-choice creation | HTTP 201 |
+| Rating poll creation | HTTP 201 |
+| Short-text creation | HTTP 201 |
+| Valid quiz creation | HTTP 201 |
+| Missing authentication | HTTP 401 |
+| Participant access | HTTP 403 |
+| Another host access | HTTP 404 |
+| Invalid session UUID | HTTP 400 |
+| Invalid poll configuration | HTTP 400 |
+| Protected field injection | HTTP 400 |
+| Explicit null values | HTTP 400 |
+| Creation in live session | HTTP 201 |
+| Creation in ended session | HTTP 409 |
+| Concurrent creation | Unique poll positions |
+
+### 6. Identified Defect — Explicit Null Validation
+
+Defect ID: POLL-BUG-001
+
+Test case: PC-24
+
+Expected result:
+
+Explicit null values in optional configuration
+fields should be rejected with HTTP 400.
+
+Actual result:
+
+The API accepted the request and returned HTTP 201.
+
+An additional poll was persisted in the database.
+
+Initial execution results:
+
+| Metric | Result |
+|---|---|
+| Total tests | 30 |
+| Passed | 27 |
+| Failed | 3 |
+
+Affected test cases:
+
+- PC-24: Explicit null field.
+- PC-28: Database persistence.
+- PC-30: Rejected requests leave no extra polls.
+
+The persistence-related failures occurred because
+the invalid request created an additional poll.
+
+Expected database poll count: 12
+
+Actual database poll count: 13
+
+### 7. Defect Resolution
+
+The identified validation issue was associated
+with optional field validation.
+
+The IsOptional decorator skips validation for
+undefined and null values.
+
+The intended API contract permits omitted optional
+fields but rejects explicit null values for
+non-nullable configuration fields.
+
+The corrective approach uses conditional validation
+that skips validation only when a field is undefined.
+
+Example:
+
+```typescript
+@ValidateIf((_object, value) => value !== undefined)
+@IsBoolean()
+isQuiz?: boolean;
+```
+
+The correction was reported as completed.
+
+A final successful execution of all 30 creation
+tests must be confirmed using the test output.
+
+### 8. Poll Retrieval API Testing
+
+Test script:
+
+scripts/test-poll-retrieval.cjs
+
+Verified initial execution:
+
+| Metric | Result |
+|---|---|
+| Total tests | 22 |
+| Passed | 22 |
+| Failed | 0 |
+
+Testing coverage:
+
+- Empty poll list.
+- Poll ordering.
+- Option ordering.
+- Single-poll retrieval.
+- Correct-answer visibility for hosts.
+- Quiz points preservation.
+- Rating poll retrieval.
+- Short-text poll retrieval.
+- Authentication.
+- Role authorization.
+- Ownership validation.
+- Invalid resource identifiers.
+- Concurrent retrieval consistency.
+- Historical poll retrieval.
+
+The listing response contract was subsequently
+updated to support pagination.
+
+The retrieval test script was updated accordingly.
+
+The latest execution against the paginated contract
+requires final output confirmation.
+
+### 9. Poll Update and Delete Testing
+
+Testing objectives:
+
+- Update valid draft polls.
+- Reject invalid configuration updates.
+- Prevent protected field modifications.
+- Preserve poll identity.
+- Maintain option consistency.
+- Reject unauthorized modifications.
+- Prevent modification of open polls.
+- Prevent modification of closed polls.
+- Delete eligible draft polls.
+- Preserve database referential integrity.
+
+Final execution results are pending confirmation.
+
+### 10. Poll Lifecycle Testing
+
+Testing objectives:
+
+- Open a draft poll in a live session.
+- Reject opening polls in draft sessions.
+- Reject opening polls in ended sessions.
+- Reject invalid lifecycle transitions.
+- Close an open poll.
+- Prevent reopening closed polls.
+- Prevent modification of active polls.
+- Close open polls when the session ends.
+- Validate concurrent lifecycle operations.
+
+A 32-case functional test execution was observed:
+
+| Metric | Result |
+|---|---|
+| Total tests | 32 |
+| Passed | 32 |
+| Failed | 0 |
+
+The exact test script associated with this output
+must be confirmed before assigning the result
+to a specific test suite.
+
+### 11. Concurrency Testing
+
+Concurrent poll creation was tested using five
+simultaneous requests.
+
+Observed result:
+
+All five requests completed successfully.
+
+Observed poll positions:
+
+9, 10, 11, 12, 13
+
+No duplicate positions were observed in this
+concurrent creation test.
+
+The position sequence includes an additional poll
+created by the previously identified null
+validation defect.
+
+The concurrency test demonstrates functional
+coordination of poll creation requests.
+
+It does not establish maximum system throughput.
+
+### 12. Participant Data Protection Testing
+
+Expected security behavior:
+
+- Participants cannot access host-only poll APIs.
+- Participants receive eligible active polls
+  through session joining and state endpoints.
+- Correct-answer information is excluded from
+  participant option responses.
+- Host-only quiz information remains protected.
+
+The existing retrieval tests verified that
+participants cannot access host-only poll details.
+
+Participant-safe response payload verification
+must also be included in the final regression.
+
+### 13. Search, Filtering and Pagination Testing
+
+Test script:
+
+scripts/test-poll-pagination.cjs
+
+Planned test cases: 32
+
+| Category | Test Cases |
+|---|---:|
+| Pagination | 7 |
+| Search | 5 |
+| Poll filters | 6 |
+| Combined filters | 2 |
+| Query validation | 8 |
+| Authentication and ownership | 4 |
+| Total | 32 |
+
+Test fixtures include:
+
+- Nine single-choice polls.
+- Two multiple-choice polls.
+- Two rating polls.
+- Two short-text polls.
+- Three quizzes included in the single-choice polls.
+
+Total fixture polls: 15
+
+Testing verifies:
+
+- Default and custom page sizes.
+- Page navigation metadata.
+- Empty results.
+- Stable ordering.
+- Case-insensitive search.
+- Literal substring matching.
+- Combined filters.
+- Invalid query parameter rejection.
+- Ownership enforcement.
+
+Final execution results are pending confirmation.
+
+### 14. Swagger and OpenAPI Testing
+
+Test script:
+
+scripts/test-poll-swagger.cjs
+
+Planned test cases: 20
+
+Testing coverage:
+
+- OpenAPI document availability.
+- API title.
+- Seven poll management operations.
+- Request DTO schemas.
+- Response DTO schemas.
+- Pagination metadata.
+- Query parameter documentation.
+- HTTP success status codes.
+- Bearer authentication.
+- Error response documentation.
+
+OpenAPI export location:
+
+docs/openapi/session-service.openapi.json
+
+Final Swagger test results and export verification
+are pending confirmation.
+
+### 15. Infrastructure Verification
+
+Observed infrastructure results:
+
+| Component | Observed Status |
+|---|---|
+| PostgreSQL | Healthy |
+| Auth Service | Ready |
+| Session Service | Initially unreachable |
+| Response Service | Initially unreachable |
+
+The Session Service and Response Service were
+subsequently reported as started successfully.
+
+The initial connection errors were associated
+with unavailable local service endpoints.
+
+No database failure was established.
+
+### 16. Test Script Availability Issue
+
+Defect ID: POLL-TEST-001
+
+Observed error:
+
+MODULE_NOT_FOUND
+
+Affected script:
+
+scripts/test-poll-swagger.cjs
+
+The test command could not locate the required
+JavaScript test file.
+
+The corrective action was to create the missing
+file, save the Swagger test implementation, and
+rerun the command.
+
+This was a test setup issue rather than an
+established application runtime defect.
+
+Successful execution remains to be confirmed.
+
+### 17. Database Integrity Verification
+
+The following checks are included in the
+final database quality gate:
+
+- Duplicate poll positions within a session.
+- Open polls belonging to ended sessions.
+- Invalid poll lifecycle timestamps.
+- Orphan poll options.
+- Invalid quiz configuration.
+- Referential integrity violations.
+
+Expected result:
+
+No invalid records.
+
+Actual final query results must be recorded
+after execution.
+
+### 18. Existing Session Regression Testing
+
+Existing Session Service functionality must remain
+compatible with the Poll Management changes.
+
+| Test Suite | Planned Cases |
+|---|---:|
+| Session CRUD | 20 |
+| Session Lifecycle | 18 |
+| Participant Joining | 18 |
+| Session State Recovery | 20 |
+| Late Joiner | 12 |
+| Total | 88 |
+
+The final Day 6 regression execution results
+are pending confirmation.
+
+### 19. Performance Considerations
+
+Implemented design considerations:
+
+- Database-level pagination.
+- Batch option retrieval.
+- Parameterized search queries.
+- Existing relationship indexes.
+- Explicit response DTO mapping.
+- Transaction-based consistency.
+- Bounded page size.
+
+Batch option retrieval avoids executing a separate
+option query for every poll.
+
+Session-level pessimistic locking coordinates
+conflicting writes.
+
+Potential performance limitations include:
+
+- Session-level write serialization.
+- Large pagination offsets.
+- Substring search on large datasets.
+- Additional transaction overhead.
+
+No performance improvement percentages are claimed
+without measured baseline and comparison results.
+
+### 20. Load Testing Status
+
+The required large-scale load test has not yet
+been completed.
+
+Planned load testing will evaluate:
+
+- At least 200 concurrent participants.
+- Request throughput.
+- HTTP error rate.
+- Response latency.
+- P95 latency.
+- Kafka publishing throughput.
+- Consumer processing throughput.
+- Duplicate submission handling.
+- Database contention.
+- Real-time update delivery.
+
+Load testing will be performed after Kafka,
+response processing, and real-time integration.
+
+### 21. Final Quality Gate
+
+| Verification | Status |
+|---|---|
+| Final TypeScript build | Pending evidence |
+| Final unit test execution | Pending evidence |
+| Final lint execution | Pending evidence |
+| Production dependency audit | Pending evidence |
+| Poll creation regression | Pending evidence |
+| Updated poll retrieval regression | Pending evidence |
+| Poll update and delete regression | Pending evidence |
+| Poll lifecycle regression | Pending evidence |
+| Poll pagination regression | Pending evidence |
+| Session regression | Pending evidence |
+| Swagger verification | Pending evidence |
+| OpenAPI export | Pending evidence |
+| Database integrity | Pending evidence |
+| Git whitespace verification | Pending evidence |
+| Secret exposure verification | Pending evidence |
+
+Pending evidence does not necessarily indicate
+an implementation failure.
+
+It indicates that the final execution output
+has not yet been recorded in this report.
+
+### 22. Test Data Management
+
+Functional test scripts create controlled test
+sessions, polls, and options.
+
+Some scripts retain test fixtures to support
+database inspection and debugging.
+
+Retained fixtures should be identified using
+their generated test session IDs.
+
+Test data must not be confused with production
+data or performance benchmark results.
+
+Future improvements should include automated
+fixture cleanup and isolated test databases.
+
+### 23. Known Limitations
+
+- Full production-scale load testing is pending.
+- Kafka integration is pending.
+- Real-time broadcasting is pending.
+- Distributed rate limiting is not implemented.
+- Final regression evidence is incomplete.
+- Some functional tests retain database fixtures.
+- Consumer idempotency testing is pending.
+- End-to-end participant response testing is pending.
+
+### 24. Conclusion
+
+The Day 6 testing phase established functional
+coverage for poll configuration, retrieval,
+authorization, lifecycle operations, concurrency,
+and pagination.
+
+An explicit null validation defect was identified
+through automated testing.
+
+The corrective approach was documented and the
+final regression must confirm its resolution.
+
+Final readiness will be determined using actual
+test execution results rather than expected
+test counts.
+
+The next phase will introduce Kafka-based
+response submission and asynchronous processing.

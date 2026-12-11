@@ -1649,3 +1649,447 @@ Detailed test results and encountered issues are maintained in the testing and p
 ## Next Development Phase
 
 The next development phase will implement Poll and Quiz Management, including poll types, answer options, quiz scoring configuration, poll lifecycle operations, and participant-safe poll information.
+
+
+---
+
+## Poll and Quiz Management
+
+The Session Service provides poll and quiz management
+functionality for authenticated hosts.
+
+### Supported Features
+
+- Single-choice polls.
+- Multiple-choice polls.
+- Rating polls.
+- Short-text polls.
+- Quiz configuration with correct answers.
+- Configurable quiz points.
+- Poll creation, retrieval, update, and deletion.
+- Poll opening and closing.
+- Host ownership validation.
+- Transaction-based concurrency protection.
+- Search, filtering, and pagination.
+- Participant-safe poll responses.
+- Automatic closure of open polls when a session ends.
+
+### Poll Types
+
+| Type | Description |
+|---|---|
+| SINGLE_CHOICE | Select one option |
+| MULTIPLE_CHOICE | Select multiple options |
+| RATING | Submit a numeric rating |
+| SHORT_TEXT | Submit a text response |
+
+Quiz functionality is supported for single-choice
+and multiple-choice polls.
+
+### Poll Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> OPEN
+    OPEN --> CLOSED
+    CLOSED --> [*]
+```
+
+Lifecycle rules:
+
+- Newly created polls have DRAFT status.
+- Only draft polls can be modified or deleted.
+- Polls can be opened only within live sessions.
+- Open polls can be closed by their authorized host.
+- Closed polls cannot be reopened.
+- Ending a session automatically closes its open polls.
+
+### Poll Management API
+
+Base URL:
+
+http://localhost:3002/api/v1
+
+| Method | Endpoint | Status |
+|---|---|---|
+| POST | /sessions/:id/polls | 201 |
+| GET | /sessions/:id/polls | 200 |
+| GET | /polls/:id | 200 |
+| PATCH | /polls/:id | 200 |
+| DELETE | /polls/:id | 204 |
+| POST | /polls/:id/open | 200 |
+| POST | /polls/:id/close | 200 |
+
+All poll management endpoints require a valid JWT,
+the HOST role, and appropriate resource ownership.
+
+### Authentication Header
+
+```http
+Authorization: Bearer <access_token>
+Content-Type: application/json
+```
+
+Obtain the access token using the Auth Service
+login endpoint.
+
+### Create a Single-Choice Poll
+
+Endpoint:
+
+POST /api/v1/sessions/:id/polls
+
+Example request:
+
+```json
+{
+  "question": "Which programming language do you prefer?",
+  "type": "SINGLE_CHOICE",
+  "options": [
+    {
+      "text": "JavaScript"
+    },
+    {
+      "text": "Java"
+    },
+    {
+      "text": "Python"
+    }
+  ]
+}
+```
+
+### Create a Multiple-Choice Poll
+
+```json
+{
+  "question": "Which technologies have you used?",
+  "type": "MULTIPLE_CHOICE",
+  "options": [
+    {
+      "text": "React"
+    },
+    {
+      "text": "Node.js"
+    },
+    {
+      "text": "PostgreSQL"
+    }
+  ]
+}
+```
+
+### Create a Rating Poll
+
+```json
+{
+  "question": "How would you rate this session?",
+  "type": "RATING",
+  "ratingMin": 1,
+  "ratingMax": 5
+}
+```
+
+### Create a Short-Text Poll
+
+```json
+{
+  "question": "What did you learn from this session?",
+  "type": "SHORT_TEXT"
+}
+```
+
+### Create a Quiz
+
+```json
+{
+  "question": "What does REST stand for?",
+  "type": "SINGLE_CHOICE",
+  "isQuiz": true,
+  "points": 10,
+  "options": [
+    {
+      "text": "Representational State Transfer",
+      "isCorrect": true
+    },
+    {
+      "text": "Remote Execution State Transfer",
+      "isCorrect": false
+    },
+    {
+      "text": "Resource Event System Technology",
+      "isCorrect": false
+    }
+  ]
+}
+```
+
+### Poll Configuration Rules
+
+- Questions must contain 3 to 500 characters.
+- Choice polls require 2 to 10 options.
+- Option text must contain 1 to 200 characters.
+- Duplicate options are rejected.
+- Rating boundaries must be between 1 and 10.
+- Rating minimum must be less than rating maximum.
+- Quiz points must be between 1 and 100.
+- Single-choice quizzes require one correct answer.
+- Multiple-choice quizzes require at least one
+  correct answer.
+- Normal polls cannot contain correct answers.
+- Normal polls must have zero points.
+
+### Search, Filtering and Pagination
+
+Endpoint:
+
+GET /api/v1/sessions/:id/polls
+
+Supported query parameters:
+
+| Parameter | Description | Default |
+|---|---|---|
+| search | Search poll questions | None |
+| type | Filter by poll type | None |
+| status | Filter by poll status | None |
+| isQuiz | Filter quiz or normal polls | None |
+| page | Page number | 1 |
+| limit | Records per page | 10 |
+
+The maximum page size is 100.
+
+Example:
+
+```http
+GET /api/v1/sessions/:id/polls?search=JavaScript&type=SINGLE_CHOICE&isQuiz=true&page=1&limit=10
+```
+
+Example empty response:
+
+```json
+{
+  "data": [],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 0,
+    "totalPages": 0,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
+```
+
+The listing endpoint returns a paginated object.
+
+Individual poll retrieval returns a single poll
+response object.
+
+### Concurrency and Data Consistency
+
+Poll write operations use PostgreSQL transactions
+and pessimistic row-level locking.
+
+A consistent session-first locking strategy
+coordinates conflicting poll and session operations.
+
+Poll creation and option persistence are atomic.
+
+Poll retrieval uses a consistent database snapshot
+and batch option fetching to avoid N+1 queries.
+
+### Security
+
+The module uses:
+
+- RS256 JWT authentication.
+- Role-based authorization.
+- Resource ownership validation.
+- Request DTO validation.
+- UUID validation.
+- Parameterized database queries.
+- User-based rate limiting.
+- Explicit response DTO mapping.
+
+Correct-answer information is excluded from
+participant-facing active poll responses.
+
+### Running the Services
+
+Start PostgreSQL from the project root:
+
+```powershell
+docker compose up -d postgres
+```
+
+Start Auth Service in a separate terminal:
+
+```powershell
+cd services/auth-service
+npm run start:dev
+```
+
+Start Session Service in a separate terminal
+from the project root:
+
+```powershell
+cd services/session-service
+npm run start:dev
+```
+
+Start Response Service in another terminal
+from the project root:
+
+```powershell
+cd services/response-service
+npm run start:dev
+```
+
+Database initialization, migrations, environment
+configuration, JWT keys, and seed data must be
+configured before running the services.
+
+Refer to the existing setup instructions.
+
+### Service Health Checks
+
+```powershell
+Invoke-RestMethod http://localhost:3001/health/ready
+
+Invoke-RestMethod http://localhost:3002/health/ready
+
+Invoke-RestMethod http://localhost:3003/health/ready
+```
+
+### Automated Poll Testing
+
+Run the following commands from the project root
+with the required services running.
+
+```powershell
+node scripts/test-poll-creation.cjs
+
+Start-Sleep -Seconds 65
+
+node scripts/test-poll-retrieval.cjs
+
+Start-Sleep -Seconds 65
+
+node scripts/test-poll-update-delete.cjs
+
+Start-Sleep -Seconds 65
+
+node scripts/test-poll-lifecycle.cjs
+
+Start-Sleep -Seconds 65
+
+node scripts/test-poll-pagination.cjs
+
+node scripts/test-poll-swagger.cjs
+```
+
+The delay helps avoid triggering the local
+authentication rate limit between test suites.
+
+Functional API scripts require local seed accounts
+and the configured SEED_PASSWORD environment value.
+
+Some scripts retain controlled database fixtures
+for inspection and debugging.
+
+Do not execute development test scripts against
+a production database.
+
+### Unit Tests and Code Quality
+
+From the Session Service directory:
+
+```powershell
+npm run build
+
+npm test -- --runInBand
+
+npm run lint -- --deny-warnings
+
+npm audit --omit=dev
+```
+
+Actual execution results are documented in:
+
+[Testing and Performance Report](docs/testing-performance-report.md)
+
+### Swagger API Documentation
+
+| Service | Documentation |
+|---|---|
+| Auth Service | http://localhost:3001/docs |
+| Session Service | http://localhost:3002/docs |
+| Response Service | http://localhost:3003/docs |
+
+Session Service OpenAPI JSON:
+
+http://localhost:3002/docs-json
+
+Export the latest Session Service API specification:
+
+```powershell
+Invoke-WebRequest `
+  -Uri "http://localhost:3002/docs-json" `
+  -OutFile "docs/openapi/session-service.openapi.json"
+```
+
+### Technical Documentation
+
+- [Requirements](docs/requirements.md)
+- [User Stories](docs/user-stories.md)
+- [System Architecture](docs/architecture.md)
+- [Database Design](docs/database-design.md)
+- [Authentication Design](docs/authentication-design.md)
+- [Session Management Design](docs/session-management-design.md)
+- [Poll Management Design](docs/poll-management-design.md)
+- [Testing and Performance Report](docs/testing-performance-report.md)
+- [AI Utilization Report](docs/ai-utilization-report.md)
+- [AI Usage Log](AI_LOG.md)
+
+### Current Implementation Progress
+
+| Module | Status |
+|---|---|
+| Project Foundation | Implemented |
+| NestJS Backend Foundation | Implemented |
+| PostgreSQL Database Foundation | Implemented |
+| Authentication and Authorization | Implemented |
+| Session Management | Implemented |
+| Participant Joining | Implemented |
+| Poll and Quiz Management | Implemented; final verification pending |
+| Kafka Infrastructure | Planned |
+| Response Submission API | Planned |
+| Kafka Producer and Consumer | Planned |
+| Duplicate Submission Prevention | Planned |
+| Consumer Idempotency | Planned |
+| Retry and Dead-Letter Processing | Planned |
+| Real-Time WebSocket Updates | Planned |
+| Quiz Scoring and Leaderboard | Planned |
+| React Frontend | Planned |
+| Analytics and CSV Export | Planned |
+| Complete Docker Compose Deployment | Planned |
+| 200+ Participant Load Testing | Planned |
+
+Implementation status does not imply that all
+regression tests or production-readiness checks
+have been completed.
+
+### Current Limitations
+
+- Kafka-based response processing is not yet implemented.
+- Participant response submission is pending.
+- Real-time broadcasting is pending.
+- Quiz scoring and leaderboard processing are pending.
+- Rate limiting currently uses local in-memory storage.
+- Closed polls cannot be reopened.
+- Full-scale performance testing is pending.
+- Final Poll Management regression evidence is incomplete.
+
+The next development phase focuses on Kafka-based
+asynchronous response submission and processing.

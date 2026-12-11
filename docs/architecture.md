@@ -1716,3 +1716,335 @@ Temporary debugging statements and testing overrides must not remain enabled in 
 - Final database fixture cleanup.
 
 The detailed Session Service design is maintained in `docs/session-management-design.md`.
+
+
+---
+
+## Poll and Quiz Management Architecture — Day 6
+
+### Implementation Overview
+
+The Poll and Quiz Management module is implemented
+within the Session Service.
+
+It extends the existing session management architecture
+with poll configuration, quiz management, lifecycle
+operations, and optimized poll retrieval.
+
+The module reuses the existing PostgreSQL database
+schema, authentication mechanism, authorization guards,
+and shared exception handling infrastructure.
+
+### Component Architecture
+
+```mermaid
+flowchart TD
+    A[Host Client] --> B[Session Service API]
+    B --> C[JWT Authentication Guard]
+    C --> D[Roles Guard]
+    D --> E[User Throttler Guard]
+    E --> F[Polls Controller]
+    F --> G[Polls Service]
+    G --> H[Poll Configuration Validator]
+    G --> I[TypeORM Transaction Manager]
+    I --> J[Sessions Repository]
+    I --> K[Polls Repository]
+    I --> L[Options Repository]
+    J --> M[(PostgreSQL)]
+    K --> M
+    L --> M
+```
+
+### Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| PollsModule | Module dependency registration |
+| PollsController | HTTP request handling |
+| PollsService | Business logic and transactions |
+| Poll DTOs | Input validation and response contracts |
+| Poll Validation Utility | Poll-specific business rules |
+| Poll Entity | Poll persistence mapping |
+| Option Entity | Option persistence mapping |
+| JWT Guard | Authentication |
+| Roles Guard | Role authorization |
+| User Throttler Guard | User-based rate limiting |
+
+### Poll Creation Sequence
+
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant C as Polls Controller
+    participant S as Polls Service
+    participant V as Configuration Validator
+    participant D as PostgreSQL
+
+    H->>C: POST /sessions/:id/polls
+    C->>S: Validated DTO and host ID
+    S->>V: Validate poll configuration
+    V-->>S: Valid configuration
+    S->>D: Begin transaction
+    S->>D: Lock owned session
+    D-->>S: Session details
+    S->>S: Validate session status
+    S->>D: Retrieve maximum poll position
+    S->>D: Insert poll
+    S->>D: Insert options when applicable
+    S->>D: Commit transaction
+    S-->>C: Poll response DTO
+    C-->>H: HTTP 201 Created
+```
+
+Poll creation and option insertion are atomic.
+
+If an operation fails before the transaction commits,
+all changes made within that transaction are rolled back.
+
+### Poll Lifecycle Architecture
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> OPEN: Host opens poll
+    OPEN --> CLOSED: Host closes poll
+    OPEN --> CLOSED: Session ends
+    CLOSED --> [*]
+```
+
+The lifecycle is intentionally unidirectional.
+
+Draft polls can be modified or deleted.
+
+Open and closed polls are immutable to preserve
+configuration consistency for response processing.
+
+Poll opening requires a live session.
+
+Ending a session closes all associated open polls
+within the session lifecycle transaction.
+
+### Concurrency Control
+
+Conflicting write operations use pessimistic
+database locking.
+
+The consistent locking order is:
+
+1. Session row.
+2. Poll row, when applicable.
+3. Dependent option operations.
+4. Transaction commit.
+
+Session-level locking coordinates poll operations
+with session lifecycle operations.
+
+This protects against conflicting poll creation,
+opening, closing, modification, and session ending.
+
+The approach introduces serialization for writes
+within the same session.
+
+Its impact on throughput must be evaluated during
+load testing.
+
+### Transaction Isolation Strategy
+
+| Operation | Isolation Level |
+|---|---|
+| Create poll | READ COMMITTED |
+| Update poll | READ COMMITTED |
+| Delete poll | READ COMMITTED |
+| Open poll | READ COMMITTED |
+| Close poll | READ COMMITTED |
+| List polls | REPEATABLE READ |
+| Retrieve poll | REPEATABLE READ |
+
+Write operations combine transactions with explicit
+row-level locking.
+
+Read operations use REPEATABLE READ to maintain
+a consistent database snapshot across related queries.
+
+### Poll Retrieval Architecture
+
+```mermaid
+flowchart TD
+    A[Host Listing Request] --> B[Validate Query DTO]
+    B --> C[Verify Session Ownership]
+    C --> D[Build Parameterized Query]
+    D --> E[Apply Search and Filters]
+    E --> F[Apply Ordering and Pagination]
+    F --> G[Retrieve Polls and Total Count]
+    G --> H{Polls Available?}
+    H -->|Yes| I[Batch Fetch Options]
+    I --> J[Group Options by Poll ID]
+    J --> K[Map Response DTOs]
+    H -->|No| L[Empty Data Array]
+    K --> M[Return Data and Metadata]
+    L --> M
+```
+
+### Query Optimization
+
+The poll listing endpoint supports:
+
+- Case-insensitive question search.
+- Poll type filtering.
+- Lifecycle status filtering.
+- Quiz filtering.
+- Database-level pagination.
+- Stable ordering by position and ID.
+
+Options are retrieved using a batch query for the
+poll IDs available on the current page.
+
+This avoids issuing a separate option query for
+every poll.
+
+No additional caching layer is introduced at this stage.
+
+Caching and additional indexes will be considered
+when supported by performance measurements.
+
+### API Contract
+
+The poll management API exposes seven operations.
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/v1/sessions/:id/polls |
+| GET | /api/v1/sessions/:id/polls |
+| GET | /api/v1/polls/:id |
+| PATCH | /api/v1/polls/:id |
+| DELETE | /api/v1/polls/:id |
+| POST | /api/v1/polls/:id/open |
+| POST | /api/v1/polls/:id/close |
+
+The listing endpoint returns a paginated object
+containing data and meta properties.
+
+Single-resource responses remain unchanged.
+
+Frontend integration must follow the updated
+paginated response contract.
+
+### Host and Participant Data Separation
+
+Host management responses include poll configuration
+and correct-answer information.
+
+Participant-facing session responses include only
+the information required to participate in active polls.
+
+The isCorrect property is excluded from participant
+option responses.
+
+```mermaid
+flowchart TD
+    A[Poll and Option Entities] --> B{Response Context}
+    B -->|Authorized Host| C[Host Response DTO]
+    B -->|Eligible Participant| D[Participant Response DTO]
+    C --> E[Includes Correct Answers]
+    D --> F[Excludes Correct Answers]
+```
+
+This separation must also be maintained when
+implementing WebSocket events and analytics APIs.
+
+### Integration with Event-Driven Architecture
+
+The Poll Management module currently manages
+poll configuration and lifecycle state.
+
+Participant response submission and asynchronous
+response processing belong to the upcoming
+Kafka integration phase.
+
+Planned event-driven architecture:
+
+```mermaid
+flowchart LR
+    A[Participant Client] --> B[Session Service]
+    B --> C[Submission Validation]
+    C --> D[Kafka Producer]
+    D --> E[Kafka Topic]
+    E --> F[Response Service Consumer]
+    F --> G[(Response Database Schema)]
+    F --> H[Analytics Processing]
+    H --> I[WebSocket Gateway]
+    I --> J[Host Client]
+    I --> K[Participant Client]
+```
+
+The final response records will be persisted by
+the Response Service consumer rather than directly
+by the participant submission API.
+
+Planned Kafka topics include:
+
+- poll.response.submitted.v1
+- poll.response.retry.v1
+- poll.response.dlq.v1
+- session.lifecycle.v1
+- poll.response.status.v1
+
+The transactional outbox approach remains a proposed
+design decision requiring review against the project
+requirements.
+
+### Architecture Decisions
+
+| Decision | Rationale | Trade-off |
+|---|---|---|
+| Polls inside Session Service | Shared lifecycle ownership | Service responsibility increases |
+| Quiz represented by isQuiz | Reuse existing poll types | Quiz rules require additional validation |
+| Pessimistic locking | Coordinate conflicting writes | Reduced same-session write concurrency |
+| Transactional option updates | Preserve atomicity | Longer transactions |
+| REPEATABLE READ retrieval | Consistent read snapshot | Additional transaction overhead |
+| Offset pagination | Simple frontend integration | Large offsets can be expensive |
+| Batch option retrieval | Avoid N+1 queries | Additional grouping in application code |
+| Separate response DTOs | Protect correct answers | Additional mapping logic |
+| No immediate caching | Avoid premature complexity | Repeated database reads |
+
+### Current Implementation Boundary
+
+Implemented or introduced during Day 6:
+
+- Poll and quiz configuration.
+- Host-only poll management APIs.
+- Poll lifecycle management.
+- Transaction-based concurrency protection.
+- Participant-safe response mapping.
+- Search, filtering, and pagination.
+- Automated functional test scripts.
+- Swagger documentation definitions.
+
+Pending implementation:
+
+- Kafka producer and consumer integration.
+- Participant response submission.
+- Duplicate submission prevention.
+- Consumer idempotency.
+- Retry and dead-letter processing.
+- Real-time event broadcasting.
+- Quiz scoring.
+- Live leaderboard.
+- Analytics and CSV export.
+- End-to-end load and failure testing.
+
+Final regression results are recorded separately
+in the testing and performance report.
+
+### Related Documentation
+
+- docs/requirements.md
+- docs/user-stories.md
+- docs/database-design.md
+- docs/authentication-design.md
+- docs/session-management-design.md
+- docs/poll-management-design.md
+- docs/testing-performance-report.md
+- docs/ai-utilization-report.md
+- docs/openapi/session-service.openapi.json
+- AI_LOG.md
