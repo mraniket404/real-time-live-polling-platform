@@ -1274,3 +1274,374 @@ The development process included several corrections to inaccurate or incompatib
 The verified automated tests and static analysis results provide evidence of the implemented behavior under the tested conditions.
 
 Independent understanding, code review, final regression verification, and subsequent cross-service integration remain essential before considering the authentication architecture complete.
+---
+
+# Day 5 — AI Utilization and Justification Report
+
+**Date:** 11 December 2026
+
+**Development Phase:** Session Management
+
+**Service:** Session Service
+
+**Branch:** `feat/session-management`
+
+**AI Tool:** ChatGPT
+
+## 1. Objective
+
+The objective of AI assistance during this development phase was to support technical design, implementation, debugging, testing, documentation, and understanding of session management concepts.
+
+AI assistance was used extensively throughout this phase, including the generation of implementation code, regression test scripts, configuration files, and technical documentation.
+
+Generated outputs required local execution, compatibility checks, and technical review.
+
+## 2. Areas of AI Assistance
+
+| Area | Purpose |
+|---|---|
+| Session architecture | Design service responsibilities and workflows |
+| JWT authentication | Implement cross-service token verification |
+| Session CRUD | Generate controllers, services, and DTOs |
+| Join code generation | Implement cryptographically secure identifiers |
+| Session lifecycle | Design controlled state transitions |
+| Database transactions | Protect concurrent operations |
+| Participant joining | Implement idempotent membership creation |
+| State recovery | Design participant-specific session snapshots |
+| Security | Configure rate limiting, CORS, and Helmet |
+| Testing | Generate functional regression scripts |
+| Debugging | Analyze compilation and runtime errors |
+| Documentation | Prepare technical and testing reports |
+
+## 3. Significant AI Interactions
+
+The following prompt summaries describe the main areas where AI assistance was requested.
+
+### Interaction 1 — Session Management Architecture
+
+**Prompt summary:**
+
+Provide a step-by-step implementation plan for Session Management using the existing NestJS, PostgreSQL, and JWT architecture.
+
+**AI contribution:**
+
+- Proposed service responsibilities.
+- Defined session lifecycle transitions.
+- Suggested API endpoints.
+- Proposed host ownership restrictions.
+- Suggested participant-specific response structures.
+
+**Validation:**
+
+The proposed architecture was implemented incrementally and tested through session CRUD and lifecycle regression scripts.
+
+**Observed result:**
+
+- Session CRUD: 20/20 tests passed.
+- Session lifecycle: 18/18 tests passed.
+
+### Interaction 2 — Cross-Service Authentication
+
+**Prompt summary:**
+
+Implement JWT verification in the Session Service using the Auth Service public RSA key.
+
+**AI contribution:**
+
+- JWT verification configuration.
+- Passport JWT strategy.
+- Authentication guard.
+- Role-based authorization guard.
+- Current user decorator.
+- Auth module integration.
+
+**Justification:**
+
+Local JWT verification avoids an additional authentication service network request for each protected session API operation.
+
+**Validation:**
+
+Authenticated host operations succeeded. Unauthorized access, missing tokens, and incorrect roles were rejected in the regression tests.
+
+### Interaction 3 — Session CRUD and Join Codes
+
+**Prompt summary:**
+
+Implement session creation, listing, filtering, pagination, retrieval, updating, deletion, and secure join code generation.
+
+**AI contribution:**
+
+- Request and response DTOs.
+- Session controller and service implementation.
+- Parameterized search queries.
+- Pagination logic.
+- Cryptographic join code generation.
+- Host ownership checks.
+
+**Validation:**
+
+The session creation workflow was executed locally, and the created session was inspected in PostgreSQL.
+
+The CRUD regression suite passed all 20 tests.
+
+### Interaction 4 — Session Lifecycle and Concurrency
+
+**Prompt summary:**
+
+Implement session start and end operations with transaction-based concurrency protection.
+
+**AI contribution:**
+
+- Pessimistic locking strategy.
+- Lifecycle transition validation.
+- Transactional start and end operations.
+- Closing open polls when a session ends.
+- Concurrent lifecycle regression tests.
+
+**Validation:**
+
+Concurrent start and end requests were tested.
+
+The lifecycle regression suite passed all 18 tests.
+
+The automatic closing of existing open polls requires additional integration verification during Poll Management development.
+
+### Interaction 5 — Participant Joining
+
+**Prompt summary:**
+
+Implement secure participant joining using join codes while preventing duplicate membership records.
+
+**AI contribution:**
+
+- Join request DTO.
+- Participant-safe response DTOs.
+- Separate joining service.
+- Shared session locking.
+- Conflict-safe membership insertion.
+- Concurrent joining tests.
+
+**Issue identified:**
+
+The initially suggested TypeORM query builder conflict-handling method was unavailable in the installed version.
+
+**Modification:**
+
+The unsupported method was replaced with parameterized PostgreSQL SQL:
+
+```sql
+INSERT INTO session.session_participants (
+    session_id,
+    participant_id
+)
+VALUES ($1, $2)
+ON CONFLICT (session_id, participant_id)
+DO NOTHING
+RETURNING id;
+```
+
+**Validation:**
+
+The final participant joining regression passed all 18 test cases after resolving a rate limit conflict.
+
+### Interaction 6 — Late Joiner and State Recovery
+
+**Prompt summary:**
+
+Implement participant state recovery and return active polls to participants joining an ongoing session.
+
+**AI contribution:**
+
+- Participant state endpoint.
+- Membership validation.
+- Active poll retrieval.
+- Participant-specific option mapping.
+- State recovery and late-joiner regression scripts.
+
+**Issue identified:**
+
+The initial late-joiner test assumed that an unjoined seeded participant was available.
+
+All seeded participants were already members of the selected live session.
+
+**Modification:**
+
+The test setup was updated to register a new participant before joining the existing session.
+
+**Validation status:**
+
+Completion was reported by the developer. Detailed final console evidence remains to be recorded.
+
+### Interaction 7 — Security Configuration
+
+**Prompt summary:**
+
+Implement Helmet, CORS restrictions, user-based rate limiting, and security regression tests.
+
+**AI contribution:**
+
+- Security configuration validation.
+- Shared application configuration.
+- User-based throttler guard.
+- Dedicated participant joining rate limit.
+- Security regression scripts.
+
+**Issue identified:**
+
+An initial security regression execution failed six Helmet and CORS checks.
+
+**Modification:**
+
+The shared application configuration and bootstrap integration were reviewed and updated.
+
+**Validation status:**
+
+A subsequent 18/18 test summary was reported. The exact invocation and restored runtime security configuration require confirmation.
+
+### Interaction 8 — Regression Testing and Debugging
+
+**Prompt summary:**
+
+Analyze failed regression test output and resolve HTTP 429 responses.
+
+**AI contribution:**
+
+- Identified rate limit conflicts between functional tests and security controls.
+- Suggested temporary environment variable overrides.
+- Suggested separate functional and security regression execution.
+- Introduced temporary runtime configuration logging.
+
+**Issue identified:**
+
+The participant joining regression initially returned HTTP 429 instead of the expected HTTP 409.
+
+The initial environment variable override did not affect the already running service.
+
+**Modification:**
+
+Temporary environment variables were set in the service terminal before restarting the Session Service.
+
+**Validation:**
+
+The participant joining regression subsequently passed all 18 tests.
+
+Temporary overrides and debugging statements must be removed before final submission.
+
+### Interaction 9 — Technical Documentation
+
+**Prompt summary:**
+
+Prepare Session Management technical documentation, architecture updates, testing reports, and AI utilization records.
+
+**AI contribution:**
+
+AI generated substantial documentation drafts describing the implemented features, architectural decisions, observed test results, encountered errors, and current limitations.
+
+**Validation requirement:**
+
+The developer must review the generated documentation against the actual repository implementation before committing it.
+
+## 4. AI-Generated Errors and Corrections
+
+| Issue | Detection Method | Correction |
+|---|---|---|
+| Unsupported TypeORM conflict API | TypeScript compilation error | Parameterized PostgreSQL conflict handling |
+| Seed join codes rejected | Compatibility review | Accept existing alphanumeric seed codes |
+| Late-joiner test setup assumption | Runtime test failure | Register a new participant |
+| Missing security headers | Security regression tests | Review application bootstrap configuration |
+| Functional tests exceeded rate limits | HTTP 429 responses | Separate functional and security testing |
+| Environment override not applied | Repeated regression failure | Restart service with effective environment variables |
+
+These issues demonstrate that AI-generated code and recommendations require compatibility checks and runtime validation.
+
+## 5. Developer Execution and Verification
+
+The developer performed the following activities locally:
+
+- Installed required dependencies.
+- Created and updated implementation files.
+- Configured environment variables.
+- Started and restarted backend services.
+- Executed PostgreSQL commands.
+- Ran compilation and unit tests.
+- Executed API regression scripts.
+- Shared actual error messages and console outputs.
+- Applied corrections and reran failed tests.
+- Prepared documentation for repository inclusion.
+
+The implementation code, test scripts, and documentation were substantially AI-assisted.
+
+The developer's independent design decisions and conceptual understanding should be recorded separately based on actual personal review.
+
+## 6. Verified Technical Results
+
+| Verification | Observed Result |
+|---|---|
+| Production build | Successful |
+| Unit testing | 9/9 passed |
+| Session CRUD | 20/20 passed |
+| Session lifecycle | 18/18 passed |
+| Participant joining | 18/18 passed |
+| Swagger testing | 20/20 passed |
+| Static analysis | 0 warnings and 0 errors |
+| Production dependency audit | 0 reported vulnerabilities |
+
+Additional regression suites require final evidence confirmation.
+
+No formal load testing metrics were generated or claimed during this phase.
+
+## 7. Justification for AI Usage
+
+AI assistance was used to accelerate implementation, explain unfamiliar framework concepts, generate test coverage, identify compatibility issues, and structure technical documentation.
+
+However, generated solutions were not automatically assumed to be correct.
+
+Compilation, local service execution, database inspection, and regression testing were necessary to evaluate the generated outputs.
+
+The extensive use of AI during this phase must be disclosed accurately during project evaluation.
+
+## 8. Independent Learning and Reflection
+
+The following section must be completed by the developer in their own words after reviewing the implementation.
+
+### Concepts Understood
+
+[Describe the concepts you can independently explain, including JWT verification, database transactions, pessimistic locking, idempotency, and rate limiting.]
+
+### Independent Technical Decisions
+
+[Describe decisions you personally evaluated or made, including the alternatives considered.]
+
+### Ability to Implement Without AI
+
+[Identify which components you could implement independently and which components still require further practice.]
+
+### Most Important Learning
+
+[Describe the most important technical lesson learned during this development phase.]
+
+### Remaining Learning Areas
+
+[Identify concepts that require additional study before the technical walkthrough.]
+
+## 9. Responsible AI Usage
+
+- AI-generated code requires manual review.
+- Compilation success alone does not establish correctness.
+- Test results must reflect actual execution.
+- Performance metrics must not be fabricated.
+- Credentials and private keys must not be included in AI prompts or committed to the repository.
+- Any credentials previously exposed during debugging should be rotated.
+- Temporary testing configurations must not remain active in the final application.
+- AI assistance must be acknowledged accurately.
+- The developer must be able to explain and modify the implementation during technical evaluation.
+
+## 10. Conclusion
+
+AI assistance contributed substantially to Session Management design, implementation, testing, debugging, and documentation.
+
+Local execution identified multiple compatibility and configuration issues that required corrections.
+
+The development phase demonstrates the importance of validating AI-generated outputs through compilation, database inspection, functional testing, and technical review.
+
+Further independent practice and developer-authored reflection are required before the final technical evaluation.

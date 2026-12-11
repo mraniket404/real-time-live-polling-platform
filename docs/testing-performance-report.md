@@ -1642,3 +1642,437 @@ Resolution: Shortened generated identifiers and verified the corrected registrat
 The initial dynamic rate limiting implementation produced unexpected HTTP 500 responses.
 
 Resolution: Replaced the implementation with
+---
+
+# Day 5 — Session Management Testing Report
+
+**Date:** 11 December 2026
+
+**Service:** Session Service
+
+**Branch:** `feat/session-management`
+
+## 1. Testing Objective
+
+The objective of this testing phase is to verify session management functionality, lifecycle consistency, host ownership, concurrent participant joining, participant state recovery, security controls, and API documentation.
+
+## 2. Testing Environment
+
+| Component | Environment |
+|---|---|
+| Operating System | Windows |
+| Backend | NestJS and TypeScript |
+| Runtime | Node.js |
+| Database | PostgreSQL 17 |
+| Database Environment | Docker |
+| Unit Testing | Jest |
+| API Testing | Node.js integration test scripts |
+| Static Analysis | Oxlint |
+| Dependency Security | npm audit |
+| Auth Service | localhost:3001 |
+| Session Service | localhost:3002 |
+
+The API regression scripts communicate with running services and use the local development database.
+
+## 3. Regression Test Summary
+
+| Test Suite | Expected Tests | Latest Result |
+|---|---:|---|
+| Unit Testing | 9 | 9 passed |
+| Session CRUD | 20 | 20 passed |
+| Session Lifecycle | 18 | 18 passed |
+| Participant Joining | 18 | 18 passed |
+| Session State | 20 | Completion reported; detailed output pending |
+| Late Joiner | 12 | Completion reported; detailed output pending |
+| Security Testing | 18 | 18 passed reported; final configuration verification pending |
+| Swagger Testing | 20 | 20 passed |
+| Total | 135 | Final evidence verification pending |
+
+The expected regression suite contains 135 test cases.
+
+Console output explicitly identifies 85 successful test cases across unit testing, CRUD, lifecycle, participant joining, and Swagger testing.
+
+The remaining test results require complete output or configuration confirmation before recording a fully verified 135/135 result.
+
+## 4. Unit Testing
+
+Command:
+
+```powershell
+npm test -- --runInBand
+```
+
+Observed results:
+
+| Metric | Result |
+|---|---|
+| Test Suites | 3 passed |
+| Tests | 9 passed |
+| Failed Tests | 0 |
+| Execution Time | 3.838 seconds |
+
+Covered test files:
+
+- `src/common/validation.spec.ts`
+- `src/app.controller.spec.ts`
+- `src/sessions/utils/join-code.util.spec.ts`
+
+The tests cover request validation, application controller behavior, and join code generation.
+
+## 5. Session CRUD Testing
+
+Script:
+
+`node scripts/test-session-crud.cjs`
+
+| Test Scenario | Expected Result | Actual Result |
+|---|---|---|
+| Create session | HTTP 201 | PASS |
+| List sessions | HTTP 200 | PASS |
+| Retrieve session | HTTP 200 | PASS |
+| Search by title | Matching sessions | PASS |
+| Filter by status | Filtered sessions | PASS |
+| Pagination | Paginated response | PASS |
+| Update session | HTTP 200 | PASS |
+| Clear description | Description cleared | PASS |
+| Unauthorized host access | HTTP 404 | PASS |
+| Unauthorized host update | HTTP 404 | PASS |
+| Unauthorized host deletion | HTTP 404 | PASS |
+| Host list isolation | Owned sessions only | PASS |
+| Invalid UUID | HTTP 400 | PASS |
+| Invalid pagination | HTTP 400 | PASS |
+| Invalid status filter | HTTP 400 | PASS |
+| Empty update | HTTP 400 | PASS |
+| Status injection | HTTP 400 | PASS |
+| Missing JWT | HTTP 401 | PASS |
+| Delete draft session | HTTP 204 | PASS |
+| Retrieve deleted session | HTTP 404 | PASS |
+
+Final result: 20/20 tests passed.
+
+The test record cleanup operation also passed.
+
+## 6. Session Lifecycle Testing
+
+Script:
+
+`node scripts/test-session-lifecycle.cjs`
+
+| Test Scenario | Expected Result | Actual Result |
+|---|---|---|
+| Initial session status | DRAFT | PASS |
+| End draft session | HTTP 409 | PASS |
+| Unauthorized host start | HTTP 404 | PASS |
+| Missing JWT | HTTP 401 | PASS |
+| Invalid UUID | HTTP 400 | PASS |
+| Concurrent start requests | One successful transition | PASS |
+| Session after start | LIVE | PASS |
+| Duplicate start | HTTP 409 | PASS |
+| Update live session | HTTP 409 | PASS |
+| Delete live session | HTTP 409 | PASS |
+| Unauthorized host end | HTTP 404 | PASS |
+| Concurrent end requests | One successful transition | PASS |
+| Session after end | ENDED | PASS |
+| End timestamp | Valid timestamp | PASS |
+| Restart ended session | HTTP 409 | PASS |
+| Duplicate end | HTTP 409 | PASS |
+| Update ended session | HTTP 409 | PASS |
+| Delete ended session | HTTP 409 | PASS |
+
+Final result: 18/18 tests passed.
+
+Concurrent lifecycle requests demonstrated that conflicting state transitions are rejected.
+
+The test session was retained in the development database and requires cleanup.
+
+## 7. Participant Joining Testing
+
+Script:
+
+`node scripts/test-session-joining.cjs`
+
+| Test Scenario | Expected Result | Final Result |
+|---|---|---|
+| Missing JWT | HTTP 401 | PASS |
+| Host attempts participant joining | HTTP 403 | PASS |
+| Invalid join code format | HTTP 400 | PASS |
+| Unknown join code | HTTP 404 | PASS |
+| Join draft session | HTTP 409 | PASS |
+| Start test session | HTTP 200 | PASS |
+| Join live session | HTTP 200 | PASS |
+| Duplicate joining | Existing membership | PASS |
+| Lowercase join code | Accepted after normalization | PASS |
+| Whitespace normalization | Accepted after normalization | PASS |
+| Five concurrent join requests | No duplicate memberships | PASS |
+| Participant ID injection | HTTP 400 | PASS |
+| Participant-safe response | Protected fields excluded | PASS |
+| No active polls | Empty array | PASS |
+| Participant creates session | HTTP 403 | PASS |
+| Participant ends session | HTTP 403 | PASS |
+| Host ends session | HTTP 200 | PASS |
+| Join ended session | HTTP 409 | PASS |
+
+Initial regression result: 17/18 tests passed.
+
+Final regression result: 18/18 tests passed after temporary rate limit overrides were applied to the running Session Service.
+
+The final test session identifier was:
+
+`06da4de9-40b4-40c0-a086-2c955afc09e3`
+
+Database membership verification and fixture cleanup should be recorded separately.
+
+## 8. Session State Recovery Testing
+
+Script:
+
+`node scripts/test-session-state.cjs`
+
+The regression suite contains 20 test cases covering:
+
+- Authentication and role restrictions.
+- Invalid and unknown session identifiers.
+- Draft session access restrictions.
+- Participant membership validation.
+- Live session snapshot retrieval.
+- Participant-safe response fields.
+- Concurrent snapshot requests.
+- Ended session state recovery.
+- Unauthorized access by non-members.
+
+The developer reported completion of this test suite.
+
+The complete console summary has not yet been captured in this report.
+
+## 9. Late-Joiner Testing
+
+Script:
+
+`node scripts/test-late-joiner.cjs`
+
+The regression suite contains 12 test cases covering:
+
+- Joining an existing live session.
+- Retrieval of currently open polls.
+- Poll ordering and metadata.
+- Available poll options.
+- Exclusion of correct answer indicators.
+- Participant-safe session information.
+- State recovery consistency.
+- Duplicate joining behavior.
+- Membership persistence.
+
+An initial test setup failed because all seeded participants were already members of the seeded live session.
+
+The test setup was updated to register a new participant before performing the joining workflow.
+
+The developer reported completion of this test suite.
+
+The complete console summary and test fixture cleanup remain to be recorded.
+
+## 10. Security Testing
+
+Script:
+
+`node scripts/test-session-security.cjs`
+
+The regression suite contains 18 test cases covering:
+
+- Service health endpoints.
+- Helmet security headers.
+- CORS origin restrictions.
+- CORS preflight requests.
+- JWT authentication.
+- Role-based authorization.
+- User-based request throttling.
+- Structured HTTP 429 responses.
+- Independent participant rate limit tracking.
+
+An initial execution passed 12 tests and failed six security header and CORS checks.
+
+The application configuration and bootstrap integration were reviewed and updated.
+
+A subsequent 18/18 test summary was reported.
+
+The exact test invocation and restoration of the original runtime rate limits must be confirmed before treating this result as fully verified security evidence.
+
+## 11. Swagger Testing
+
+Script:
+
+`node scripts/test-session-swagger.cjs`
+
+| Test Scenario | Actual Result |
+|---|---|
+| OpenAPI JSON availability | PASS |
+| Swagger UI HTTP availability | PASS |
+| API title | PASS |
+| API version | PASS |
+| JWT bearer security definition | PASS |
+| All nine session endpoints | PASS |
+| JWT authentication documentation | PASS |
+| HTTP 401 documentation | PASS |
+| HTTP 403 documentation | PASS |
+| HTTP 429 documentation | PASS |
+| Protected request fields excluded | PASS |
+| Correct answer indicators excluded | PASS |
+
+Final result: 20/20 tests passed.
+
+The HTTP availability test does not independently verify every browser-side Swagger UI interaction.
+
+## 12. Concurrency Testing
+
+| Scenario | Expected Behavior | Result |
+|---|---|---|
+| Concurrent session start | Only one successful transition | PASS |
+| Concurrent session end | Only one successful transition | PASS |
+| Five concurrent joining requests | Idempotent membership creation | PASS |
+| Duplicate joining | Existing membership returned | PASS |
+
+The implementation uses PostgreSQL transactions, pessimistic locks, composite uniqueness constraints, and conflict-safe insertion.
+
+These are functional concurrency tests and do not represent the final high-concurrency performance benchmark.
+
+## 13. Build and Code Quality
+
+| Quality Check | Observed Result |
+|---|---|
+| `npm run build` | Successful |
+| `dist/main.js` exists | True |
+| Unit tests | 9/9 passed |
+| Oxlint warnings | 0 |
+| Oxlint errors | 0 |
+| Files analyzed | 54 |
+| Lint execution time | 80 milliseconds |
+| Production dependency vulnerabilities | 0 reported |
+
+The production dependency audit was performed using:
+
+```powershell
+npm audit --omit=dev
+```
+
+This result applies to the production dependency audit at the time of execution. It does not guarantee the absence of all security vulnerabilities.
+
+## 14. Issues Encountered and Resolutions
+
+### Issue 1 — TypeORM Conflict API Compatibility
+
+The initially proposed query builder conflict-handling method was unavailable in the installed TypeORM version.
+
+Resolution:
+
+Use parameterized PostgreSQL `INSERT ... ON CONFLICT DO NOTHING RETURNING id` within the transaction.
+
+### Issue 2 — Existing Seed Join Code Compatibility
+
+The initial join code validator rejected some existing seed codes.
+
+Resolution:
+
+Allow six-character uppercase alphanumeric input while retaining the restricted generation alphabet for newly generated codes.
+
+### Issue 3 — Security Headers and CORS
+
+An initial security test execution failed several Helmet and CORS checks.
+
+Resolution:
+
+Review the shared application configuration and ensure it is invoked during application bootstrap.
+
+The final runtime security configuration requires verification.
+
+### Issue 4 — Authentication Rate Limit During Regression
+
+Multiple regression scripts exceeded the Auth Service login rate limit.
+
+Observed error:
+
+`HTTP 429 — Too Many Requests`
+
+Resolution:
+
+Separate functional regression execution from security limit verification. Use temporary process-level overrides or wait for the rate limit window to expire.
+
+### Issue 5 — Participant Joining Rate Limit
+
+The participant joining suite initially passed 17 tests and failed the final ended-session test.
+
+Expected response: HTTP 409.
+
+Actual response: HTTP 429.
+
+The rate limiter rejected the request before lifecycle validation could execute.
+
+Resolution:
+
+Temporarily increase the join rate limit for functional regression testing and restart the Session Service.
+
+Final result: 18/18 tests passed.
+
+### Issue 6 — Environment Variable Overrides
+
+Setting environment variables in the testing terminal did not modify the configuration of an already running Node.js service.
+
+Resolution:
+
+Set temporary environment variables in the service terminal before starting the service.
+
+Temporary configuration logging was introduced to help inspect the effective runtime settings.
+
+The debugging statements and temporary overrides must be removed after testing.
+
+## 15. Database Integrity Verification
+
+The following database checks are required:
+
+- No duplicate participant memberships.
+- Valid session lifecycle timestamps.
+- No open polls belonging to ended sessions.
+- Expected membership count for concurrent joining tests.
+- Removal of temporary regression fixtures without affecting seed data.
+
+The final SQL outputs and cleanup confirmation have not yet been captured in this report.
+
+## 16. Performance Testing Status
+
+No formal throughput or latency benchmark was conducted during this development phase.
+
+The following metrics remain pending:
+
+| Metric | Status |
+|---|---|
+| Requests per second | Not measured |
+| Average API latency | Not measured |
+| P95 API latency | Not measured |
+| P99 API latency | Not measured |
+| Load test error rate | Not measured |
+| 200+ concurrent participants | Pending |
+| Kafka producer throughput | Pending implementation |
+| Kafka consumer throughput | Pending implementation |
+| WebSocket delivery latency | Pending implementation |
+
+Jest execution time and lint execution time are development tooling measurements, not production API performance measurements.
+
+Formal load testing will be performed after response processing and real-time communication are integrated.
+
+## 17. Known Limitations
+
+- Regression scripts currently use the development database.
+- Some temporary test fixtures remain in the database.
+- Complete isolated integration testing remains pending.
+- Distributed rate limiting has not been tested.
+- High-concurrency performance has not been measured.
+- Final restoration of temporary runtime overrides requires confirmation.
+- Some regression summaries require additional evidence.
+
+## 18. Conclusion
+
+The observed regression results demonstrate successful session CRUD operations, controlled lifecycle transitions, participant joining, functional concurrency protection, and API documentation.
+
+The production build, unit tests, static analysis, and production dependency audit completed successfully.
+
+The expected regression coverage consists of 135 test cases. Final evidence collection, database cleanup, and runtime configuration verification remain necessary before recording a fully verified regression result.
+
+The next development phase will implement Poll and Quiz Management.

@@ -1182,3 +1182,470 @@ Additional RBAC unit tests and final regression checks remain pending verificati
 - [Testing and Performance Report](docs/testing-performance-report.md)
 - [AI Utilization Report](docs/ai-utilization-report.md)
 - [AI Utilization Log](AI_LOG.md)
+
+---
+
+# Session Management — Day 5
+
+## Overview
+
+The Session Service provides authenticated session management, host ownership enforcement, controlled lifecycle transitions, participant joining, and participant state recovery.
+
+## Implemented Features
+
+- Session creation, retrieval, update, and deletion.
+- Session search, filtering, and pagination.
+- Cryptographically secure join code generation.
+- Host-specific session ownership.
+- Session lifecycle: DRAFT → LIVE → ENDED.
+- Participant joining using join codes.
+- Idempotent participant membership.
+- Concurrent joining protection.
+- Late-joiner support.
+- Participant state recovery.
+- RS256 JWT verification.
+- Role-based authorization.
+- User-based rate limiting.
+- CORS and Helmet security configuration.
+- Swagger API documentation.
+
+## Session Service Setup
+
+### 1. Start PostgreSQL
+
+From the project root:
+
+```powershell
+docker compose up -d postgres
+```
+
+Verify the database container:
+
+```powershell
+docker compose ps
+```
+
+### 2. Configure Environment Variables
+
+Navigate to the Session Service:
+
+```powershell
+cd services/session-service
+```
+
+For a new local setup, create the environment file from the provided example:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Do not overwrite an existing configured environment file.
+
+Configure the required database credentials and JWT verification settings.
+
+| Variable | Example Value |
+|---|---|
+| PORT | 3002 |
+| NODE_ENV | development |
+| DB_HOST | 127.0.0.1 |
+| DB_PORT | 5432 |
+| DB_NAME | live_polling_db |
+| DB_USERNAME | session_service_user |
+| DB_PASSWORD | Your local database password |
+| DB_SCHEMA | session |
+| JWT_PUBLIC_KEY_PATH | keys/public.pem |
+| JWT_ISSUER | live-polling-auth |
+| JWT_AUDIENCE | live-polling-platform |
+| CORS_ORIGINS | http://localhost:5173 |
+| RATE_LIMIT_TTL | 60000 |
+| RATE_LIMIT_MAX | 100 |
+| SESSION_JOIN_RATE_LIMIT | 10 |
+
+Environment files containing credentials must not be committed to the repository.
+
+### 3. Install Dependencies
+
+```powershell
+npm ci
+```
+
+### 4. Configure JWT Public Key
+
+Ensure that the Auth Service RSA key pair has already been generated.
+
+From the Session Service directory:
+
+```powershell
+New-Item -ItemType Directory -Path keys -Force
+
+Copy-Item ../auth-service/keys/public.pem keys/public.pem
+```
+
+Only the public verification key is required by the Session Service.
+
+Never copy the Auth Service private signing key into the Session Service.
+
+### 5. Apply Database Migrations
+
+For a fresh database, execute the existing migrations in the required service order:
+
+1. Auth Service.
+2. Session Service.
+3. Response Service.
+
+The Session Service migration command is:
+
+```powershell
+npm run migration:run
+```
+
+Database synchronization remains disabled.
+
+### 6. Start the Services
+
+Terminal 1 — Auth Service:
+
+```powershell
+cd services/auth-service
+npm run start:dev
+```
+
+Terminal 2 — Session Service:
+
+```powershell
+cd services/session-service
+npm run start:dev
+```
+
+Run these commands from the project root in separate terminals.
+
+### 7. Verify Service Health
+
+```powershell
+curl.exe http://localhost:3001/health/ready
+```
+
+```powershell
+curl.exe http://localhost:3002/health/ready
+```
+
+Both services should report successful readiness checks before API testing.
+
+## Session API Reference
+
+Base URL:
+
+`http://localhost:3002/api/v1`
+
+All session endpoints require a valid JWT access token.
+
+| Method | Endpoint | Required Role | Description |
+|---|---|---|---|
+| POST | /sessions | HOST | Create a session |
+| GET | /sessions | HOST | List owned sessions |
+| GET | /sessions/:id | HOST | Retrieve owned session |
+| PATCH | /sessions/:id | HOST | Update draft session |
+| DELETE | /sessions/:id | HOST | Delete draft session |
+| POST | /sessions/:id/start | HOST | Start session |
+| POST | /sessions/:id/end | HOST | End session |
+| POST | /sessions/join | PARTICIPANT | Join live session |
+| GET | /sessions/:id/state | PARTICIPANT | Retrieve participant state |
+
+## Example Requests
+
+### Create Session
+
+Endpoint:
+
+`POST /api/v1/sessions`
+
+Authorization:
+
+`Bearer HOST_ACCESS_TOKEN`
+
+Request body:
+
+```json
+{
+  "title": "JavaScript Fundamentals Workshop",
+  "description": "Interactive live polling session"
+}
+```
+
+Expected HTTP status: 201 Created.
+
+New sessions are created with DRAFT status.
+
+### List Sessions
+
+Endpoint:
+
+`GET /api/v1/sessions?page=1&limit=10&status=DRAFT`
+
+Optional query parameters:
+
+| Parameter | Description |
+|---|---|
+| search | Search title and description |
+| status | Filter by DRAFT, LIVE, or ENDED |
+| page | Page number |
+| limit | Number of records per page |
+
+Only sessions owned by the authenticated host are returned.
+
+### Start Session
+
+Endpoint:
+
+`POST /api/v1/sessions/:id/start`
+
+Expected HTTP status: 200 OK.
+
+Only a DRAFT session can be started.
+
+### Join Session
+
+Endpoint:
+
+`POST /api/v1/sessions/join`
+
+Authorization:
+
+`Bearer PARTICIPANT_ACCESS_TOKEN`
+
+Request body:
+
+```json
+{
+  "joinCode": "JS2026"
+}
+```
+
+The example join code refers to the existing seeded session and requires the corresponding seed data to be available.
+
+Expected HTTP status: 200 OK.
+
+The response includes participant membership, session information, and currently active polls.
+
+Repeated joining requests return the existing membership.
+
+### Retrieve Participant State
+
+Endpoint:
+
+`GET /api/v1/sessions/:id/state`
+
+Authorization:
+
+`Bearer PARTICIPANT_ACCESS_TOKEN`
+
+Expected HTTP status: 200 OK for an existing member of a live or ended session.
+
+This endpoint provides a participant-safe session snapshot for initial loading and future reconnection recovery.
+
+### End Session
+
+Endpoint:
+
+`POST /api/v1/sessions/:id/end`
+
+Expected HTTP status: 200 OK.
+
+Only a LIVE session can be ended.
+
+Ending a session also closes its open polls within the same database transaction.
+
+## Session Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> LIVE: Start session
+    LIVE --> ENDED: End session
+```
+
+| Operation | DRAFT | LIVE | ENDED |
+|---|---|---|---|
+| Update session | Allowed | Rejected | Rejected |
+| Delete session | Allowed | Rejected | Rejected |
+| Start session | Allowed | Rejected | Rejected |
+| End session | Rejected | Allowed | Rejected |
+| Participant joining | Rejected | Allowed | Rejected |
+| Member state recovery | Rejected | Allowed | Allowed |
+
+Deletion remains subject to database integrity constraints.
+
+## Security
+
+The Session Service implements:
+
+- RS256 JWT signature verification.
+- Token issuer and audience validation.
+- Token expiration validation.
+- Role-based authorization.
+- Host ownership validation.
+- Participant membership validation.
+- DTO input validation.
+- Parameterized database queries.
+- CORS restrictions.
+- Helmet security headers.
+- User-based request throttling.
+
+Default local rate limits:
+
+| Operation | Limit |
+|---|---|
+| General protected session endpoints | 100 requests per minute |
+| Participant joining | 10 requests per minute |
+
+Current rate limits use in-memory storage.
+
+Temporary functional testing overrides must not remain enabled in the final runtime environment.
+
+## Swagger Documentation
+
+Swagger UI:
+
+`http://localhost:3002/docs`
+
+OpenAPI JSON:
+
+`http://localhost:3002/docs-json`
+
+Use the Swagger Authorize option to provide a valid JWT access token when testing protected endpoints.
+
+## Testing
+
+### Unit Tests
+
+From the Session Service directory:
+
+```powershell
+npm test -- --runInBand
+```
+
+### Production Build
+
+```powershell
+npm run build
+```
+
+### Static Analysis
+
+```powershell
+npm run lint -- --deny-warnings
+```
+
+### Production Dependency Audit
+
+```powershell
+npm audit --omit=dev
+```
+
+### API Regression Scripts
+
+Execute the following commands from the project root with Auth Service, Session Service, and PostgreSQL running.
+
+```powershell
+node scripts/test-session-crud.cjs
+```
+
+```powershell
+node scripts/test-session-lifecycle.cjs
+```
+
+```powershell
+node scripts/test-session-joining.cjs
+```
+
+```powershell
+node scripts/test-session-state.cjs
+```
+
+```powershell
+node scripts/test-late-joiner.cjs
+```
+
+```powershell
+node scripts/test-session-security.cjs
+```
+
+```powershell
+node scripts/test-session-swagger.cjs
+```
+
+### Regression Testing Considerations
+
+The regression scripts use the local development database and seeded accounts.
+
+Multiple scripts executed within the same rate limit window may receive HTTP 429 responses.
+
+Functional regression testing may require temporary process-level rate limit overrides.
+
+Security testing must be performed separately using the original configured limits.
+
+Restore the original runtime configuration after functional testing.
+
+Some scripts retain temporary test fixtures that require controlled database cleanup.
+
+## Testing Status
+
+| Test Suite | Expected Tests | Status |
+|---|---:|---|
+| Unit Testing | 9 | Passed |
+| Session CRUD | 20 | Passed |
+| Session Lifecycle | 18 | Passed |
+| Participant Joining | 18 | Passed |
+| Session State | 20 | Final evidence pending |
+| Late Joiner | 12 | Final evidence pending |
+| Security Testing | 18 | Final configuration verification pending |
+| Swagger Testing | 20 | Passed |
+| Total | 135 | Final verification pending |
+
+Production build, static analysis, and production dependency audit completed successfully in the recorded execution.
+
+Detailed test results and encountered issues are maintained in the testing and performance report.
+
+## Technical Documentation
+
+- [Project Requirements](docs/requirements.md)
+- [User Stories](docs/user-stories.md)
+- [System Architecture](docs/architecture.md)
+- [Database Design](docs/database-design.md)
+- [Authentication Design](docs/authentication-design.md)
+- [Session Management Design](docs/session-management-design.md)
+- [Testing and Performance Report](docs/testing-performance-report.md)
+- [AI Utilization and Justification Report](docs/ai-utilization-report.md)
+- [AI Interaction Log](AI_LOG.md)
+
+## Development Progress
+
+| Phase | Status |
+|---|---|
+| Requirements and Architecture | Implemented documentation |
+| Backend Foundation | Implemented |
+| PostgreSQL Database Foundation | Implemented |
+| Authentication and Authorization | Implemented |
+| Session Management | Implemented; final verification pending |
+| Poll and Quiz Management | Pending |
+| Kafka Response Processing | Pending |
+| Real-Time WebSocket Communication | Pending |
+| Frontend Development | Pending |
+| Analytics and Leaderboard | Pending |
+| Load and Performance Testing | Pending |
+| Production API Optimization | Pending |
+
+## Current Limitations
+
+- Poll and quiz management APIs are not yet implemented.
+- Kafka lifecycle event publishing is pending.
+- Real-time WebSocket communication is pending.
+- Distributed rate limiting is not implemented.
+- Administrative session permissions require clarification.
+- Some regression test fixtures require cleanup.
+- Isolated integration testing requires further work.
+- Formal high-concurrency performance testing is pending.
+
+## Next Development Phase
+
+The next development phase will implement Poll and Quiz Management, including poll types, answer options, quiz scoring configuration, poll lifecycle operations, and participant-safe poll information.
