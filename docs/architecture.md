@@ -1,4 +1,4 @@
-# System Architecture & Technical Design
+﻿# System Architecture & Technical Design
 
 ## Real-Time Live Polling & Feedback Platform
 
@@ -1462,3 +1462,257 @@ These results establish correctness under the tested conditions. They do not est
 The next phase will implement Session Service authentication integration, Host authorization, session ownership checks, session lifecycle management, join-code generation, and session management APIs.
 
 The existing authentication contract will be reused rather than introducing a separate authentication mechanism.
+---
+
+# Day 5 — Session Management Architecture
+
+**Date:** 11 December 2026
+
+**Implementation Branch:** `feat/session-management`
+
+## Session Service Implementation
+
+The Session Service provides the session management foundation for the Real-Time Live Polling & Feedback Platform.
+
+The implemented architecture supports authenticated host operations, controlled session lifecycle transitions, concurrent participant joining, and participant state recovery.
+
+## Updated Service Interaction
+
+```mermaid
+flowchart LR
+    Client[Client Application]
+    Auth[Auth Service - Port 3001]
+    Session[Session Service - Port 3002]
+    Response[Response Service - Port 3003]
+    DB[(PostgreSQL)]
+    Kafka[Kafka - Planned]
+
+    Client -->|Login and Registration| Auth
+    Auth -->|RS256 Access Token| Client
+    Client -->|JWT and Session Requests| Session
+    Auth -->|Public Verification Key| Session
+    Auth -->|Auth Schema| DB
+    Session -->|Session Schema| DB
+    Session -.->|Future Lifecycle Events| Kafka
+    Kafka -.->|Future Event Consumption| Response
+    Response -.->|Future Real-Time Updates| Client
+```
+
+Solid connections represent implemented interactions. Dashed connections represent planned integrations.
+
+The public verification key is provisioned locally. The Session Service does not request the key from the Auth Service for every API call.
+
+## Internal Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| SessionsController | HTTP request handling and API documentation |
+| SessionsService | Host operations and lifecycle management |
+| SessionJoiningService | Participant joining and state recovery |
+| JwtStrategy | Access token verification |
+| JwtAuthGuard | Authentication enforcement |
+| RolesGuard | Role-based authorization |
+| UserThrottlerGuard | User-based request rate limiting |
+| HttpExceptionFilter | Structured error responses |
+| TypeORM | Database access and transaction management |
+
+## Request Processing Pipeline
+
+```mermaid
+flowchart TD
+    Request[Incoming HTTP Request]
+    Middleware[Security Middleware]
+    JWT[JWT Authentication Guard]
+    Role[Roles Guard]
+    Rate[User Throttler Guard]
+    Validation[DTO Validation]
+    Controller[Controller]
+    Service[Business Logic]
+    Database[(PostgreSQL)]
+    Response[HTTP Response]
+
+    Request --> Middleware
+    Middleware --> JWT
+    JWT --> Role
+    Role --> Rate
+    Rate --> Validation
+    Validation --> Controller
+    Controller --> Service
+    Service --> Database
+    Database --> Service
+    Service --> Response
+```
+
+Authentication and authorization guards execute before protected business operations.
+
+Request validation prevents unsupported or unauthorized fields from being accepted by the controller.
+
+## Authentication Architecture
+
+The Session Service verifies RS256 access tokens using the Auth Service public key.
+
+The following configuration values are shared between services:
+
+- JWT algorithm: RS256.
+- JWT issuer: `live-polling-auth`.
+- JWT audience: `live-polling-platform`.
+
+The Auth Service retains exclusive access to the private signing key.
+
+The Session Service extracts the authenticated user identifier and role from verified token claims.
+
+No remote authentication request is required during normal session API processing.
+
+## Session Lifecycle Architecture
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> LIVE: Start
+    LIVE --> ENDED: End
+```
+
+Lifecycle transitions are protected by database transactions and pessimistic write locks.
+
+The implemented transitions are:
+
+- DRAFT to LIVE.
+- LIVE to ENDED.
+
+Reverse transitions are not supported.
+
+Session metadata updates and deletion are restricted to DRAFT sessions.
+
+Ending a session closes its open polls within the same transaction.
+
+## Concurrent Participant Joining
+
+Participant joining uses the following consistency mechanisms:
+
+1. Validate the authenticated participant role.
+2. Normalize and validate the join code.
+3. Start a PostgreSQL transaction.
+4. Acquire a shared lock on the session.
+5. Verify that the session is LIVE.
+6. Insert participant membership using `ON CONFLICT DO NOTHING`.
+7. Retrieve the existing or newly created membership.
+8. Retrieve participant-safe active polls.
+9. Commit the transaction.
+
+The composite unique constraint on `session_id` and `participant_id` prevents duplicate membership records.
+
+Repeated joining requests are idempotent.
+
+## Database Locking Strategy
+
+| Operation | Locking Strategy |
+|---|---|
+| Session update | Pessimistic write lock |
+| Session deletion | Pessimistic write lock |
+| Session start | Pessimistic write lock |
+| Session end | Pessimistic write lock |
+| Participant joining | Shared session lock |
+| Participant state recovery | Shared session lock |
+
+Session lifecycle changes and participant joining use compatible transaction boundaries to prevent conflicting state transitions.
+
+Future poll lifecycle operations should acquire the session lock before acquiring poll locks to maintain consistent lock ordering.
+
+## Participant State Recovery
+
+The following endpoint provides a participant-specific session snapshot:
+
+`GET /api/v1/sessions/:id/state`
+
+The response contains:
+
+- Participant identifier.
+- Membership timestamp.
+- Session information.
+- Currently active polls.
+- Participant-safe poll options.
+
+Only existing session members can access the snapshot.
+
+Correct answer indicators are excluded from participant-facing responses.
+
+This endpoint will support initial frontend loading and future WebSocket reconnection recovery.
+
+WebSocket reconnection itself has not yet been implemented.
+
+## Security Architecture
+
+The Session Service implements:
+
+- Local RS256 JWT verification.
+- Role-based authorization.
+- Host ownership enforcement.
+- DTO validation.
+- Parameterized database queries.
+- CORS origin restrictions.
+- Helmet HTTP security headers.
+- User-based request throttling.
+- Structured exception handling.
+
+### Default Local Rate Limits
+
+| Configuration | Value |
+|---|---|
+| `RATE_LIMIT_TTL` | 60000 milliseconds |
+| `RATE_LIMIT_MAX` | 100 |
+| `SESSION_JOIN_RATE_LIMIT` | 10 |
+
+Rate limiting is applied to protected session endpoints.
+
+The participant joining endpoint uses a dedicated rate limit.
+
+Current throttling storage is in-memory and is not shared across service instances.
+
+## API Documentation
+
+The Session Service exposes Swagger documentation at:
+
+- Swagger UI: `http://localhost:3002/docs`
+- OpenAPI JSON: `http://localhost:3002/docs-json`
+
+The documented API includes nine session endpoints with JWT authentication requirements, request and response DTOs, and relevant HTTP status codes.
+
+## Regression Testing Considerations
+
+Functional regression scripts initially encountered HTTP 429 responses because multiple test requests exceeded configured rate limits.
+
+Temporary process-level environment overrides were introduced for functional testing.
+
+The participant joining regression subsequently passed all 18 test cases.
+
+Security regression testing must be performed separately using the original configured rate limits.
+
+Temporary debugging statements and testing overrides must not remain enabled in the final runtime configuration.
+
+## Architecture Decisions and Trade-offs
+
+| Decision | Benefit | Trade-off |
+|---|---|---|
+| Local JWT verification | Reduced service dependency and network overhead | Existing tokens may retain stale roles until expiration |
+| Pessimistic locking | Consistent lifecycle transitions | Lock contention under concurrent workloads |
+| Composite unique constraint | Reliable duplicate prevention | Additional index maintenance |
+| Separate joining service | Clear separation of responsibilities | Additional service-layer components |
+| REST state recovery | Simple and reliable snapshot retrieval | Real-time synchronization requires additional integration |
+| In-memory throttling | Simple local configuration | Not suitable for coordinated distributed rate limiting |
+
+## Outstanding Architecture Work
+
+- Poll and quiz management.
+- Kafka lifecycle event publishing.
+- Kafka-based response submission and processing.
+- Response processing idempotency.
+- Retry and dead-letter queue handling.
+- Real-time WebSocket communication.
+- Live analytics and leaderboard.
+- Frontend integration.
+- Distributed rate limiting evaluation.
+- High-concurrency performance testing.
+- Administrative permission clarification.
+- Final database fixture cleanup.
+
+The detailed Session Service design is maintained in `docs/session-management-design.md`.
