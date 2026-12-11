@@ -894,3 +894,291 @@ GitHub: https://github.com/mraniket404
 This repository is under active development as part of an individual internship assignment.
 
 Implementation progress, verified test outcomes, and architectural decisions will be updated throughout the development lifecycle.
+
+## Authentication and Authorization
+
+The Authentication Service provides centralized identity management and secure access control for the Real-Time Live Polling & Feedback Platform.
+
+### Implemented Features
+
+- User registration with input validation.
+- Secure password hashing using bcrypt.
+- User login and credential verification.
+- RS256-signed JWT access tokens.
+- Role-based access control (RBAC).
+- Admin, Host, and Participant roles.
+- Authenticated user profile retrieval.
+- Concurrent duplicate registration protection.
+- Configurable API rate limiting.
+- Helmet security headers and CORS.
+- Standardized API error responses.
+- Swagger/OpenAPI documentation.
+- Automated unit and E2E testing.
+
+### Authentication Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| NestJS | Backend framework |
+| PostgreSQL | User persistence |
+| TypeORM | Database access |
+| bcrypt | Password hashing |
+| Passport.js | Authentication strategy |
+| JWT RS256 | Signed access tokens |
+| NestJS Throttler | Rate limiting |
+| Helmet | HTTP security headers |
+| Swagger | API documentation |
+| Jest and Supertest | Automated testing |
+| Oxlint | Static code analysis |
+
+### Authentication Service Setup
+
+Ensure Docker Desktop and the PostgreSQL development container are running.
+
+From the repository root:
+
+```powershell
+docker compose up -d postgres
+```
+
+Navigate to the Authentication Service:
+
+```powershell
+cd services/auth-service
+npm ci
+```
+
+Create a local environment configuration if one does not already exist:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the database credentials to match the PostgreSQL initialization configuration.
+
+Generate the RSA signing and verification keys:
+
+```powershell
+node scripts/generate-jwt-keys.cjs
+```
+
+This command is required for initial setup. Existing key files must not be overwritten.
+
+Apply database migrations:
+
+```powershell
+npm run migration:run
+```
+
+For a fresh database, follow the complete project migration order: Auth Service, Session Service, and Response Service.
+
+Start the Authentication Service:
+
+```powershell
+npm run start:dev
+```
+
+### Environment Variables
+
+| Variable | Development Configuration |
+|---|---|
+| PORT | 3001 |
+| NODE_ENV | development |
+| DB_HOST | 127.0.0.1 |
+| DB_PORT | 5432 |
+| DB_NAME | live_polling_db |
+| DB_SCHEMA | auth |
+| DB_USERNAME | auth_user |
+| DB_PASSWORD | Local database role password |
+| JWT_PRIVATE_KEY_PATH | keys/private.pem |
+| JWT_PUBLIC_KEY_PATH | keys/public.pem |
+| JWT_ACCESS_TOKEN_TTL | 900 |
+| JWT_ISSUER | live-polling-auth |
+| JWT_AUDIENCE | live-polling-platform |
+| CORS_ORIGINS | http://localhost:5173 |
+| RATE_LIMIT_TTL | 60000 |
+| RATE_LIMIT_MAX | 100 |
+| AUTH_LOGIN_RATE_LIMIT | 5 |
+| AUTH_REGISTER_RATE_LIMIT | 5 |
+
+Actual credentials and private signing keys must never be committed to Git.
+
+### API Endpoints
+
+Base URL:
+
+`http://localhost:3001/api/v1`
+
+| Method | Endpoint | Authentication | Success Status |
+|---|---|---|---|
+| POST | /auth/register | Public | 201 |
+| POST | /auth/login | Public | 200 |
+| GET | /auth/me | Bearer JWT | 200 |
+
+### Registration Example
+
+**POST /api/v1/auth/register**
+
+```json
+{
+  "name": "Example Participant",
+  "email": "participant@example.com",
+  "password": "ExamplePassword@123"
+}
+```
+
+Public registration creates Participant accounts only.
+
+Host and Admin roles cannot be assigned through the public registration endpoint.
+
+### Login Example
+
+**POST /api/v1/auth/login**
+
+```json
+{
+  "email": "participant@example.com",
+  "password": "ExamplePassword@123"
+}
+```
+
+Successful authentication returns an access token, token type, expiration duration, and safe user profile.
+
+### Authenticated Profile
+
+**GET /api/v1/auth/me**
+
+Include the access token in the request header:
+
+```text
+Authorization: Bearer <access-token>
+```
+
+The endpoint validates the token and retrieves the current user profile.
+
+### API Documentation
+
+| Resource | URL |
+|---|---|
+| Swagger UI | http://localhost:3001/docs |
+| OpenAPI JSON | http://localhost:3001/docs-json |
+| Liveness | http://localhost:3001/health/live |
+| Readiness | http://localhost:3001/health/ready |
+
+### Authentication Security
+
+- Passwords are hashed using bcrypt with a cost factor of 12.
+- Passwords exceeding 72 UTF-8 bytes are rejected.
+- Password hashes are excluded from normal user queries.
+- Sensitive password fields are excluded from API responses.
+- Access tokens expire after 15 minutes by default.
+- JWT signatures, issuer, audience, expiration, and role claims are validated.
+- Public registration rejects unauthorized role assignment.
+- PostgreSQL unique constraints prevent duplicate email registration.
+- Registration and login have independent rate limiting policies.
+
+### Authentication Testing
+
+Run unit tests from the Auth Service directory:
+
+```powershell
+npm test -- --runInBand --no-cache
+```
+
+Run static analysis:
+
+```powershell
+npm run lint -- --deny-warnings
+```
+
+Build the application:
+
+```powershell
+npm run build
+```
+
+Check production dependencies:
+
+```powershell
+npm audit --omit=dev
+```
+
+### End-to-End Testing
+
+E2E tests require the isolated PostgreSQL test database to be initialized with the required migrations and test configuration.
+
+From the repository root:
+
+```powershell
+docker start live-polling-postgres-test
+```
+
+Verify database readiness:
+
+```powershell
+docker exec live-polling-postgres-test pg_isready -U postgres -d live_polling_test_db
+```
+
+Execute the authentication test runner:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-auth-e2e.ps1
+```
+
+The test database is isolated from the development database.
+
+### Latest Verified Testing Results
+
+| Verification | Result |
+|---|---|
+| Unit test suites | 11 passed |
+| Unit tests | 83/83 passed |
+| E2E test suites | 8 passed |
+| E2E tests | 120/120 passed |
+| Combined automated tests | 203 passed |
+| Static analysis files | 57 |
+| Lint warnings | 0 |
+| Lint errors | 0 |
+
+Additional RBAC unit tests and final regression checks remain pending verification.
+
+### Current Implementation Status
+
+| Component | Status |
+|---|---|
+| Requirements analysis | Completed |
+| Architecture planning | Completed |
+| NestJS backend foundation | Implemented |
+| PostgreSQL database foundation | Implemented |
+| Authentication and authorization | Implemented — final verification pending |
+| Session management | Planned |
+| Poll management | Planned |
+| Kafka event processing | Planned |
+| Idempotent response processing | Planned |
+| Real-time communication | Planned |
+| Analytics and leaderboard | Planned |
+| React frontend | Planned |
+| Integrated Docker deployment | Planned |
+| Production-scale performance testing | Planned |
+| Part 2 API optimization | Pending Part 1 acceptance |
+
+### Current Limitations
+
+- Cross-service JWT verification is pending.
+- Resource ownership authorization is pending.
+- Host provisioning and Admin privileges require policy confirmation.
+- Refresh tokens and immediate token revocation are not implemented.
+- Rate limiting currently uses single-instance in-memory storage.
+- Production-scale performance measurements are pending.
+- Final dependency audit and regression verification are pending.
+
+### Technical Documentation
+
+- [Requirements](docs/requirements.md)
+- [User Stories](docs/user-stories.md)
+- [System Architecture](docs/architecture.md)
+- [Database Design](docs/database-design.md)
+- [Authentication and Authorization Design](docs/authentication-design.md)
+- [Testing and Performance Report](docs/testing-performance-report.md)
+- [AI Utilization Report](docs/ai-utilization-report.md)
+- [AI Utilization Log](AI_LOG.md)

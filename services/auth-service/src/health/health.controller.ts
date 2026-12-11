@@ -1,12 +1,21 @@
-import { Controller, Get } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+} from '@nestjs/common';
+
 import {
   HealthCheck,
   HealthCheckService,
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
-import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Health')
+import { SkipThrottle } from '@nestjs/throttler';
+
+@SkipThrottle({
+  default: true,
+  login: true,
+  register: true,
+})
 @Controller('health')
 export class HealthController {
   constructor(

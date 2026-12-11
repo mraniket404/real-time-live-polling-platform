@@ -1252,3 +1252,213 @@ Planned responsibilities:
 - Authentication unit and integration tests.
 
 The authentication implementation will build on the existing Auth Service and PostgreSQL users entity.
+
+## Authentication and Authorization — Implementation Update
+
+**Implementation Phase:** Day 4
+**Status:** Implemented — Final Regression Verification Pending
+
+### Authentication Service Overview
+
+The Authentication Service provides centralized identity management, user registration, login, JWT issuance, authenticated profile retrieval, and reusable role-based authorization mechanisms.
+
+The service operates independently on port 3001.
+
+### Updated System Architecture
+
+```mermaid
+flowchart TD
+    F[React Frontend]
+
+    F -->|Registration and Login| A[Auth Service - 3001]
+    F -->|Bearer JWT| S[Session Service - 3002]
+    F -->|Bearer JWT| R[Response Service - 3003]
+
+    A -->|Sign JWT| PK[Private RSA Key]
+    PUB[Public RSA Key] --> S
+    PUB --> R
+
+    A --> AS[(Auth Schema)]
+    S --> SS[(Session Schema)]
+    R --> RS[(Response Schema)]
+
+    S -->|Publish Events| K[Apache Kafka]
+    K -->|Consume Events| R
+    R -->|Real-Time Updates| F
+```
+
+The diagram represents the target integrated architecture. Authentication functionality has been implemented in the Auth Service. Cross-service JWT verification, Kafka processing, frontend integration, and real-time communication remain subsequent implementation tasks.
+
+### Authentication Architecture Decisions
+
+| Decision | Selected Approach | Justification |
+|---|---|---|
+| Authentication | JWT | Supports stateless authentication |
+| Signing algorithm | RS256 | Separates signing and verification capabilities |
+| Password hashing | bcrypt | Adaptive password hashing with random salts |
+| bcrypt cost factor | 12 | Initial security configuration |
+| Access token lifetime | 900 seconds | Limits token exposure duration |
+| Authorization | RBAC | Explicit role-based permissions |
+| Database access | Dedicated auth_user role | Least-privilege database access |
+| Rate limiting | Named in-memory throttlers | Independent endpoint limits |
+| Input validation | Global ValidationPipe | Consistent request validation |
+| API documentation | Swagger/OpenAPI | Explicit API contracts |
+| Static analysis | Oxlint | Uses the existing project tooling |
+
+### Implemented Authentication Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /api/v1/auth/register | Public |
+| POST | /api/v1/auth/login | Public |
+| GET | /api/v1/auth/me | Authenticated |
+| GET | /health/live | Public |
+| GET | /health/ready | Public |
+
+### Cross-Service Authentication Contract
+
+The Auth Service issues JWT access tokens containing the following claims:
+
+- sub: User UUID.
+- role: ADMIN, HOST, or PARTICIPANT.
+- iss: live-polling-auth.
+- aud: live-polling-platform.
+- iat: Token issuance timestamp.
+- exp: Token expiration timestamp.
+
+The Session Service and Response Service will validate these tokens using the public RSA key.
+
+The private signing key must remain restricted to the Auth Service.
+
+Each receiving service must verify the token signature, signing algorithm, expiration, issuer, audience, user identity, and supported role.
+
+### Authentication Request Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as Auth Service
+    participant D as PostgreSQL
+    participant S as Session Service
+
+    C->>A: Login credentials
+    A->>D: Retrieve user
+    D-->>A: User and password hash
+    A->>A: Verify password
+    A->>A: Sign JWT using private key
+    A-->>C: Access token
+    C->>S: Protected request with Bearer JWT
+    S->>S: Verify JWT using public key
+    S->>S: Check role and resource ownership
+    S-->>C: Authorized response
+```
+
+The login flow is implemented. Session Service token verification and resource ownership checks represent planned integration.
+
+### Authorization Boundaries
+
+Authentication identifies the requesting user.
+
+Role-based authorization determines whether the user's role is permitted to perform an operation.
+
+Resource-level authorization determines whether the user is permitted to access a particular session, poll, response, or analytics resource.
+
+RBAC alone is insufficient to prevent unauthorized access to resources owned by another user.
+
+The Session Service must enforce session ownership and participant membership independently of JWT verification.
+
+Admin privileges and Host provisioning remain subject to requirement confirmation.
+
+### Database Consistency
+
+The auth.users table uses a unique email constraint to prevent duplicate account creation.
+
+Application-level email checks provide early conflict detection, while PostgreSQL provides the final consistency guarantee under concurrent registration.
+
+Passwords are stored as bcrypt hashes and excluded from normal entity selection.
+
+Public registration always assigns the PARTICIPANT role.
+
+### Security Boundaries
+
+The Auth Service implements:
+
+- Request validation and normalization.
+- Password hashing.
+- UTF-8 password byte-length validation.
+- JWT signature verification.
+- Role-based authorization mechanisms.
+- Configurable CORS.
+- Helmet security headers.
+- Named rate limiting policies.
+- Explicit safe response mapping.
+- Standardized exception handling.
+
+The current rate limiting implementation is designed for a single application instance.
+
+Distributed rate limiting, key rotation, immediate token revocation, and refresh tokens are not implemented.
+
+### Failure Handling
+
+| Failure | Expected Behavior |
+|---|---|
+| Invalid credentials | HTTP 401 |
+| Invalid or expired JWT | HTTP 401 |
+| Insufficient role permissions | HTTP 403 |
+| Duplicate registration | HTTP 409 |
+| Excessive requests | HTTP 429 |
+| Database connectivity failure | Readiness check fails |
+| Invalid signing key configuration | Application startup fails |
+| Unexpected internal error | Generic HTTP 500 response |
+
+### Architecture Verification Evidence
+
+| Verification | Latest Confirmed Result |
+|---|---|
+| Auth Service unit tests | 83/83 passed |
+| Auth Service E2E tests | 120/120 passed |
+| Combined automated tests | 203 passed |
+| Static analysis | 0 errors and 0 warnings |
+| Files analyzed | 57 |
+| Static analysis duration | 14 milliseconds |
+
+The additional 15 RBAC unit tests and final regression checks remain pending verification.
+
+These results establish correctness under the tested conditions. They do not establish production-scale throughput, distributed security guarantees, or integrated platform readiness.
+
+### Architecture Implementation Status
+
+| Component | Status |
+|---|---|
+| Backend service foundation | Implemented |
+| PostgreSQL database foundation | Implemented |
+| User registration | Implemented |
+| User login | Implemented |
+| JWT issuance and verification in Auth Service | Implemented |
+| Reusable RBAC mechanisms | Implemented |
+| Authenticated profile retrieval | Implemented |
+| Authentication rate limiting | Implemented |
+| Session Service authentication integration | Pending |
+| Session lifecycle management | Pending |
+| Poll management | Pending |
+| Kafka producer and consumer | Pending |
+| Response processing | Pending |
+| Real-time communication | Pending |
+| Analytics and leaderboard | Pending |
+| React frontend | Pending |
+| Integrated Docker Compose deployment | Pending |
+| Production-scale load testing | Pending |
+
+### Detailed Documentation References
+
+- [Authentication and Authorization Design](authentication-design.md)
+- [Database Design](database-design.md)
+- [Testing and Performance Report](testing-performance-report.md)
+- [AI Utilization Report](ai-utilization-report.md)
+- [AI Utilization Log](../AI_LOG.md)
+
+### Next Implementation Phase
+
+The next phase will implement Session Service authentication integration, Host authorization, session ownership checks, session lifecycle management, join-code generation, and session management APIs.
+
+The existing authentication contract will be reused rather than introducing a separate authentication mechanism.

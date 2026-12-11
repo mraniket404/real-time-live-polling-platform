@@ -1044,3 +1044,233 @@ AI provided substantial implementation and troubleshooting assistance during the
 Local execution and testing provided evidence for the verified implementation behaviour.
 
 The developer remains responsible for understanding the generated code, evaluating architectural decisions, addressing outstanding limitations, and demonstrating the implementation independently during the final technical evaluation.
+
+# Day 4 — Authentication and Authorization: AI Utilization and Justification
+
+## 1. AI Tool Used
+
+- Tool: ChatGPT
+- Implementation area: Authentication and Authorization
+- Purpose: Technical guidance, implementation assistance, debugging, automated test development, security analysis, and documentation.
+
+AI provided substantial assistance in preparing implementation code, configuration, test cases, debugging recommendations, and technical documentation.
+
+The generated suggestions were applied and tested in the local development environment. Successful test execution provides evidence of tested behavior but does not independently establish complete correctness or security.
+
+## 2. Areas of AI Assistance
+
+| Area | AI Contribution | Validation Method |
+|---|---|---|
+| Authentication architecture | Suggested JWT-based authentication and RS256 signing | Architecture review and JWT tests |
+| Registration | Suggested DTOs, service logic, and duplicate email handling | HTTP and E2E tests |
+| Password security | Suggested bcrypt hashing and byte-length validation | Password security tests |
+| Login | Suggested credential verification and generic authentication errors | Login unit and E2E tests |
+| JWT authentication | Generated configuration, strategy, and guard implementations | JWT security and profile tests |
+| Authorization | Suggested Roles decorator and RolesGuard | RBAC E2E tests |
+| Rate limiting | Suggested named throttler configuration | HTTP security and E2E tests |
+| Database concurrency | Suggested concurrent registration test scenarios | Concurrent HTTP tests |
+| API documentation | Generated Swagger decorators and contract tests | OpenAPI E2E tests |
+| Technical documentation | Assisted with architecture, README, and testing reports | Local review required |
+
+## 3. Significant AI-Assisted Requests
+
+The following entries summarize the implementation requests rather than reproducing exact historical prompts.
+
+| ID | Request Summary | AI Output |
+|---|---|---|
+| AUTH-AI-01 | Design the authentication module | Authentication architecture and implementation plan |
+| AUTH-AI-02 | Implement registration and password security | DTOs, user service, registration logic, and validation |
+| AUTH-AI-03 | Implement secure login | Credential verification and safe user response mapping |
+| AUTH-AI-04 | Implement RS256 JWT authentication | RSA key generation, JWT configuration, and authentication guards |
+| AUTH-AI-05 | Implement role-based authorization | Role metadata decorator and authorization guard |
+| AUTH-AI-06 | Implement authenticated profile retrieval | Protected endpoint and account-state verification |
+| AUTH-AI-07 | Implement API security | Helmet, CORS, and rate limiting configuration |
+| AUTH-AI-08 | Prepare automated authentication tests | Unit tests, E2E tests, and concurrency scenarios |
+| AUTH-AI-09 | Debug implementation and testing errors | Corrective changes and verification commands |
+| AUTH-AI-10 | Prepare technical documentation | Authentication design, architecture updates, README, and testing reports |
+
+## 4. Technical Decisions and Justification
+
+### 4.1 RS256 Instead of HS256
+
+AI suggested asymmetric JWT signing because the project contains independently runnable services.
+
+RS256 allows the Authentication Service to retain the private signing key while other services can verify tokens using the public key.
+
+This reduces the need to distribute signing credentials across services.
+
+Cross-service verification remains pending implementation.
+
+### 4.2 bcrypt Password Hashing
+
+AI suggested bcrypt with a cost factor of 12.
+
+The implementation uses salted password hashing rather than reversible encryption or plaintext password storage.
+
+The cost factor is an initial configuration. Its suitability under realistic authentication workloads requires benchmarking.
+
+### 4.3 Database-Level Duplicate Protection
+
+AI identified the possibility of concurrent requests passing the initial email availability check.
+
+The PostgreSQL unique email constraint provides the final duplicate registration protection.
+
+Application-level checks improve error handling but do not replace database constraints.
+
+Concurrent registration behavior was included in the E2E testing suite.
+
+### 4.4 Public Registration Role Restriction
+
+Public registration assigns the PARTICIPANT role.
+
+Accepting unrestricted role values from clients would create a privilege escalation risk.
+
+Host provisioning and Admin-specific permissions remain subject to requirement confirmation.
+
+### 4.5 In-Memory Rate Limiting
+
+Named throttlers were selected for independent registration, login, and general API limits.
+
+Redis-based distributed rate limiting was not introduced during this implementation phase.
+
+The current approach is limited to a single application instance.
+
+## 5. AI-Generated Mistakes and Corrective Actions
+
+### Issue 1 — Unsupported Validation Decorator
+
+**AI suggestion:** Use MaxByteLength from class-validator.
+
+**Problem:** The installed package did not export the suggested decorator, resulting in a TypeScript compilation error.
+
+**Correction:** Implemented a custom validator using Buffer.byteLength() to enforce the bcrypt UTF-8 byte-length limitation.
+
+**Validation:** The corrected implementation compiled successfully, and dedicated validator tests passed.
+
+**Lesson:** AI-generated imports and library APIs must be checked against installed dependency versions.
+
+### Issue 2 — Unicode Request Encoding
+
+**AI suggestion:** Execute a PowerShell registration test containing Unicode password characters.
+
+**Problem:** The initial request encoding did not preserve the intended Unicode input, resulting in an unexpected successful registration.
+
+**Correction:** Updated the HTTP request script to send UTF-8 encoded JSON.
+
+**Validation:** The corrected registration verification passed all 12 cases.
+
+**Lesson:** Test data encoding must be verified before interpreting validation results.
+
+### Issue 3 — Invalid Registration Test Fixtures
+
+**AI suggestion:** Generate unique test email addresses using multiple UUID values.
+
+**Problem:** The generated email local-part exceeded the supported length, causing valid registration scenarios to return HTTP 400.
+
+**Correction:** Shortened generated identifiers and added a fixture length assertion.
+
+**Validation:** The corrected registration and application E2E suites passed all 24 tests.
+
+**Lesson:** A failing test may indicate incorrect test fixtures rather than a production implementation defect.
+
+### Issue 4 — Rate Limiting Configuration
+
+**AI suggestion:** Retrieve dynamic rate limit configuration through the Express application object.
+
+**Problem:** The initial implementation produced unexpected HTTP 500 responses during registration and login security tests.
+
+**Initial result:** 8 of 14 manual security tests passed.
+
+**Correction:** Replaced the dynamic lookup approach with named throttlers and explicit endpoint-level throttler selection.
+
+**Final result:** All 14 manual security tests passed.
+
+**Lesson:** Framework configuration should follow supported integration patterns and be verified through regression testing.
+
+### Issue 5 — Incorrect Static Analysis Tool
+
+**AI suggestion:** Execute ESLint for final source code verification.
+
+**Problem:** ESLint could not find a configuration file because the project uses Oxlint instead.
+
+**Investigation:** Inspected installed dependencies and the existing package.json lint script.
+
+**Correction:** Retained the existing project tooling and executed:
+
+`npm run lint -- --deny-warnings`
+
+**Actual result:**
+
+- Files analyzed: 57
+- Rules applied: 96
+- Errors: 0
+- Warnings: 0
+- Execution time: 14 milliseconds
+
+**Lesson:** Existing project configuration must be inspected before recommending new commands or dependencies.
+
+## 6. Suggestions Replaced or Deferred
+
+| Suggestion | Decision | Reason |
+|---|---|---|
+| Unsupported MaxByteLength import | Replaced | Not available in the installed package |
+| Long UUID-based email fixtures | Replaced | Generated invalid email addresses |
+| Dynamic Express-based throttler configuration | Replaced | Produced unexpected HTTP 500 responses |
+| ESLint configuration | Not required | Existing project uses Oxlint |
+| Redis-based distributed rate limiting | Deferred | Additional infrastructure is not currently justified |
+| Refresh token implementation | Deferred | Requires additional lifecycle and security design |
+| Immediate JWT revocation | Deferred | Requires a defined revocation strategy |
+| RSA key rotation | Deferred | Requires additional key lifecycle management |
+
+## 7. Verification Evidence
+
+| Verification | Latest Confirmed Result |
+|---|---|
+| Unit tests | 83/83 passed |
+| Unit test suites | 11/11 passed |
+| E2E tests | 120/120 passed |
+| E2E test suites | 8/8 passed |
+| Combined automated tests | 203 passed |
+| Static analysis | Zero warnings and zero errors |
+| Manual registration verification | 12/12 passed |
+| Manual login verification | 12/12 passed |
+| Manual JWT guard verification | 8/8 passed |
+| Manual security verification | 14/14 passed |
+
+Manual HTTP verification results are recorded separately from automated test totals.
+
+Additional RBAC unit tests, final regression checks, dependency audits, and production Swagger browser verification remain pending confirmation.
+
+## 8. Responsible AI Usage
+
+AI-generated code and documentation must not be treated as automatically correct.
+
+The implementation process includes local compilation, test execution, dependency inspection, database verification, and review of unexpected behavior.
+
+The identified mistakes demonstrate why generated code requires validation.
+
+No unexecuted test results or unmeasured production performance metrics are presented as verified outcomes.
+
+Private RSA keys, database credentials, and authentication tokens must not be included in committed documentation or shared with AI tools.
+
+## 9. Independent Understanding and Personal Reflection
+
+This section must be completed by the developer using their own understanding.
+
+- Authentication concepts I can explain independently:
+- Implementation decisions I personally reviewed and approved:
+- Code I modified or implemented independently:
+- Problems I investigated independently:
+- AI suggestions I questioned or corrected:
+- Features I could implement without AI assistance:
+- Areas where I still require further learning:
+
+## 10. Conclusion
+
+AI provided substantial assistance during the Authentication Service implementation.
+
+The development process included several corrections to inaccurate or incompatible AI-generated suggestions.
+
+The verified automated tests and static analysis results provide evidence of the implemented behavior under the tested conditions.
+
+Independent understanding, code review, final regression verification, and subsequent cross-service integration remain essential before considering the authentication architecture complete.

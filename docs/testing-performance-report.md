@@ -614,9 +614,9 @@ using actual test execution results
 
 # Day 3 – PostgreSQL Database Foundation Testing
 
-**Project:** Real-Time Live Polling & Feedback Platform  
-**Developer:** Aniket Gosavi  
-**Phase:** Part 1 – Database Foundation  
+**Project:** Real-Time Live Polling & Feedback Platform
+**Developer:** Aniket Gosavi
+**Phase:** Part 1 – Database Foundation
 **Status:** Final verification pending
 
 ## 1. Testing Objectives
@@ -1197,7 +1197,7 @@ A comprehensive database foundation testing strategy has been prepared to evalua
 
 Final acceptance remains pending until the complete verification suite has been executed and actual results have been recorded.
 
-Performance conclusions will only be made using measured and reproducible evidence. 
+Performance conclusions will only be made using measured and reproducible evidence.
 
 # Day 3 – Database Foundation Verification Results
 
@@ -1462,3 +1462,183 @@ The verified results include 102 tests and verification groups, together with 10
 The current implementation provides a tested foundation for authentication, session management, poll management, response processing, and analytics.
 
 Remaining migration, seed idempotency, benchmark, and repository checks must be verified before declaring all Day 3 acceptance criteria complete.
+
+# Day 4 — Authentication and Authorization Testing
+
+## 1. Testing Objective
+
+The objective of this testing phase is to verify the correctness, security, reliability, and database consistency of the Authentication Service.
+
+The testing scope includes user registration, login, password security, JWT authentication, role-based authorization, concurrent registration, rate limiting, and OpenAPI documentation.
+
+## 2. Testing Environment
+
+| Component | Technology |
+|---|---|
+| Runtime | Node.js |
+| Backend Framework | NestJS |
+| Database | PostgreSQL 17 |
+| ORM | TypeORM |
+| Unit Testing | Jest |
+| E2E Testing | Jest and Supertest |
+| Static Analysis | Oxlint |
+| Authentication | JWT with RS256 |
+| Password Hashing | bcrypt |
+| Container Runtime | Docker Desktop |
+
+### Database Isolation
+
+Automated E2E tests use a separate PostgreSQL test database.
+
+- Database: `live_polling_test_db`
+- Container: `live-polling-postgres-test`
+- Host: `127.0.0.1`
+- Port: `5433`
+- Schema: `auth`
+- Database Role: `auth_user`
+
+Database identity checks are performed before test data operations. Temporary users are created using unique email prefixes and removed after the relevant test suites.
+
+## 3. Unit Testing Results
+
+| Metric | Verified Result |
+|---|---:|
+| Test Suites | 11 |
+| Executed Tests | 83 |
+| Passed | 83 |
+| Failed | 0 |
+| Execution Time | 14.796 seconds |
+| Pass Rate | 100% |
+
+The executed unit tests cover registration, login, password hashing, JWT security, JWT strategy, profile retrieval, validation, user persistence, and security configuration.
+
+An additional 15 planned RBAC unit tests require execution and verification.
+
+## 4. End-to-End Testing Results
+
+| Test Suite | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Application and Database Integration | 8 | 8 | 0 |
+| Registration | 16 | 16 | 0 |
+| Login | 18 | 18 | 0 |
+| JWT and Profile | 20 | 20 | 0 |
+| RBAC Authorization | 24 | 24 | 0 |
+| Concurrent Registration | 8 | 8 | 0 |
+| Rate Limiting | 10 | 10 | 0 |
+| Swagger/OpenAPI Contract | 16 | 16 | 0 |
+| **Total** | **120** | **120** | **0** |
+
+- Test Suites: 8/8 passed
+- Execution Time: 113.437 seconds
+- Pass Rate: 100%
+
+## 5. Functional and Security Test Scenarios
+
+| Scenario | Expected Result | Observed Result |
+|---|---|---|
+| Valid registration | HTTP 201 | Pass |
+| Duplicate email registration | HTTP 409 | Pass |
+| Invalid registration data | HTTP 400 | Pass |
+| Unauthorized role injection | HTTP 400 | Pass |
+| Valid login | HTTP 200 with JWT | Pass |
+| Incorrect credentials | HTTP 401 | Pass |
+| Missing authentication token | HTTP 401 | Pass |
+| Expired JWT | HTTP 401 | Pass |
+| Modified JWT payload | HTTP 401 | Pass |
+| Invalid JWT signature | HTTP 401 | Pass |
+| Invalid issuer or audience | HTTP 401 | Pass |
+| Deleted user profile access | HTTP 401 | Pass |
+| Outdated role on profile endpoint | HTTP 401 | Pass |
+| Unauthorized role access | HTTP 403 | Pass |
+| Rate limit exceeded | HTTP 429 | Pass |
+| Rate limit cooldown completed | Requests accepted again | Pass |
+| Sensitive password exposure | No password fields returned | Pass |
+| OpenAPI schema verification | Expected contract available | Pass |
+
+## 6. Concurrent Registration Testing
+
+Concurrent HTTP requests were generated using Promise.all().
+
+| Scenario | Expected Result | Observed Result |
+|---|---|---|
+| Two requests using the same email | One success and one conflict | Pass |
+| Ten requests using the same email | One success and nine conflicts | Pass |
+| Ten requests using different emails | Ten successful registrations | Pass |
+| Six normalized email variants | One success and five conflicts | Pass |
+| Five requests for an existing account | Five conflicts | Pass |
+| Concurrent role injection | All invalid requests rejected | Pass |
+| Database integrity | No duplicate accounts | Pass |
+| Registration after concurrency | Successful registration | Pass |
+
+The PostgreSQL unique email constraint provides the final database-level protection against duplicate registrations.
+
+These tests demonstrate correctness under the tested concurrent request patterns. They do not guarantee a specific database execution interleaving or establish production throughput.
+
+## 7. Rate Limiting Verification
+
+The application defines independent rate limits for registration, login, and general API requests.
+
+The automated rate limiting tests use a shorter ten-second window to reduce testing duration.
+
+The tests verify:
+
+- Rejection of requests exceeding the configured limit.
+- Structured HTTP 429 error responses.
+- Independent login and registration limits.
+- Availability of health endpoints during rate limiting.
+- Request acceptance after the cooldown period.
+
+The current implementation uses in-memory rate limiting for a single application instance. Distributed rate limiting is outside the verified scope.
+
+## 8. Static Code Analysis
+
+The project uses Oxlint for static code analysis.
+
+Command:
+
+`npm run lint -- --deny-warnings`
+
+| Metric | Actual Result |
+|---|---:|
+| Files Analyzed | 57 |
+| Rules Applied | 96 |
+| Warnings | 0 |
+| Errors | 0 |
+| Execution Time | 14 milliseconds |
+| Threads | 8 |
+
+Result: PASS.
+
+## 9. Database Cleanup
+
+A database cleanup query was executed following the RBAC E2E testing phase.
+
+The query returned zero remaining temporary users matching the E2E email prefix.
+
+Cleanup verification after the latest complete regression run remains pending.
+
+## 10. Issues Identified and Resolved
+
+### Issue 1 — Invalid Password Byte-Length Validator
+
+The initially suggested validation decorator was unavailable in the installed class-validator package.
+
+Resolution: Implemented a custom UTF-8 byte-length validator and added dedicated unit tests.
+
+### Issue 2 — Unicode Request Encoding
+
+A PowerShell registration test did not initially preserve the intended Unicode request data.
+
+Resolution: Updated the request script to send UTF-8 encoded JSON.
+
+### Issue 3 — Registration Test Email Length
+
+The initial registration E2E fixtures exceeded the supported email local-part length.
+
+Resolution: Shortened generated identifiers and verified the corrected registration test suite.
+
+### Issue 4 — Rate Limiting Configuration
+
+The initial dynamic rate limiting implementation produced unexpected HTTP 500 responses.
+
+Resolution: Replaced the implementation with

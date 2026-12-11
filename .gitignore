@@ -55,6 +55,14 @@ docker-compose.override.yml
 *.key
 *.p12
 *.pfx
+# JWT cryptographic keys
+*.pem
+*.key
 
 # Load testing output
 load-tests/results/
+
+# Generated Jest configuration artifacts
+/services/auth-service/jest.config.js
+/services/auth-service/jest.config.js.map
+/services/auth-service/jest.config.d.ts
