@@ -2,10 +2,10 @@
 
 ## Real-Time Live Polling & Feedback Platform
 
-**Developer:** Aniket Gosavi  
-**Project Phase:** Part 1 – Database Foundation  
-**Database:** PostgreSQL 17  
-**ORM:** TypeORM  
+**Developer:** Aniket Gosavi
+**Project Phase:** Part 1 – Database Foundation
+**Database:** PostgreSQL 17
+**ORM:** TypeORM
 **Status:** Implementation in progress; final verification pending
 
 ---
@@ -508,3 +508,7 @@ The prepared database testing suite covers:
 The concurrency tests are designed to verify duplicate persistence prevention using separate database connections.
 
 These tests
+
+## Day 7 — Submission infrastructure
+
+The session schema now also contains submission_requests and outbox_events, described in [Kafka integration design](kafka-integration-design.md). These are operational tables, not final response storage. Runtime TypeORM configuration uses synchronize: false, uuidExtension: pgcrypto and installExtensions: false. Response Service receives restricted column-level access to poll configuration and option correctness for scoring. Earlier table and index counts describe the database foundation before these migrations.

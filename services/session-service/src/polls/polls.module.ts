@@ -1,4 +1,4 @@
-
+import { KafkaModule } from '../kafka/kafka.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -18,6 +18,7 @@ import { PollsService } from './polls.service';
       Option,
     ]),
     AuthModule,
+    KafkaModule,
   ],
   controllers: [PollsController],
   providers: [PollsService],

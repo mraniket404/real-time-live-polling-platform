@@ -1,9 +1,9 @@
 # User Stories and Acceptance Criteria
 
-**Project:** Real-Time Live Polling & Feedback Platform  
-**Author:** Aniket Gosavi  
-**Version:** 0.1.0  
-**Date:** 2026-12-07  
+**Project:** Real-Time Live Polling & Feedback Platform
+**Author:** Aniket Gosavi
+**Version:** 0.1.0
+**Date:** 2026-12-07
 **Status:** Draft — Pending Review
 
 ## US-01: User Registration and Login

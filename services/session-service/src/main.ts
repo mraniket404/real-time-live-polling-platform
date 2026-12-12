@@ -1,5 +1,5 @@
-import { NestFactory } from '@nestjs/core';
 
+import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 
 import {
@@ -8,54 +8,57 @@ import {
 } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
-
 import { configureApp } from './common/configure-app';
 
 async function bootstrap(): Promise<void> {
-  const app =
-    await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule);
 
-  const configService =
-    app.get(ConfigService);
+  const configService = app.get(ConfigService);
 
   const port = Number(
     configService.getOrThrow<string>('PORT'),
   );
 
-  // 01 - GLOBAL APPLICATION CONFIGURATION
+  // GLOBAL APPLICATION CONFIGURATION
 
   configureApp(app);
 
-  // 02 - SWAGGER API DOCUMENTATION
+  // GRACEFUL SHUTDOWN
 
-  const swaggerConfig =
-    new DocumentBuilder()
-      .setTitle('Session Service API')
-      .setDescription(
-        'Session lifecycle, host session management, participant joining and session state recovery for the Real-Time Live Polling & Feedback Platform.',
-      )
-      .setVersion('1.0.0')
-      .addServer(
-        `http://localhost:${port}`,
-        'Local development server',
-      )
-      .addTag(
-        'Sessions',
-        'Session management and participant operations',
-      )
-      .addBearerAuth({
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        description: 'Enter the RS256 access token issued by Auth Service.',
-      })
-      .build();
+  app.enableShutdownHooks();
 
-  const document =
-    SwaggerModule.createDocument(
-      app,
-      swaggerConfig,
-    );
+  // SWAGGER DOCUMENTATION
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Session Service API')
+    .setDescription(
+      'Session management, poll and quiz management, participant joining, response submission and submission status tracking.',
+    )
+    .setVersion('1.0.0')
+    .addServer(`http://localhost:${port}`)
+    .addTag(
+      'Sessions',
+      'Session lifecycle and participant management',
+    )
+    .addTag(
+      'Polls',
+      'Poll and quiz management',
+    )
+    .addTag(
+      'Submissions',
+      'Participant response submission and processing status',
+    )
+    .addBearerAuth({
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT RS256',
+    })
+    .build();
+
+  const document = SwaggerModule.createDocument(
+    app,
+    swaggerConfig,
+  );
 
   SwaggerModule.setup(
     'docs',
@@ -70,8 +73,6 @@ async function bootstrap(): Promise<void> {
       },
     },
   );
-
-  // 03 - START APPLICATION
 
   await app.listen(port);
 }

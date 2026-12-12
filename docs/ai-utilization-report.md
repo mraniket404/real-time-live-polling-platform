@@ -5,8 +5,8 @@
 - Project: Real-Time Live Polling & Feedback Platform
 - Developer: Aniket Gosavi
 - AI Tool: ChatGPT
-- Report Date: 9 December 2026
-- Current Phase: Backend Foundation
+- Report Date: 12 December 2026
+- Current Phase: Kafka integration
 - Status: In Progress
 
 ## 2. Purpose of This Report
@@ -1916,3 +1916,18 @@ The developer remains responsible for understanding
 the implementation, validating its behavior,
 and explaining architectural decisions during
 the technical evaluation.
+
+
+## Day 7 — Kafka assistance and justification
+
+Date: 2026-12-12. Tool: ChatGPT. Assistance level: substantial code and documentation generation.
+
+Prompt summaries: requested step-by-step Kafka implementation, complete event/consumer source files, lifecycle integration, debugging and documentation consolidation. AI proposed transactional outbox, partition keys, validation, retry and scoring logic, generated integration scripts and supplied source updates. Outbox acceptance before broker acknowledgment requires mentor confirmation.
+
+Corrections: AI-generated lifecycle SQL caused text/varchar parameter ambiguity and HTTP 500; PostgreSQL logs identified the defect and explicit casts corrected it. A KafkaModule self-import was corrected. Jest configuration ambiguity was addressed by selecting jest.config.ts explicitly. Runtime extension installation was disabled to preserve restricted database permissions. The earlier ZIP download path assumption was incorrect for the developer's Windows configuration.
+
+Validation: developer executed commands and supplied logs. Kafka smoke 5/5, Session unit 131/131, earlier Response unit 20/20, corrected integration 22/22, Session lint clean. Recovery, retry exhaustion and lifecycle ordering evidence remain incomplete. AI-generated documentation was reorganized from the uploaded archive; source code was not independently executed in this review.
+
+Developer assessment: independent justification of outbox, offset commits, locking, retry policy and scoring remains to be completed. Personal learning reflection and whether the task could be completed without AI must be written by the developer, not inferred.
+
+See [AI_LOG](../AI_LOG.md) for chronological records. The assistance accelerated implementation and debugging but does not establish independent understanding.

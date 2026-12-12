@@ -4,8 +4,8 @@
 
 - Project: Real-Time Live Polling & Feedback Platform
 - Developer: Aniket Gosavi
-- Phase: Backend Foundation
-- Report Date: 9 December 2026
+- Phase: Kafka integration (earlier sections are historical)
+- Report Date: 12 December 2026
 - Status: In Progress
 
 ## 2. Testing Objectives
@@ -2637,3 +2637,19 @@ test counts.
 
 The next phase will introduce Kafka-based
 response submission and asynchronous processing.
+
+## Day 7 — Kafka verification (12 December 2026)
+
+| Check | Observed result |
+|---|---|
+| Kafka smoke tests | 5/5 passed |
+| Session unit tests | 131/131, 8 suites, 7.678 seconds |
+| Earlier Response unit tests | 20/20 passed |
+| Session lint | 0 warnings, 0 errors |
+| Initial lifecycle integration | 4 passed, 1 failed; stopped at session start HTTP 500 |
+| Corrected integration | 22/22 passed |
+| PostgreSQL log inspection after correction | No matching errors in two-minute window |
+
+Latest integration identifiers: session e94b399e-9bc2-44fa-871b-41856d0c8f37; poll 979bd9c4-39c9-4bea-89a5-831f8234df9e; event 641b1196-cb29-4a7d-8cf9-9e9ff8fc67fd. The suite exercises authentication, session/poll transitions, membership, asynchronous submission, status ownership and concurrent duplicate rejection. Earlier database checks showed two persisted responses with score 10 and no duplicate response rows. Replay row-count checks passed earlier; offset evidence was not retained.
+
+Pending retained evidence: latest lifecycle ordering, automatic poll closure, consumer stop/restart, fresh submissions during downtime, DLQ offset correlation, transient retry and exhaustion, final Response regression and production audit. No 200-participant throughput, p95 latency or error-rate measurement is available. Historical results above are separate runs and must not be added as unique tests.

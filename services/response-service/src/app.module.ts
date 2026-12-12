@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { KafkaModule } from './kafka/kafka.module';
 
 import {
   ConfigModule,
@@ -18,6 +19,7 @@ import { getDatabaseConfig } from './config/database.config';
 
 @Module({
   imports: [
+    KafkaModule,
     ConfigModule.forRoot({
       isGlobal: true,
     }),

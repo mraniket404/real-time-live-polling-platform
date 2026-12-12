@@ -30,6 +30,8 @@ export function getDatabaseConfig(
     autoLoadEntities: true,
 
     synchronize: false,
+    installExtensions: false,
+    uuidExtension: 'pgcrypto',
 
     logging: false,
 
