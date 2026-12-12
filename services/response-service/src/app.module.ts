@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { KafkaModule } from './kafka/kafka.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 import {
   ConfigModule,
@@ -35,6 +36,8 @@ import { getDatabaseConfig } from './config/database.config';
     ResponsesModule,
 
     ResponseOptionsModule,
+
+    RealtimeModule,
   ],
 
   controllers: [AppController],

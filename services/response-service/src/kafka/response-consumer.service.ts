@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   Logger,
@@ -32,6 +31,10 @@ import {
   getResponsePartitionKey,
 } from './kafka-partition-key.util';
 
+import {
+  RealtimeBroadcastService,
+} from '../realtime/services/realtime-broadcast.service';
+
 @Injectable()
 export class ResponseConsumerService
   implements OnApplicationBootstrap, OnModuleDestroy
@@ -46,6 +49,7 @@ export class ResponseConsumerService
     configService: ConfigService,
     private readonly producer: KafkaProducerService,
     private readonly processing: ResponseProcessingService,
+    private readonly broadcast: RealtimeBroadcastService,
   ) {
     const kafka = new Kafka(
       getKafkaConfig(configService),
@@ -154,13 +158,25 @@ export class ResponseConsumerService
           { errorCode: error.message },
         );
 
+        this.notify(() =>
+          this.broadcast.broadcastSubmissionFailed(
+            event.participantId,
+            {
+              eventId: event.eventId,
+              sessionId: event.sessionId,
+              pollId: event.pollId,
+              errorCode: error.message,
+              processedAt: new Date().toISOString(),
+            },
+          ),
+        );
+
         await this.commit(payload);
         return;
       }
 
       if (retryAttempt >= 3) {
-        // Preserve the source message for recovery.
-        // Do not discard accepted answers during a DB outage.
+        // Preserve accepted answers during a DB outage.
         this.logger.error(
           'Processing retries exhausted; offset not committed',
         );
@@ -197,11 +213,62 @@ export class ResponseConsumerService
       { responseId: result.responseId },
     );
 
+    const updatedAt = new Date().toISOString();
+
+    // Private participant notification.
+    this.notify(() =>
+      this.broadcast.broadcastSubmissionProcessed(
+        event.participantId,
+        {
+          eventId: event.eventId,
+          sessionId: event.sessionId,
+          pollId: event.pollId,
+          responseId: result.responseId,
+          processedAt: updatedAt,
+        },
+      ),
+    );
+
+    // Session results notification.
+    this.notify(() =>
+      this.broadcast.broadcastResultsUpdated({
+        eventId: event.eventId,
+        sessionId: event.sessionId,
+        pollId: event.pollId,
+        updatedAt,
+      }),
+    );
+
+    // Session leaderboard notification.
+    this.notify(() =>
+      this.broadcast.broadcastLeaderboardUpdated({
+        eventId: event.eventId,
+        sessionId: event.sessionId,
+        updatedAt,
+      }),
+    );
+
     await this.commit(payload);
 
     this.logger.log(
       `Response processed: duplicate=${result.duplicate}`,
     );
+  }
+
+  private notify(send: () => void): void {
+    try {
+      send();
+    } catch (error) {
+      this.logger.warn(
+        'Realtime broadcast failed; clients must recover state',
+      );
+
+      this.logger.debug(
+        error instanceof Error
+          ? error.name
+          : 'Unknown broadcast error',
+      );
+    }
   }
 
   private async publishStatus(

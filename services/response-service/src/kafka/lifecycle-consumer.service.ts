@@ -1,3 +1,4 @@
+import { RealtimeBroadcastService } from '../realtime/services/realtime-broadcast.service';
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Kafka, Consumer } from 'kafkajs';
@@ -23,7 +24,7 @@ export class LifecycleConsumerService implements OnApplicationBootstrap, OnModul
   private readonly logger = new Logger(LifecycleConsumerService.name);
   private readonly consumer: Consumer;
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService, private readonly broadcast: RealtimeBroadcastService) {
     this.consumer = new Kafka(getKafkaConfig(config)).consumer({
       groupId: config.getOrThrow<string>('KAFKA_LIFECYCLE_GROUP_ID'),
       allowAutoTopicCreation: false,
@@ -41,7 +42,35 @@ export class LifecycleConsumerService implements OnApplicationBootstrap, OnModul
         catch { raw = null; }
         const result = schema.safeParse(raw);
         if (result.success) {
-          this.logger.log(`Lifecycle event received: ${result.data.eventType}`);
+          const event = result.data;
+          try {
+            switch (event.eventType) {
+              case 'session.started':
+                this.broadcast.broadcastSessionStarted(event);
+                break;
+              case 'session.ended':
+                this.broadcast.broadcastSessionEnded(event);
+                break;
+              case 'poll.opened':
+                this.broadcast.broadcastPollOpened(event);
+                break;
+              case 'poll.closed':
+                this.broadcast.broadcastPollClosed(event);
+                break;
+            }
+          } catch (error) {
+            this.logger.warn(
+              'Lifecycle broadcast failed',
+            );
+            this.logger.debug(
+              error instanceof Error
+                ? error.message
+                : 'Unknown broadcast error',
+            );
+          }
+          this.logger.log(
+            `Lifecycle event received: ${event.eventType}`,
+          );
         } else {
           this.logger.warn('Invalid lifecycle event skipped');
         }

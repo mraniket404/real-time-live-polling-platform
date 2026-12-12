@@ -1931,3 +1931,866 @@ Validation: developer executed commands and supplied logs. Kafka smoke 5/5, Sess
 Developer assessment: independent justification of outbox, offset commits, locking, retry policy and scoring remains to be completed. Personal learning reflection and whether the task could be completed without AI must be written by the developer, not inferred.
 
 See [AI_LOG](../AI_LOG.md) for chronological records. The assistance accelerated implementation and debugging but does not establish independent understanding.
+
+
+---
+
+## Day 8 — AI Utilization for Real-Time WebSocket Integration
+
+**Date:** 12 December 2026
+**Project:** Real-Time Live Polling & Feedback Platform
+**Developer:** Aniket Gosavi
+**Implementation Phase:** Real-Time WebSocket Integration
+**AI Tool:** ChatGPT
+
+## 1. Purpose of AI Utilization
+
+AI assistance was used during the implementation,
+debugging, testing, and documentation of the realtime
+communication layer.
+
+The primary objectives were:
+
+- Understand NestJS WebSocket architecture.
+- Understand Socket.IO connection and room management.
+- Design secure WebSocket authentication.
+- Integrate realtime notifications with Kafka consumers.
+- Understand JWT expiration handling.
+- Develop integration testing scenarios.
+- Diagnose implementation and regression failures.
+- Prepare technical documentation.
+
+AI-generated suggestions and code required local
+implementation, execution, verification, and correction.
+
+## 2. AI Utilization Summary
+
+| Area | Purpose | Level of Assistance |
+|---|---|---|
+| WebSocket architecture | Component design and responsibilities | Substantial |
+| Socket authentication | RS256 JWT verification | Substantial |
+| Room authorization | Ownership and membership validation | Substantial |
+| WebSocket gateway | Connection and event handling | Substantial |
+| Secure adapter | Transport and origin configuration | Substantial |
+| Broadcast service | Targeted notification delivery | Substantial |
+| Kafka integration | Connect consumers with broadcasts | Substantial |
+| Testing | Generate automated test scripts | Substantial |
+| Debugging | Analyze errors and propose corrections | Substantial |
+| Documentation | Draft technical documentation | Substantial |
+
+AI assistance included implementation-level code,
+not only conceptual explanations.
+
+The generated implementation was evaluated through
+local builds, automated tests, and integration testing.
+
+## 3. Significant AI Interactions
+
+The following entries summarize the purpose of
+significant AI interactions.
+
+They are prompt summaries rather than verbatim
+conversation transcripts.
+
+### 3.1 WebSocket Architecture
+
+Prompt summary:
+
+Design a secure realtime communication layer for
+the existing NestJS and Kafka-based application.
+
+AI suggested:
+
+- Use Socket.IO within the Response Service.
+- Separate authentication from room authorization.
+- Create a dedicated realtime gateway.
+- Create a dedicated broadcast service.
+- Integrate Kafka consumers with realtime broadcasting.
+
+Implementation outcome:
+
+The realtime module was introduced within the
+Response Service.
+
+The existing service boundaries were preserved.
+
+A separate fourth backend service was not introduced.
+
+Justification:
+
+The Response Service already consumes response and
+lifecycle events, making it a suitable location for
+initial realtime notification delivery.
+
+Validation:
+
+- Backend compilation.
+- WebSocket authentication testing.
+- WebSocket integration testing.
+
+### 3.2 WebSocket Authentication
+
+Prompt summary:
+
+Implement secure Socket.IO authentication using
+existing RS256 JWT access tokens.
+
+AI suggested:
+
+- Extract JWT from handshake authentication.
+- Verify signatures using the Auth Service public key.
+- Validate issuer, audience, and expiration.
+- Validate authenticated user identity and role.
+- Reject unauthorized connections.
+
+Implementation outcome:
+
+SocketAuthService was introduced.
+
+The Response Service verifies JWTs without requiring
+the Auth Service private signing key.
+
+Justification:
+
+Local token verification avoids an additional
+authentication API request for every WebSocket
+connection.
+
+Validation:
+
+- Valid Host JWT accepted.
+- Valid Participant JWT accepted.
+- Missing JWT rejected.
+- Invalid JWT rejected.
+- Tampered JWT rejected.
+
+### 3.3 Room Authorization
+
+Prompt summary:
+
+Prevent unauthorized users from joining another
+host's session or an unjoined participant session.
+
+AI suggested:
+
+- Use session-specific Socket.IO rooms.
+- Use private user-specific rooms.
+- Verify host ownership using PostgreSQL.
+- Verify participant membership using PostgreSQL.
+- Restrict participant room access to live sessions.
+
+Implementation outcome:
+
+RoomAuthorizationService was introduced.
+
+Restricted cross-schema read permissions were added
+for session ownership and membership validation.
+
+Justification:
+
+A valid JWT identifies the user but does not prove
+that the user has permission to access a particular
+session.
+
+Resource-level authorization is therefore required.
+
+Validation:
+
+- Session owner allowed.
+- Another host rejected.
+- Joined participant allowed.
+- Unjoined participant rejected.
+- Private notification isolation verified within
+  the tested observation window.
+
+### 3.4 Secure Socket.IO Adapter
+
+Prompt summary:
+
+Configure secure WebSocket transport, allowed origins,
+heartbeat intervals, and incoming message limits.
+
+AI suggested:
+
+- WebSocket-only transport.
+- Environment-based origin allowlist.
+- Configurable heartbeat intervals.
+- Incoming message size limits.
+- Disabled per-message compression.
+
+Implementation outcome:
+
+SecureIoAdapter and WebSocket configuration were
+introduced.
+
+An initial TypeScript compilation error occurred
+during adapter implementation.
+
+The adapter implementation was corrected and
+subsequently compiled successfully.
+
+Validation:
+
+- Unauthorized origin rejected.
+- Missing origin rejected.
+- Backend build passed.
+- Lint verification passed.
+
+### 3.5 Realtime Broadcast Service
+
+Prompt summary:
+
+Create a reusable broadcast service for session,
+poll, result, leaderboard, and submission events.
+
+AI suggested:
+
+- Session rooms for shared notifications.
+- Private user rooms for submission notifications.
+- Centralized event name constants.
+- Dedicated broadcast methods.
+
+Implementation outcome:
+
+RealtimeBroadcastService was introduced.
+
+Implemented notifications include:
+
+- session:updated
+- session:ended
+- poll:opened
+- poll:closed
+- results:updated
+- leaderboard:updated
+- submission:processed
+- submission:failed
+
+Justification:
+
+Centralized broadcasting avoids duplicating room
+selection and event emission logic across consumers.
+
+Result and leaderboard events currently indicate
+that persistent data has changed.
+
+Complete aggregate data is not yet included in
+these notifications.
+
+### 3.6 Kafka Consumer Integration
+
+Prompt summary:
+
+Connect existing Kafka lifecycle and response
+consumers with the realtime broadcast service.
+
+AI suggested:
+
+- Import RealtimeModule into KafkaModule.
+- Inject RealtimeBroadcastService.
+- Broadcast validated lifecycle events.
+- Broadcast submission status after persistence.
+- Broadcast result and leaderboard invalidations.
+- Preserve manual Kafka offset management.
+
+Implementation outcome:
+
+Kafka consumers were connected to the realtime layer.
+
+Successful response processing follows this sequence:
+
+1. Validate the Kafka event.
+2. Persist the response transaction.
+3. Publish processing status.
+4. Broadcast realtime notifications.
+5. Commit the Kafka consumer offset.
+
+Broadcast failures are handled separately from
+durable response processing.
+
+Justification:
+
+A temporary WebSocket notification failure should
+not invalidate a successfully persisted response.
+
+Validation:
+
+The corrected integration test passed all 15
+scenarios.
+
+### 3.7 JWT Expiration Handling
+
+Prompt summary:
+
+Disconnect authenticated WebSocket clients when
+their JWT access tokens expire.
+
+AI suggested:
+
+- Store the verified expiration timestamp.
+- Schedule an expiration timer.
+- Emit auth:expired before disconnection.
+- Clear the timer when the socket disconnects.
+- Reject reconnection using expired tokens.
+
+Implementation outcome:
+
+JWT expiration handling was integrated into the
+Realtime Gateway.
+
+Validation:
+
+- Expired JWT rejected.
+- Valid short-lived JWT accepted.
+- Expiration notification received.
+- Socket disconnected after expiration.
+- Reconnection with expired JWT rejected.
+
+Latest test result:
+
+    4/4 PASS
+
+Token revocation and immediate role-change enforcement
+remain outside the current implementation.
+
+### 3.8 Reconnection and State Recovery
+
+Prompt summary:
+
+Recover the latest session state when a participant
+misses notifications during a network disconnection.
+
+AI suggested:
+
+- Reconnect using a valid access token.
+- Rejoin the authorized session room.
+- Fetch the latest session state using REST.
+- Restore active polls.
+- Resume receiving realtime notifications.
+
+Implementation outcome:
+
+Manual reconnection and state recovery were tested
+using Socket.IO integration scripts.
+
+The existing session state endpoint was reused:
+
+    GET /api/v1/sessions/:id/state
+
+Validation:
+
+    6/6 PASS
+
+Automatic React frontend reconnection and snapshot
+reconciliation remain pending.
+
+## 4. AI-Assisted Testing
+
+AI assistance was used to draft automated testing
+scripts covering authentication, authorization,
+event delivery, expiration, and reconnection.
+
+| Test Script | Purpose | Latest Result |
+|---|---|---|
+| test-websocket-auth.cjs | Authentication and origin validation | 7/7 PASS |
+| test-websocket-integration.cjs | Room access and realtime notifications | 15/15 PASS |
+| test-websocket-expiry.cjs | JWT expiration handling | 4/4 PASS |
+| test-websocket-reconnection.cjs | Manual reconnection and state recovery | 6/6 PASS |
+
+The scripts were executed against locally running
+backend services.
+
+AI-generated expected results were not treated as
+actual execution results.
+
+Only observed execution outcomes were recorded
+as verified test evidence.
+
+## 5. AI-Generated Errors and Corrections
+
+### 5.1 TypeScript Adapter Compilation Error
+
+Problem:
+
+The initial SecureIoAdapter implementation produced
+a TypeScript type compatibility error involving
+Socket.IO server configuration.
+
+Observed error category:
+
+    TS2345
+
+AI-generated issue:
+
+The initial configuration object did not satisfy
+the expected ServerOptions type.
+
+Corrective action:
+
+The adapter configuration was revised to satisfy
+the required method signature.
+
+Validation:
+
+The corrected implementation compiled successfully.
+
+Learning point:
+
+AI-generated code must be checked against the
+actual installed library versions and TypeScript
+method signatures.
+
+The final type assertion should receive additional
+review because type assertions do not provide
+runtime validation.
+
+### 5.2 Missing Kafka Broadcast Integration
+
+Problem:
+
+The initial WebSocket integration test passed
+only 7 of 15 scenarios.
+
+Observed result:
+
+    Passed: 7
+    Failed: 8
+    Total: 15
+
+Several realtime notifications were not received.
+
+Investigation:
+
+Source inspection showed that some required
+broadcast integration changes were missing.
+
+Affected components included:
+
+- KafkaModule.
+- LifecycleConsumerService.
+- ResponseConsumerService.
+
+Corrective action:
+
+- Added RealtimeModule integration.
+- Connected lifecycle events to broadcast methods.
+- Connected response processing to broadcast methods.
+- Rebuilt and restarted the Response Service.
+- Repeated the integration test.
+
+Final result:
+
+    Passed: 15
+    Failed: 0
+    Total: 15
+
+Learning point:
+
+Providing or generating implementation code does
+not guarantee that the required changes have been
+applied to the actual project files.
+
+Source inspection and integration testing are
+necessary to verify implementation completeness.
+
+### 5.3 Automated Source Replacement Failure
+
+Problem:
+
+An AI-generated PowerShell replacement script
+failed to locate the expected source code block.
+
+Observed error:
+
+    Success processing block not found. File unchanged.
+
+Corrective action:
+
+The complete corrected source file was provided
+for manual replacement.
+
+The actual project file was subsequently updated
+and regression testing was repeated.
+
+Validation:
+
+- Response Service unit tests: 20/20 PASS.
+- WebSocket integration tests: 15/15 PASS.
+
+Learning point:
+
+Text-based source replacement is sensitive to
+formatting and differences between expected and
+actual source content.
+
+The exact reason for the failed text match was
+not independently established.
+
+Source-aware editing and direct file inspection
+are preferable to fragile text replacement.
+
+### 5.4 Authentication Rate-Limit Issue
+
+Problem:
+
+Repeated integration test execution triggered
+HTTP 429 responses during authentication.
+
+AI suggested:
+
+Allow the configured authentication rate-limit
+window to reset before repeating the tests.
+
+Corrective action:
+
+The affected integration and reconnection tests
+were executed again after waiting.
+
+Validation:
+
+- Integration tests: 15/15 PASS.
+- Reconnection tests: 6/6 PASS.
+
+Learning point:
+
+Test execution must account for existing security
+controls rather than unnecessarily disabling them.
+
+### 5.5 Temporary JWT Expiration Test Failures
+
+Problem:
+
+The expiration test suite temporarily passed
+only 1 of 4 scenarios.
+
+AI suggested checking:
+
+- Public key configuration.
+- JWT issuer and audience.
+- Running service configuration.
+- Test execution environment.
+
+A subsequent execution passed all four tests.
+
+The exact root cause was not established.
+
+The issue must not be reported as a confirmed
+configuration defect.
+
+### 5.6 Incomplete Reconnection Test Output
+
+Problem:
+
+One reconnection test execution returned without
+a complete test summary.
+
+AI suggested:
+
+- Repeat execution with Node.js diagnostic flags.
+- Inspect the process exit code.
+- Verify the complete test output.
+
+Validation:
+
+The subsequent execution passed all six scenarios
+and returned exit code 0.
+
+The exact cause of the earlier incomplete output
+remains unconfirmed.
+
+## 6. Accepted AI Suggestions
+
+| Suggestion | Reason for Acceptance |
+|---|---|
+| Socket.IO integration | Supports room-based realtime communication |
+| Local RS256 verification | Preserves signing-key separation |
+| Dedicated authentication service | Separates token validation responsibilities |
+| Dedicated room authorization service | Enforces resource-level permissions |
+| Centralized broadcast service | Reduces duplicated notification logic |
+| Private user rooms | Protects submission-specific notifications |
+| JWT expiration timers | Limits expired authenticated connections |
+| REST state recovery | Recovers missed notifications |
+| Automated integration scripts | Provides repeatable functional verification |
+| Best-effort broadcasting | Separates notification delivery from durable processing |
+
+These suggestions were implemented or adopted in
+the current architecture.
+
+The developer must be able to explain and justify
+each decision independently during evaluation.
+
+## 7. Deferred Design Suggestions
+
+### 7.1 Redis-Based Socket.IO Adapter
+
+Redis-based coordination was deferred.
+
+Reason:
+
+The current implementation uses a single Response
+Service instance.
+
+Multi-instance broadcasting should be introduced
+when horizontal scaling requirements justify it.
+
+### 7.2 Immediate Session-End Room Eviction
+
+Immediate removal of all clients from session
+rooms was deferred.
+
+Reason:
+
+Responses accepted before session closure may
+complete asynchronous processing after closure.
+
+Connected clients may still require final result
+notifications.
+
+This decision requires further lifecycle and
+authorization review.
+
+### 7.3 Broadcast Coalescing
+
+High-frequency result notification coalescing
+was deferred.
+
+Reason:
+
+The aggregate APIs and frontend integration
+are not yet complete.
+
+The final strategy should be evaluated using
+measured event frequency and API request volume.
+
+### 7.4 Distributed Rate Limiting
+
+Distributed WebSocket rate limiting was not
+implemented during this phase.
+
+Reason:
+
+The initial implementation focuses on a single
+service instance.
+
+Message-level abuse protection remains a security
+review item.
+
+## 8. Independent Validation and Evidence
+
+AI-generated implementation suggestions were
+evaluated through the following activities:
+
+- Local source file inspection.
+- Dependency installation.
+- TypeScript compilation.
+- Application startup verification.
+- Kafka consumer startup inspection.
+- Automated unit testing.
+- WebSocket integration testing.
+- JWT expiration testing.
+- Reconnection testing.
+- Lint verification.
+- Production dependency auditing.
+
+### Latest Verified Regression Results
+
+| Category | Passed | Failed |
+|---|---:|---:|
+| Session Service unit tests | 131 | 0 |
+| Response Service unit tests | 20 | 0 |
+| WebSocket authentication | 7 | 0 |
+| WebSocket integration | 15 | 0 |
+| JWT expiration | 4 | 0 |
+| Reconnection | 6 | 0 |
+| Total | 183 | 0 |
+
+The results represent the latest successful
+execution of each test category.
+
+They do not establish that all possible defects
+have been identified.
+
+## 9. Responsible AI Usage
+
+The following principles apply to AI-assisted
+development:
+
+- Do not treat generated code as automatically correct.
+- Validate implementation against project requirements.
+- Inspect actual source files before applying changes.
+- Verify generated code using local execution.
+- Record implementation failures honestly.
+- Do not fabricate test results.
+- Do not fabricate performance measurements.
+- Do not commit private keys or environment secrets.
+- Preserve existing service boundaries.
+- Document unresolved limitations.
+- Review AI-generated code before final submission.
+- Explain implementation decisions independently.
+
+AI assistance does not replace developer
+responsibility for the submitted implementation.
+
+## 10. Security and Confidentiality
+
+The realtime implementation uses environment-based
+configuration and public-key JWT verification.
+
+Private signing keys and actual environment secrets
+must not be included in source code, documentation,
+Git commits, or shared AI prompts.
+
+Synthetic JWTs and generated test credentials
+are restricted to local testing.
+
+Any accidentally disclosed development credentials
+should be rotated.
+
+The current dependency audit results do not replace
+a complete application security assessment.
+
+## 11. Developer Learning Objectives
+
+The following concepts require independent
+understanding before the final technical evaluation:
+
+- WebSocket protocol and Socket.IO abstraction.
+- HTTP requests versus persistent connections.
+- JWT signature verification.
+- RS256 private and public key separation.
+- Authentication versus authorization.
+- Socket.IO rooms and targeted broadcasting.
+- Session ownership and participant membership.
+- Kafka producer and consumer responsibilities.
+- Manual Kafka offset management.
+- Database transaction boundaries.
+- Idempotent response processing.
+- Eventual consistency.
+- Best-effort realtime delivery.
+- JWT expiration and connection cleanup.
+- REST-based state recovery.
+- Integration testing and regression testing.
+
+Understanding must be demonstrated through
+independent explanation and practical debugging.
+
+## 12. Could the Implementation Be Completed Without AI?
+
+The implementation is technically achievable using
+official framework documentation, library references,
+independent coding, and manual testing.
+
+AI assistance accelerated component design,
+implementation drafting, test generation, and
+debugging during this phase.
+
+However, the extent to which the developer could
+independently reproduce the complete implementation
+has not yet been assessed.
+
+Independent implementation exercises and mentor
+review are required to establish that capability.
+
+## 13. Developer Reflection
+
+The following questions must be answered by the
+developer in their own words before final submission.
+
+### What did I understand independently?
+
+Developer reflection pending.
+
+### Which AI-generated suggestion required the most correction?
+
+Developer reflection pending.
+
+### Which components can I implement without AI assistance?
+
+Developer reflection pending.
+
+### What would I change if implementing the realtime layer again?
+
+Developer reflection pending.
+
+### How did I verify that the generated code was correct?
+
+Developer reflection pending.
+
+These reflections must not be replaced with
+AI-generated claims of personal understanding.
+
+## 14. Remaining Verification
+
+- Dedicated realtime service unit tests.
+- Additional authorized-client payload validation tests.
+- WebSocket message rate limiting.
+- Room cleanup stress testing.
+- Token revocation and role-change handling.
+- Automatic frontend reconnection.
+- Frontend event deduplication.
+- Snapshot reconciliation.
+- Multi-instance broadcasting evaluation.
+- Remaining Kafka recovery verification.
+- Load testing with 200 or more participants.
+
+No unverified performance or production readiness
+claims are included.
+
+## 15. References
+
+- NestJS WebSocket Gateways:
+  https://docs.nestjs.com/websockets/gateways
+
+- NestJS WebSocket Adapters:
+  https://docs.nestjs.com/websockets/adapter
+
+- Socket.IO Rooms:
+  https://socket.io/docs/v4/rooms/
+
+- Socket.IO Middleware:
+  https://socket.io/docs/v4/middlewares/
+
+- Socket.IO Disconnection Handling:
+  https://socket.io/docs/v4/tutorial/handling-disconnections
+
+- KafkaJS Documentation:
+  https://kafka.js.org/docs/getting-started
+
+These references are provided for independent
+technical review.
+
+They do not imply that every implementation decision
+was independently derived from these references.
+
+## 16. Related Project Documentation
+
+- docs/architecture.md
+- docs/realtime-websocket-design.md
+- docs/kafka-integration-design.md
+- docs/authentication-design.md
+- docs/testing-performance-report.md
+- AI_LOG.md
+
+## 17. Conclusion
+
+AI assistance contributed substantially to the
+design, implementation, debugging, testing, and
+documentation of the Day 8 realtime communication
+layer.
+
+Implementation-level suggestions required local
+verification and correction.
+
+The initial integration failures demonstrated
+the importance of inspecting actual source files
+and executing automated tests.
+
+The latest successful regression executions
+passed 183 checks.
+
+Remaining security, recovery, frontend, and
+performance work must be completed before final
+production readiness assessment.
+
+Independent understanding and developer reflection
+remain essential requirements for the final
+technical evaluation.
