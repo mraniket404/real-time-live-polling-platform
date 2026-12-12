@@ -1,3 +1,4 @@
+import { LifecycleEventService } from '../kafka/lifecycle-event.service';
 import {
   Injectable,
   BadRequestException,
@@ -33,6 +34,7 @@ export class SessionsService {
   private readonly maxJoinCodeAttempts = 5;
 
   constructor(
+    private readonly lifecycle: LifecycleEventService,
     @InjectRepository(Session)
     private readonly sessionRepository: Repository<Session>,
   ) {}
@@ -325,6 +327,8 @@ export class SessionsService {
         const updatedSession =
           await repository.save(session);
 
+        await this.lifecycle.publishSessionEvent(manager, 'session.started', session.id);
+
         return this.toResponse(updatedSession);
       },
     );
@@ -368,6 +372,11 @@ export class SessionsService {
 
         const endedAt = new Date();
 
+        const openPolls = await pollRepository.find({
+          where: { sessionId: session.id, status: PollStatus.OPEN },
+          order: { id: 'ASC' },
+        });
+
         // Close all currently open polls.
 
         await pollRepository.update(
@@ -381,6 +390,10 @@ export class SessionsService {
           },
         );
 
+        for (const poll of openPolls) {
+          await this.lifecycle.publishPollEvent(manager, 'poll.closed', session.id, poll.id);
+        }
+
         // End the session.
 
         session.status = SessionStatus.ENDED;
@@ -388,6 +401,8 @@ export class SessionsService {
 
         const updatedSession =
           await repository.save(session);
+
+        await this.lifecycle.publishSessionEvent(manager, 'session.ended', session.id);
 
         return this.toResponse(updatedSession);
       },

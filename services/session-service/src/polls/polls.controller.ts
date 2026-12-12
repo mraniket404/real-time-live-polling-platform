@@ -65,7 +65,7 @@ import { PaginatedPollResponseDto } from './dto/paginated-poll-response.dto';
   RolesGuard,
   UserThrottlerGuard,
 )
-@SkipThrottle({ join: true })
+@SkipThrottle({ join: true, submit: true })
 @Roles(UserRole.HOST)
 @Controller()
 export class PollsController {

@@ -71,9 +71,7 @@ import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.in
   RolesGuard,
   UserThrottlerGuard,
 )
-@SkipThrottle({
-  join: true,
-})
+@SkipThrottle({ join: true, submit: true })
 @Roles(UserRole.HOST)
 export class SessionsController {
   constructor(
@@ -132,10 +130,7 @@ export class SessionsController {
 
   @Post('join')
   @Roles(UserRole.PARTICIPANT)
-  @SkipThrottle({
-    default: true,
-    join: false,
-  })
+  @SkipThrottle({ default: true, join: false, submit: true })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Join a live session using its join code',

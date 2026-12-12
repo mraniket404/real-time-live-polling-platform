@@ -1,12 +1,28 @@
-﻿# System Architecture & Technical Design
+# System Architecture & Technical Design
 
 ## Real-Time Live Polling & Feedback Platform
 
 **Author:** Aniket Gosavi
 **Project Type:** Individual Internship Project
-**Version:** 1.0
-**Status:** Proposed Architecture
+**Version:** 1.1
+**Status:** In development; initial design and historical implementation records
 **Date:** December 7, 2026
+
+---
+
+## Current implementation snapshot — 12 December 2026
+
+| Area | Status as of 12 December 2026 |
+|---|---|
+| Backend foundation, PostgreSQL, authentication | Implemented |
+| Session and poll management | Implemented |
+| Kafka submission processing, scoring and lifecycle events | Implemented; API integration 22/22 passed |
+| Recovery, retry and DLQ | Infrastructure implemented; retained verification incomplete |
+| WebSocket, frontend, analytics and CSV | Planned |
+| Full Docker application deployment and 200+ participant load test | Pending |
+| Part 2 production API optimization | Awaiting Part 1 review and access |
+
+The original design and historical implementation sections below are retained for traceability. For current Kafka behavior, including deviations from the proposed retry policy, see [Kafka integration design](kafka-integration-design.md). Earlier planned statements are not current status claims.
 
 ---
 

@@ -1,4 +1,4 @@
-
+import { LifecycleEventService } from '../kafka/lifecycle-event.service';
 import {
   BadRequestException,
   ConflictException,
@@ -32,6 +32,7 @@ import { validatePollConfiguration } from './utils/poll-validation.util';
 @Injectable()
 export class PollsService {
   constructor(
+    private readonly lifecycle: LifecycleEventService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -641,6 +642,8 @@ export class PollsService {
             .getRepository(Poll)
             .save(poll);
 
+        await this.lifecycle.publishPollEvent(manager, 'poll.opened', session.id, poll.id);
+
         return this.toPollResponse(
           savedPoll,
           options,
@@ -691,6 +694,8 @@ export class PollsService {
             manager,
             pollId,
           );
+
+        await this.lifecycle.publishPollEvent(manager, 'poll.closed', session.id, poll.id);
 
         return this.toPollResponse(
           savedPoll,

@@ -1,3 +1,4 @@
+
 import { Module } from '@nestjs/common';
 
 import {
@@ -6,7 +7,6 @@ import {
 } from '@nestjs/config';
 
 import { TypeOrmModule } from '@nestjs/typeorm';
-
 import { ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
@@ -15,12 +15,12 @@ import { AppService } from './app.service';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { SessionsModule } from './sessions/sessions.module';
+import { PollsModule } from './polls/polls.module';
+import { SubmissionsModule } from './submissions/submissions.module';
 
 import { getDatabaseConfig } from './config/database.config';
-
 import { getPositiveInteger } from './config/security.config';
 
-import { PollsModule } from './polls/polls.module';
 @Module({
   imports: [
     // ENVIRONMENT CONFIGURATION
@@ -76,6 +76,20 @@ import { PollsModule } from './polls/polls.module';
             'SESSION_JOIN_RATE_LIMIT',
           ),
         },
+
+        {
+          name: 'submit',
+
+          ttl: getPositiveInteger(
+            configService,
+            'RATE_LIMIT_TTL',
+          ),
+
+          limit: getPositiveInteger(
+            configService,
+            'SUBMISSION_RATE_LIMIT',
+          ),
+        },
       ],
     }),
 
@@ -85,6 +99,7 @@ import { PollsModule } from './polls/polls.module';
     AuthModule,
     SessionsModule,
     PollsModule,
+    SubmissionsModule,
   ],
 
   controllers: [
