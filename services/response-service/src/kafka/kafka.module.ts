@@ -1,3 +1,4 @@
+import { RealtimeModule } from '../realtime/realtime.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
@@ -19,6 +20,7 @@ import { LifecycleConsumerService } from './lifecycle-consumer.service';
   imports: [
     ConfigModule,
     ResponseProcessingModule,
+    RealtimeModule,
   ],
   providers: [
     KafkaProducerService,

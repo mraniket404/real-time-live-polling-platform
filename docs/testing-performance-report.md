@@ -2653,3 +2653,827 @@ response submission and asynchronous processing.
 Latest integration identifiers: session e94b399e-9bc2-44fa-871b-41856d0c8f37; poll 979bd9c4-39c9-4bea-89a5-831f8234df9e; event 641b1196-cb29-4a7d-8cf9-9e9ff8fc67fd. The suite exercises authentication, session/poll transitions, membership, asynchronous submission, status ownership and concurrent duplicate rejection. Earlier database checks showed two persisted responses with score 10 and no duplicate response rows. Replay row-count checks passed earlier; offset evidence was not retained.
 
 Pending retained evidence: latest lifecycle ordering, automatic poll closure, consumer stop/restart, fresh submissions during downtime, DLQ offset correlation, transient retry and exhaustion, final Response regression and production audit. No 200-participant throughput, p95 latency or error-rate measurement is available. Historical results above are separate runs and must not be added as unique tests.
+
+
+---
+
+## Day 8 — Real-Time WebSocket Testing and Regression
+
+**Project:** Real-Time Live Polling & Feedback Platform
+**Developer:** Aniket Gosavi
+**Date:** 12 December 2026
+**Phase:** Real-Time WebSocket Integration
+**Status:** Regression testing completed
+
+## 1. Testing Overview
+
+The objective of Day 8 testing was to validate the
+realtime communication layer integrated with Kafka,
+PostgreSQL, and the existing NestJS backend services.
+
+Testing focused on authentication, authorization,
+room management, event delivery, JWT expiration,
+private notifications, and session state recovery.
+
+Existing backend functionality was also verified
+through regression testing.
+
+## 2. Testing Objectives
+
+- Verify WebSocket connection authentication.
+- Validate RS256 JWT signatures.
+- Reject invalid and expired access tokens.
+- Enforce allowed connection origins.
+- Verify session ownership and participant membership.
+- Validate WebSocket request payloads.
+- Verify Kafka-driven realtime notifications.
+- Ensure private submission notification isolation.
+- Verify explicit session room leaving.
+- Verify automatic disconnection after JWT expiration.
+- Verify reconnection and session state recovery.
+- Detect regressions in existing backend functionality.
+
+## 3. Testing Environment
+
+| Component | Technology |
+|---|---|
+| Operating System | Windows |
+| Runtime | Node.js |
+| Backend Framework | NestJS |
+| Programming Language | TypeScript |
+| Database | PostgreSQL |
+| Message Broker | Apache Kafka |
+| Realtime Communication | Socket.IO |
+| Unit Testing | Jest |
+| Integration Testing | Node.js test scripts |
+| Code Quality | Oxlint |
+| Dependency Audit | npm audit |
+
+### Service Configuration
+
+| Service | Port |
+|---|---:|
+| Auth Service | 3001 |
+| Session Service | 3002 |
+| Response Service | 3003 |
+| PostgreSQL | 5432 |
+| Kafka | 9092 |
+| Planned React Frontend | 5173 |
+
+The tests were executed using local development
+services and controlled test fixtures.
+
+## 4. Testing Strategy
+
+The testing strategy combines:
+
+1. Unit testing.
+2. Authentication testing.
+3. Authorization testing.
+4. WebSocket integration testing.
+5. Kafka event integration testing.
+6. JWT expiration testing.
+7. Reconnection testing.
+8. Backend regression testing.
+9. Dependency security auditing.
+
+```mermaid
+flowchart TD
+    A[Testing Strategy] --> B[Unit Testing]
+    A --> C[Authentication Testing]
+    A --> D[Integration Testing]
+    A --> E[Reconnection Testing]
+    A --> F[Regression Testing]
+
+    D --> G[Kafka Events]
+    D --> H[WebSocket Notifications]
+    D --> I[Room Authorization]
+
+    F --> J[Build]
+    F --> K[Lint]
+    F --> L[Dependency Audit]
+```
+
+## 5. WebSocket Authentication Testing
+
+Test script:
+
+    scripts/test-websocket-auth.cjs
+
+| ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| WS-01 | Valid Host JWT | Connection accepted | Accepted | PASS |
+| WS-02 | Valid Participant JWT | Connection accepted | Accepted | PASS |
+| WS-03 | Missing JWT | Connection rejected | Rejected | PASS |
+| WS-04 | Invalid JWT | Connection rejected | Rejected | PASS |
+| WS-05 | Tampered JWT signature | Connection rejected | Rejected | PASS |
+| WS-06 | Unauthorized origin | Connection rejected | Rejected | PASS |
+| WS-07 | Missing origin | Connection rejected | Rejected | PASS |
+
+### Test Summary
+
+| Metric | Result |
+|---|---:|
+| Total tests | 7 |
+| Passed | 7 |
+| Failed | 0 |
+| Success rate | 100% |
+
+The authentication tests verified that valid access
+tokens allow connections and invalid authentication
+requests are rejected.
+
+## 6. WebSocket Integration Testing
+
+Test script:
+
+    scripts/test-websocket-integration.cjs
+
+| ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| WS-08 | Host joins own session | Access allowed | Allowed | PASS |
+| WS-09 | Another host joins session | Access denied | Denied | PASS |
+| WS-10 | Joined participant | Access allowed | Allowed | PASS |
+| WS-11 | Unjoined participant | Access denied | Denied | PASS |
+| WS-12 | Invalid UUID | Request rejected | Rejected | PASS |
+| WS-13 | Extra payload fields | Request rejected | Rejected | PASS |
+| WS-14 | Poll opened | Notification received | Received | PASS |
+| WS-15 | Private submission notification | Notification received | Received | PASS |
+| WS-16 | Results updated | Notification received | Received | PASS |
+| WS-17 | Leaderboard updated | Notification received | Received | PASS |
+| WS-18 | Private notification isolation | No unauthorized delivery | No delivery observed | PASS |
+| WS-19 | Poll closed | Notification received | Received | PASS |
+| WS-20 | Participant leaves room | Leave acknowledged | Acknowledged | PASS |
+| WS-21 | Session ended | Notification received | Received | PASS |
+| WS-22 | Notification after room leave | No delivery | No delivery observed | PASS |
+
+### Test Summary
+
+| Metric | Result |
+|---|---:|
+| Total tests | 15 |
+| Passed | 15 |
+| Failed | 0 |
+| Success rate | 100% |
+
+### Latest Test Identifiers
+
+Session ID:
+
+    3b5fea8b-9984-4915-add5-12a0c5efb53b
+
+Poll ID:
+
+    684862a7-7081-40dc-ba39-1ff43f8c6d62
+
+### Validation
+
+The integration tests verified communication between:
+
+- Auth Service.
+- Session Service.
+- Response Service.
+- PostgreSQL.
+- Apache Kafka.
+- Socket.IO clients.
+
+The tests also verified private notification isolation
+and session room access restrictions within the tested
+scenarios.
+
+Result and leaderboard notifications currently indicate
+that data has changed. Complete aggregate calculations
+are not covered by these tests.
+
+The extra payload rejection test should additionally
+be repeated using an otherwise authorized participant
+to isolate payload validation from authorization.
+
+## 7. JWT Expiration Testing
+
+Test script:
+
+    scripts/test-websocket-expiry.cjs
+
+| ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| WS-23 | Already expired JWT | Connection rejected | Rejected | PASS |
+| WS-24 | Valid short-lived JWT | Connection accepted | Accepted | PASS |
+| WS-25 | JWT expires during connection | Notify and disconnect | Observed | PASS |
+| WS-26 | Reconnect using expired JWT | Connection rejected | Rejected | PASS |
+
+### Test Summary
+
+| Metric | Result |
+|---|---:|
+| Total tests | 4 |
+| Passed | 4 |
+| Failed | 0 |
+| Success rate | 100% |
+
+### JWT Expiration Workflow
+
+```mermaid
+flowchart TD
+    A[Authenticated Connection] --> B[JWT Expiration Timer]
+    B --> C[Token Expires]
+    C --> D[Emit auth:expired]
+    D --> E[Disconnect Socket]
+    E --> F[Reject Expired Token Reconnection]
+```
+
+Short-lived synthetic JWTs were generated using the
+local development signing key.
+
+The normal application JWT expiration configuration
+was not changed for these tests.
+
+The signing key must not be committed to GitHub.
+
+These tests validate expiration handling but do not
+establish token revocation or database user existence
+verification.
+
+## 8. Reconnection and State Recovery Testing
+
+Test script:
+
+    scripts/test-websocket-reconnection.cjs
+
+| ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| WS-27 | Participant disconnects | Socket disconnected | Disconnected | PASS |
+| WS-28 | Poll opened while participant offline | Host receives event | Received | PASS |
+| WS-29 | Participant reconnects | New connection established | Connected | PASS |
+| WS-30 | Participant rejoins session room | Room access allowed | Allowed | PASS |
+| WS-31 | Latest session state recovered | Open poll recovered | Recovered | PASS |
+| WS-32 | Notifications resume | Poll closure received | Received | PASS |
+
+### Test Summary
+
+| Metric | Result |
+|---|---:|
+| Total tests | 6 |
+| Passed | 6 |
+| Failed | 0 |
+| Success rate | 100% |
+| Exit code | 0 |
+
+### Latest Test Identifiers
+
+Session ID:
+
+    30373ee2-bec1-4e8e-bf85-8828120444f7
+
+Poll ID:
+
+    8ee05d84-cf69-4f23-8391-80078f8db717
+
+### Recovery Workflow
+
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant S as Session Service
+    participant W as WebSocket Gateway
+    participant P as Participant
+
+    P->>W: Connect and join session
+    P--xW: Disconnect
+    H->>S: Open poll
+    S->>W: Lifecycle notification through Kafka
+    W-->>H: Poll opened
+    P->>W: Reconnect with JWT
+    P->>W: Rejoin session room
+    P->>S: GET latest session state
+    S-->>P: Current active polls
+    H->>S: Close poll
+    S->>W: Lifecycle notification through Kafka
+    W-->>P: Poll closed
+```
+
+The test verifies that a participant can recover
+missed session state through REST APIs after manually
+reconnecting to the WebSocket gateway.
+
+Automatic browser reconnection and frontend snapshot
+reconciliation remain pending.
+
+## 9. Backend Unit Testing
+
+### 9.1 Session Service
+
+| Metric | Actual Result |
+|---|---:|
+| Test suites | 8 |
+| Passed suites | 8 |
+| Total tests | 131 |
+| Passed tests | 131 |
+| Failed tests | 0 |
+| Snapshots | 0 |
+| Execution time | 5.404 seconds |
+
+Verified test files:
+
+- create-poll.dto.spec.ts
+- submit-response.dto.spec.ts
+- app.controller.spec.ts
+- poll-validation.util.spec.ts
+- answer-validation.util.spec.ts
+- validation.spec.ts
+- join-code.util.spec.ts
+- kafka-partition-key.util.spec.ts
+
+### 9.2 Response Service
+
+| Metric | Actual Result |
+|---|---:|
+| Test suites | 4 |
+| Passed suites | 4 |
+| Total tests | 20 |
+| Passed tests | 20 |
+| Failed tests | 0 |
+| Snapshots | 0 |
+| Execution time | 2.32 seconds |
+
+Verified test files:
+
+- validation.spec.ts
+- app.controller.spec.ts
+- quiz-scoring.util.spec.ts
+- kafka-partition-key.util.spec.ts
+
+### 9.3 Combined Unit Test Summary
+
+| Service | Passed | Failed |
+|---|---:|---:|
+| Session Service | 131 | 0 |
+| Response Service | 20 | 0 |
+| Total | 151 | 0 |
+
+These unit tests include previously implemented
+backend functionality.
+
+Dedicated unit tests for the realtime gateway,
+socket authentication service, room authorization
+service, and broadcast service remain pending.
+
+## 10. Build Verification
+
+Build command:
+
+    npm run build
+
+| Service | Actual Result |
+|---|---|
+| Session Service | PASS |
+| Response Service | PASS |
+
+Both services compiled successfully.
+
+No compilation failure was reported during the
+final build verification.
+
+## 11. Code Quality Verification
+
+Lint command:
+
+    npm run lint
+
+| Metric | Session Service | Response Service |
+|---|---:|---:|
+| Files analyzed | 90 | 51 |
+| Rules applied | 96 | 96 |
+| Warnings | 0 | 0 |
+| Errors | 0 | 0 |
+| Execution time | 136 ms | 147 ms |
+
+Both services successfully passed lint verification.
+
+## 12. Production Dependency Security Audit
+
+Audit command:
+
+    npm audit --omit=dev
+
+| Service | Reported Vulnerabilities | Status |
+|---|---:|---|
+| Session Service | 0 | PASS |
+| Response Service | 0 | PASS |
+
+The audit reported zero known production dependency
+vulnerabilities at the time of execution.
+
+Development dependencies are excluded from this audit.
+
+A successful dependency audit does not guarantee
+complete application security.
+
+## 13. Final Regression Summary
+
+| Testing Category | Total | Passed | Failed |
+|---|---:|---:|---:|
+| Session Service unit tests | 131 | 131 | 0 |
+| Response Service unit tests | 20 | 20 | 0 |
+| WebSocket authentication | 7 | 7 | 0 |
+| WebSocket integration | 15 | 15 | 0 |
+| JWT expiration | 4 | 4 | 0 |
+| Reconnection and state recovery | 6 | 6 | 0 |
+| Total | 183 | 183 | 0 |
+
+### Overall Results
+
+- Total regression checks: 183
+- Successful checks: 183
+- Failed checks on latest successful retests: 0
+- Latest successful test rate: 100%
+- Backend unit test suites: 12
+- WebSocket test scenarios: 32
+- Build verification: PASS
+- Lint verification: PASS
+- Production dependency audit: PASS
+
+The results combine the latest successful execution
+of each test category.
+
+They do not represent a single uninterrupted test run.
+
+Historical test executions must not be added to these
+results as additional unique test cases.
+
+## 14. Defects and Issues Encountered
+
+### 14.1 Missing Kafka Broadcast Integration
+
+Problem:
+
+The initial WebSocket integration test passed only
+7 out of 15 scenarios.
+
+Several realtime notifications were not received.
+
+Affected functionality:
+
+- Poll opened notifications.
+- Private submission notifications.
+- Results updated notifications.
+- Leaderboard updated notifications.
+- Poll closed notifications.
+- Session ended notifications.
+
+Identified cause:
+
+Some required Kafka consumer broadcast integration
+changes had not been applied.
+
+Corrective action:
+
+- Integrated RealtimeModule with KafkaModule.
+- Connected lifecycle events to realtime broadcasts.
+- Connected response processing to realtime broadcasts.
+- Rebuilt and restarted the Response Service.
+- Repeated integration testing.
+
+Result:
+
+    Passed: 15
+    Failed: 0
+    Total: 15
+
+Status: Corrected and verified.
+
+### 14.2 Authentication Rate Limiting
+
+Problem:
+
+Repeated regression testing triggered HTTP 429
+responses from the authentication endpoint.
+
+Observed error:
+
+```json
+{
+  "statusCode": 429,
+  "errorCode": "TOO_MANY_REQUESTS",
+  "message": "ThrottlerException: Too Many Requests"
+}
+```
+
+Affected endpoint:
+
+    POST /api/v1/auth/login
+
+Corrective action:
+
+Allowed the authentication rate-limit window to reset
+before repeating the integration and reconnection tests.
+
+Rate limiting was not disabled as part of the fix.
+
+Result:
+
+- WebSocket integration: 15/15 PASS.
+- Reconnection testing: 6/6 PASS.
+
+Status: Successfully retested.
+
+### 14.3 Temporary JWT Expiration Failures
+
+Problem:
+
+Three JWT expiration tests temporarily failed during
+regression testing.
+
+Initial result:
+
+    Passed: 1
+    Failed: 3
+    Total: 4
+
+Valid short-lived JWT connections were rejected.
+
+The exact root cause was not established.
+
+Corrective action:
+
+The expiration test suite was executed again.
+
+Final result:
+
+    Passed: 4
+    Failed: 0
+    Total: 4
+
+Status: Successful retest; root cause unconfirmed.
+
+### 14.4 Incomplete Reconnection Test Execution
+
+Problem:
+
+One reconnection test execution displayed only the
+test heading and returned without a complete summary.
+
+Corrective action:
+
+The test was executed again with Node.js diagnostic
+flags.
+
+Final result:
+
+    Passed: 6
+    Failed: 0
+    Total: 6
+    Exit Code: 0
+
+Status: Successful retest; root cause unconfirmed.
+
+### 14.5 Jest Experimental Warning
+
+Observed warning:
+
+    ExperimentalWarning: VM Modules is an
+    experimental feature and might change at any time.
+
+The warning originated from the experimental Node.js
+VM Modules configuration used by Jest.
+
+The warning did not prevent successful test execution.
+
+Status: Non-blocking warning.
+
+## 15. Room Lifecycle Verification
+
+| Scenario | Verification Status |
+|---|---|
+| Explicit session room leave | Verified |
+| Notification isolation after leave | Verified within test window |
+| Socket disconnection | Verified |
+| JWT expiration disconnection | Verified |
+| Session room restoration | Verified |
+| Session ended notification | Verified |
+| Dedicated room count stress test | Pending |
+| Automatic session-end room eviction | Intentionally deferred |
+
+Socket.IO automatically removes disconnected sockets
+from their rooms.
+
+Immediate session-end room eviction is deferred to
+allow final notifications for previously accepted
+responses.
+
+Frontend session exit and component cleanup must
+manage room membership and event listeners.
+
+## 16. Test Execution Commands
+
+### WebSocket Authentication
+
+```powershell
+node scripts/test-websocket-auth.cjs
+```
+
+### WebSocket Integration
+
+```powershell
+Start-Sleep -Seconds 65
+
+node scripts/test-websocket-integration.cjs
+```
+
+### JWT Expiration
+
+```powershell
+node scripts/test-websocket-expiry.cjs
+```
+
+### Reconnection
+
+```powershell
+Start-Sleep -Seconds 65
+
+node scripts/test-websocket-reconnection.cjs
+```
+
+### Session Service Regression
+
+```powershell
+cd services/session-service
+
+npm run build
+npm run lint
+npm test -- --runInBand
+npm audit --omit=dev
+```
+
+### Response Service Regression
+
+Run from the repository root:
+
+```powershell
+cd services/response-service
+
+npm run build
+npm run lint
+npm test -- --runInBand
+npm audit --omit=dev
+```
+
+The backend services and required infrastructure
+must be running before executing WebSocket integration
+tests.
+
+Local test credentials must be configured without
+committing passwords to the repository.
+
+## 17. Performance Testing Plan
+
+The project requires performance testing with at
+least 200 concurrent participants.
+
+Performance testing will be performed using a
+dedicated load testing tool such as k6 or Artillery.
+
+### Planned Scenarios
+
+| Scenario | Objective | Status |
+|---|---|---|
+| Concurrent participant joining | Measure join API behavior | Pending |
+| 200 concurrent submissions | Measure response acceptance | Pending |
+| Concurrent duplicate submissions | Verify duplicate protection under load | Pending |
+| Kafka consumer interruption | Verify asynchronous recovery | Pending |
+| Kafka broker interruption | Verify event acceptance and recovery | Pending |
+| Concurrent WebSocket connections | Measure connection stability | Pending |
+| Frequent result notifications | Measure delivery behavior | Pending |
+| Analytics requests | Measure query performance | Pending |
+
+### Planned Performance Metrics
+
+| Metric | Actual Result |
+|---|---|
+| Concurrent participants | Not measured |
+| Requests per second | Not measured |
+| Response processing throughput | Not measured |
+| Average API latency | Not measured |
+| p95 API latency | Not measured |
+| p99 API latency | Not measured |
+| End-to-end processing latency | Not measured |
+| WebSocket notification latency | Not measured |
+| Load-test error rate | Not measured |
+| Kafka consumer lag under load | Not measured |
+| CPU utilization under load | Not measured |
+| Memory utilization under load | Not measured |
+
+Unit test execution duration must not be treated as
+API response latency or system throughput.
+
+HTTP 202 acceptance must be measured separately from
+successful asynchronous response processing.
+
+No production-scale performance claim is made until
+actual load testing has been completed.
+
+## 18. Planned Performance Optimization
+
+Potential optimization areas include:
+
+- Efficient PostgreSQL aggregation queries.
+- Appropriate database indexes.
+- Reduced redundant frontend API requests.
+- Coalesced realtime result notifications.
+- Controlled frontend data invalidation.
+- Efficient Kafka consumer processing.
+- Connection and event delivery monitoring.
+
+Optimizations must be justified using measured
+performance results rather than assumptions.
+
+Redis caching and distributed Socket.IO adapters
+will be considered only when justified by the
+observed workload and deployment requirements.
+
+## 19. Test Data Management
+
+Integration tests create controlled test fixtures,
+including users, sessions, polls, memberships,
+and responses.
+
+Generated identifiers allow test data to be inspected
+during debugging.
+
+Some fixtures remain in the local development database
+after test execution.
+
+Future improvements should include:
+
+- Automated fixture cleanup.
+- Isolated integration test databases.
+- Reproducible load testing datasets.
+- Environment-specific test credentials.
+- Automated test report collection.
+
+Test data must not be confused with production data.
+
+## 20. Known Limitations
+
+- Automatic frontend reconnection remains pending.
+- Frontend event deduplication remains pending.
+- Snapshot and event reconciliation remains pending.
+- Submission status recovery in the frontend remains pending.
+- Dedicated realtime service unit tests remain pending.
+- Dedicated room cleanup stress testing remains pending.
+- WebSocket message rate limiting requires review.
+- Token revocation is not implemented.
+- Multi-instance WebSocket broadcasting is not implemented.
+- Aggregate results and leaderboard testing remains pending.
+- Analytics and CSV export testing remains pending.
+- Kafka retry exhaustion verification remains incomplete.
+- Remaining Kafka recovery evidence must be collected.
+- Full application Docker Compose testing remains pending.
+- Load testing with 200 or more participants remains pending.
+- Earlier database benchmark and migration rollback evidence
+  must be completed where not already recorded.
+
+## 21. Next Testing Phase
+
+Day 9 testing will focus on:
+
+- Poll results calculation.
+- Option distribution.
+- Rating analytics.
+- Short text response retrieval.
+- Quiz leaderboard calculation.
+- Participation rate calculation.
+- Response time analytics.
+- Aggregate query correctness.
+- Analytics authorization.
+- API validation.
+- Pagination and filtering.
+- Swagger API documentation.
+- Database query performance.
+
+These tests will extend the existing realtime
+communication foundation with verified aggregate
+result functionality.
+
+## 22. Conclusion
+
+Day 8 established a tested realtime communication
+foundation for the Real-Time Live Polling &
+Feedback Platform.
+
+The latest successful regression executions passed
+183 checks across the Session Service, Response
+Service, and WebSocket integration scripts.
+
+Authentication, room authorization, Kafka-driven
+notifications, private notification isolation,
+JWT expiration, and manual reconnection were
+successfully verified within the tested scenarios.
+
+Both backend services passed build verification,
+lint verification, and production dependency audits.
+
+Remaining analytics implementation, frontend
+integration, security hardening, recovery verification,
+and performance testing must be completed before
+final production readiness assessment.
