@@ -1829,3 +1829,70 @@ Further independent review, developer reflection,
 security verification, frontend integration,
 analytics implementation, and performance testing
 remain necessary.
+
+## AI-LOG-012 — Analytics, Leaderboard and SQL Optimization
+
+**Date:** 13 December 2026
+
+**AI Tool:** ChatGPT
+
+**Development Phase:** Day 9 — Results, Leaderboard and Analytics
+
+### Purpose
+
+AI assistance was used for designing analytics queries, implementing response aggregation, documenting API contracts, investigating PostgreSQL execution plans, and developing performance benchmark scripts.
+
+### Prompt Summary
+
+- Implement authorized poll results and leaderboard APIs.
+- Implement poll-level and session-level analytics.
+- Compare original and optimized SQL query performance.
+- Preserve analytics response contracts and calculation semantics.
+- Generate Swagger response schemas and technical documentation.
+- Avoid unnecessary testing while retaining critical verification.
+
+### AI Contributions
+
+- SQL aggregation and pagination suggestions.
+- Analytics service and controller implementation assistance.
+- PostgreSQL execution-plan analysis.
+- Synthetic benchmark scripts.
+- SQL optimization suggestions.
+- Swagger response DTO generation.
+- Technical documentation drafts.
+
+### Validation Performed
+
+Previously executed integration and consistency suites reported 150 successful checks.
+
+The original-versus-optimized SQL benchmark completed 240 measured executions.
+
+The maximum observed average latency reduction was 43.094%, and the maximum P95 latency reduction was 50.449%.
+
+### Issues Identified
+
+- The initial SQL transformation script failed because its expected source text did not match the baseline file.
+- The test database initially lacked required analytics permissions.
+- Increasing work_mem improved some queries but did not consistently improve every scenario.
+- The optimized Top Scorers query showed a small latency regression.
+
+### Corrections and Decisions
+
+- Normalized source line endings for SQL transformation.
+- Updated test database migrations and required read permissions.
+- Retained the existing production memory configuration.
+- Deferred additional indexes and Redis caching.
+- Prioritized mandatory functionality and critical verification over repeated performance experiments.
+
+### Developer Reflection
+
+To be completed by the developer:
+
+- Which generated implementation decisions were independently reviewed?
+- Which AI suggestions were modified or rejected, and why?
+- How would the analytics queries be implemented without AI assistance?
+- What was learned about PostgreSQL execution plans, transaction isolation, and aggregation?
+
+### Limitations
+
+AI-generated code and documentation require developer review. Synthetic benchmark measurements must not be represented as production or end-to-end API performance.

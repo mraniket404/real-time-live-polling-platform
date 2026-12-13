@@ -1,15 +1,15 @@
 # Real-Time Live Polling & Feedback Platform
 
 An event-driven full-stack platform for live polling,
-quizzes, participant feedback, realtime notifications,
-and session analytics.
+quizzes, participant feedback, real-time notifications,
+leaderboards, and session analytics.
 
 **Developer:** Aniket Gosavi
 **Organization:** Tekdi Technologies
 **Project Type:** Individual Internship Assignment
 **Role:** Full-Stack Engineer Intern
-**Last Updated:** 12 December 2026
-**Status:** In Development — Day 8 Completed
+**Last Updated:** 13 December 2026
+**Status:** In Development — Day 9 Implementation
 
 ---
 
@@ -25,8 +25,12 @@ and submit answers to active polls.
 Apache Kafka separates response acceptance from
 asynchronous response processing.
 
-Socket.IO delivers realtime notifications to
+Socket.IO delivers real-time notifications to
 authorized hosts and participants.
+
+PostgreSQL provides persistent storage, response
+aggregation, quiz scoring, leaderboards, and
+session analytics.
 
 The platform consists of two assignment parts:
 
@@ -35,6 +39,8 @@ The platform consists of two assignment parts:
 
 Part 2 implementation depends on Part 1 review,
 acceptance, and production repository access.
+
+---
 
 ## Development Status
 
@@ -55,13 +61,18 @@ acceptance, and production repository access.
 | Quiz Scoring | Implemented |
 | Retry and Dead-Letter Handling | Implemented with limitations |
 | WebSocket Authentication | Implemented |
-| Realtime Room Authorization | Implemented |
-| Realtime Notifications | Implemented |
+| Real-Time Room Authorization | Implemented |
+| Real-Time Notifications | Implemented |
 | JWT Expiration Handling | Implemented |
 | Manual Reconnection and State Recovery | Verified |
-| Results API | Pending |
-| Quiz Leaderboard API | Pending |
-| Session Analytics | Pending |
+| Poll Results API | Implemented |
+| Quiz Leaderboard API | Implemented |
+| Real-Time Leaderboard | Implemented |
+| Poll Analytics API | Implemented |
+| Session Analytics API | Implemented |
+| Analytics Filtering and Pagination | Implemented |
+| SQL Performance Optimization | Implemented and benchmarked |
+| Swagger Response Schemas | Implementation provided; final verification pending |
 | React Frontend | Pending |
 | CSV Export | Pending |
 | Full Application Docker Deployment | Pending |
@@ -70,6 +81,8 @@ acceptance, and production repository access.
 
 Implementation status does not imply complete
 production readiness or exhaustive verification.
+
+---
 
 ## Features
 
@@ -168,11 +181,110 @@ the original project requirements.
 - JWT expiration handling.
 - Manual reconnection and session state recovery.
 
-Result and leaderboard notifications currently
-indicate that data has changed.
+WebSocket notifications indicate that data has changed.
 
-Complete aggregate APIs and frontend integration
-remain pending.
+Clients can retrieve updated results and leaderboard
+snapshots through authorized REST APIs.
+
+### Poll Results
+
+- Aggregated response counts.
+- Total eligible participants.
+- Poll participation rate.
+- Option-wise vote distribution.
+- Option-wise vote percentages.
+- Rating distribution.
+- Weighted average rating.
+- Support for zero-response polls.
+- Participant-safe result visibility.
+- Host and participant authorization.
+
+Only successfully persisted responses contribute
+to poll results.
+
+Participants cannot access open quiz results.
+
+### Quiz Leaderboard
+
+- Participant ranking.
+- Total quiz score.
+- Attempted questions.
+- Correct answers.
+- Average response time.
+- Pagination.
+- Equal-score ranking using DENSE_RANK.
+- Deterministic ordering.
+- Support for participants with zero scores.
+- Real-time leaderboard update notifications.
+
+Hosts can access open and closed quiz scores.
+
+Participants can access closed quiz scores only.
+
+### Poll Analytics
+
+- Total responses.
+- Eligible participants.
+- Unanswered participants.
+- Participation rate.
+- Option and rating distributions.
+- Minimum response time.
+- Maximum response time.
+- Average response time.
+- Quiz accuracy.
+- Correct and incorrect response counts.
+- Minimum, maximum, and average quiz scores.
+- Short-text answer length statistics.
+
+Poll analytics are restricted to the poll-owning host.
+
+Raw short-text answers are not exposed through
+aggregate analytics endpoints.
+
+### Session Analytics
+
+- Total session participants.
+- Active and inactive participants.
+- Total polls.
+- Total responses.
+- Eligible response opportunities.
+- Overall participation rate.
+- Poll type distribution.
+- Poll status distribution.
+- Response time statistics.
+- Quiz performance statistics.
+- Top scorers.
+- Paginated poll-wise analytics.
+
+Supported filters:
+
+- Poll type.
+- Poll status.
+- Poll opening date range.
+- Pagination.
+- Top scorer limit.
+
+Date filters apply to poll opening timestamps.
+
+Session analytics are restricted to the session owner.
+
+### Analytics Performance Optimization
+
+- Native PostgreSQL enum comparisons.
+- Reusable participant eligibility calculations.
+- Participant-level response aggregation.
+- Paginated poll eligibility calculations.
+- Parameterized SQL queries.
+- Consistent analytics snapshots using REPEATABLE READ.
+- Restricted cross-schema database permissions.
+- Execution-plan analysis using EXPLAIN ANALYZE.
+- Before-and-after SQL performance benchmarking.
+
+Redis caching and pre-aggregated analytics are
+deferred until additional workload evidence
+justifies their complexity.
+
+---
 
 ## Technology Stack
 
@@ -182,22 +294,26 @@ remain pending.
 | Programming Language | TypeScript |
 | Database | PostgreSQL 17 |
 | ORM | TypeORM |
+| Analytics | PostgreSQL SQL, CTEs, Window Functions |
 | Message Broker | Apache Kafka |
 | Kafka Client | KafkaJS |
 | Authentication | Passport, JWT RS256 |
 | Password Hashing | bcrypt |
-| Realtime Communication | Socket.IO |
+| Real-Time Communication | Socket.IO |
 | Request Validation | class-validator |
 | Event Validation | Zod |
 | API Documentation | Swagger / OpenAPI |
 | Unit Testing | Jest |
 | HTTP Integration Testing | Supertest |
 | Functional Testing | Node.js and PowerShell scripts |
+| SQL Benchmarking | EXPLAIN ANALYZE and BUFFERS |
 | Code Quality | Oxlint |
 | Infrastructure | Docker Compose |
 | Version Control | Git and GitHub |
 | Frontend | React and TypeScript — Planned |
 | Load Testing | k6 or Artillery — Planned |
+
+---
 
 ## System Architecture
 
@@ -211,9 +327,11 @@ flowchart LR
     R[Response Service - 3003]
     D[(PostgreSQL)]
     W[Socket.IO Gateway]
+    AN[Analytics Module]
 
     C -->|Authentication| A
-    C -->|REST APIs| S
+    C -->|Session and Poll APIs| S
+    C -->|Results and Analytics APIs| R
 
     A --> D
     S --> D
@@ -226,6 +344,9 @@ flowchart LR
     R -->|Processing Status| K
     K -->|Status Consumer| S
 
+    R --> AN
+    AN -->|Aggregation Queries| D
+
     R --> W
     W <-->|WebSocket| C
 ```
@@ -236,16 +357,20 @@ clients and the planned React frontend.
 The backend consists of three independently
 runnable NestJS services.
 
+---
+
 ## Backend Services
 
 | Service | Port | Responsibility |
 |---|---:|---|
 | Auth Service | 3001 | Authentication, users, JWT issuance |
 | Session Service | 3002 | Sessions, polls, membership, submission acceptance |
-| Response Service | 3003 | Response processing, scoring, realtime notifications |
+| Response Service | 3003 | Response processing, scoring, results, leaderboards, analytics, real-time notifications |
 | PostgreSQL | 5432 | Persistent application data |
 | Kafka | 9092 | Asynchronous event communication |
 | React Frontend | 5173 | Planned user interface |
+
+---
 
 ## Repository Structure
 
@@ -255,6 +380,17 @@ real-time-live-polling-platform/
 │   ├── auth-service/
 │   ├── session-service/
 │   └── response-service/
+│       └── src/
+│           ├── analytics/
+│           │   ├── controllers/
+│           │   ├── dto/
+│           │   ├── interfaces/
+│           │   ├── queries/
+│           │   ├── services/
+│           │   └── analytics.module.ts
+│           ├── auth/
+│           ├── kafka/
+│           └── realtime/
 ├── frontend/
 ├── database/
 │   ├── init/
@@ -270,10 +406,14 @@ real-time-live-polling-platform/
 │   ├── poll-management-design.md
 │   ├── kafka-integration-design.md
 │   ├── realtime-websocket-design.md
+│   ├── analytics-design.md
+│   ├── analytics-performance-report.md
 │   ├── testing-performance-report.md
 │   ├── ai-utilization-report.md
 │   └── openapi/
 ├── load-tests/
+│   ├── baselines/
+│   └── results/
 ├── postman/
 ├── compose.yaml
 ├── .env.example
@@ -282,9 +422,17 @@ real-time-live-polling-platform/
 └── README.md
 ```
 
+The structure includes local benchmark directories
+and Day 9 documentation files.
+
+Generated benchmark results may be excluded from
+version control according to repository rules.
+
 Frontend, load testing, and Postman directories
 are reserved for subsequent implementation where
 their contents are not yet available.
+
+---
 
 ## Getting Started
 
@@ -464,6 +612,9 @@ cd ../..
 Migration order is important because some database
 relationships and permissions cross service schemas.
 
+Analytics queries require the latest cross-schema
+read permission migrations.
+
 ### 7. Create Kafka Topics
 
 Run from the repository root:
@@ -529,6 +680,17 @@ npm run start:dev
 
 Wait until all services have initialized.
 
+### 10. Access API Documentation
+
+- Auth Service: http://localhost:3001/docs
+- Session Service: http://localhost:3002/docs
+- Response Service: http://localhost:3003/docs
+
+Authenticate through the Auth Service and use
+the returned access token for protected APIs.
+
+---
+
 ## Environment Configuration
 
 ### Common Database Configuration
@@ -587,6 +749,8 @@ The incoming message size limit is expressed in bytes.
 Service-specific .env.example files remain the
 primary configuration reference.
 
+---
+
 ## Database Architecture
 
 The application uses PostgreSQL with separate
@@ -627,7 +791,29 @@ Database schema synchronization is disabled.
 
 Schema changes are managed through migrations.
 
-See docs/database-design.md for detailed design.
+### Analytics Database Access
+
+The Response Service receives restricted read
+permissions for required columns in the Auth
+and Session schemas.
+
+Analytics queries require access to selected
+user, session, poll, option, and participant
+membership information.
+
+The Response Service must not receive unrestricted
+access to user credentials or unrelated data.
+
+Analytics queries use parameterized SQL and
+REPEATABLE READ transactions.
+
+PostgreSQL remains the source of truth.
+
+See [Database Design](docs/database-design.md)
+and [Analytics Design](docs/analytics-design.md)
+for detailed implementation information.
+
+---
 
 ## Kafka Architecture
 
@@ -700,6 +886,8 @@ has already completed.
 The exhausted transient retry path requires
 additional implementation and verification.
 
+---
+
 ## REST API Reference
 
 Base API prefix:
@@ -762,24 +950,132 @@ Submission status values:
 - PROCESSED
 - FAILED
 
-### Planned Analytics APIs
+### Results and Analytics APIs
 
 Response Service:
 
     http://localhost:3003
 
-The following capabilities remain pending:
+| Method | Endpoint | Authorized Roles |
+|---|---|---|
+| GET | /api/v1/polls/:pollId/results | Host, Participant |
+| GET | /api/v1/sessions/:sessionId/leaderboard | Host, Participant |
+| GET | /api/v1/polls/:pollId/analytics | Host |
+| GET | /api/v1/sessions/:sessionId/analytics | Host |
 
-- Poll results.
-- Option distribution.
-- Rating analytics.
-- Session participation analytics.
-- Response time analytics.
-- Quiz leaderboard.
-- CSV export.
+Resource-level authorization is enforced in
+addition to role-based authorization.
 
-Final endpoint contracts will be documented
-during the analytics implementation phase.
+Hosts must own the requested session.
+
+Participants must belong to the requested session
+and satisfy applicable result visibility rules.
+
+### Leaderboard Query Parameters
+
+| Parameter | Default | Description |
+|---|---:|---|
+| page | 1 | Page number |
+| limit | 10 | Entries per page, maximum 100 |
+
+Example:
+
+```http
+GET /api/v1/sessions/{sessionId}/leaderboard?page=1&limit=10
+```
+
+### Session Analytics Query Parameters
+
+| Parameter | Default | Description |
+|---|---|---|
+| pollType | None | Filter by poll type |
+| pollStatus | None | Filter by poll status |
+| from | None | Inclusive poll opening start timestamp |
+| to | None | Inclusive poll opening end timestamp |
+| page | 1 | Poll analytics page |
+| limit | 10 | Polls per page, maximum 100 |
+| topLimit | 5 | Top scorers, maximum 20 |
+
+Example:
+
+```http
+GET /api/v1/sessions/{sessionId}/analytics?pollType=RATING&pollStatus=CLOSED&page=1&limit=10
+```
+
+### CSV Export
+
+CSV export remains planned for the upcoming
+analytics dashboard implementation phase.
+
+---
+
+## Analytics Calculation Rules
+
+### Poll Participation Rate
+
+    participationRate =
+        totalResponses / eligibleParticipants × 100
+
+A zero denominator produces a participation rate
+of zero.
+
+Participants joining after a poll closes are not
+included in that poll's eligible participant count.
+
+### Session Participation Rate
+
+    overallParticipationRate =
+        totalResponses / eligibleResponseOpportunities × 100
+
+Eligible response opportunities are calculated
+across the selected polls.
+
+Draft polls contribute zero eligible response
+opportunities.
+
+### Option Distribution
+
+    optionPercentage =
+        optionVotes / totalResponses × 100
+
+For multiple-choice polls, the sum of option
+percentages may exceed 100 percent because a
+participant can select multiple options.
+
+### Response Time
+
+    responseTime =
+        submittedAt - openedAt
+
+Response time is measured in milliseconds.
+
+Minimum, maximum, and average response times
+are calculated from valid persisted responses.
+
+### Quiz Accuracy
+
+    accuracyRate =
+        correctResponses / totalQuizResponses × 100
+
+A zero denominator produces an accuracy rate
+of zero.
+
+### Leaderboard Ranking
+
+DENSE_RANK assigns equal ranks to participants
+with equal total scores.
+
+Secondary ordering uses:
+
+1. Total score descending.
+2. Correct answers descending.
+3. Average response time ascending.
+4. Participant identifier ascending.
+
+Secondary ordering provides deterministic display
+order without changing equal-score ranks.
+
+---
 
 ## WebSocket API
 
@@ -871,6 +1167,10 @@ socket.on('results:updated', (event) => {
   console.log('Results changed:', event);
 });
 
+socket.on('leaderboard:updated', (event) => {
+  console.log('Leaderboard changed:', event);
+});
+
 socket.on('submission:processed', (event) => {
   console.log('Submission processed:', event);
 });
@@ -880,13 +1180,29 @@ socket.on('auth:expired', () => {
 });
 ```
 
+### Real-Time Analytics Strategy
+
+WebSocket events notify authorized clients that
+results or leaderboard data has changed.
+
+Clients retrieve updated data through authorized
+REST endpoints.
+
+This approach avoids broadcasting sensitive quiz
+scores or unrestricted analytics information.
+
+Frontend event-driven query invalidation,
+deduplication, and request coordination remain
+part of the upcoming frontend implementation.
+
 ### Reconnection Strategy
 
 1. Reconnect using a valid JWT.
 2. Rejoin the authorized session room.
 3. Retrieve the latest session state through REST.
 4. Restore active polls.
-5. Resume receiving notifications.
+5. Retrieve the latest authorized analytics snapshots.
+6. Resume receiving notifications.
 
 Manual reconnection and state recovery have been
 verified through integration testing.
@@ -897,6 +1213,8 @@ remain pending.
 WebSocket notifications are best-effort messages.
 
 PostgreSQL remains the source of truth.
+
+---
 
 ## Swagger Documentation
 
@@ -912,8 +1230,20 @@ OpenAPI JSON:
 - http://localhost:3002/docs-json
 - http://localhost:3003/docs-json
 
+Day 9 analytics response schema definitions:
+
+- PollResultsResponseDto
+- LeaderboardResponseDto
+- PollAnalyticsResponseDto
+- SessionAnalyticsResponseDto
+
+Final generated OpenAPI schema verification
+remains part of Day 9 completion.
+
 Existing exported OpenAPI snapshots may require
 refreshing after recent implementation changes.
+
+---
 
 ## Health Check Endpoints
 
@@ -939,6 +1269,8 @@ Invoke-RestMethod `
 Health endpoints include the configured health
 indicators. They do not independently guarantee
 complete end-to-end Kafka processing health.
+
+---
 
 ## Testing
 
@@ -985,8 +1317,6 @@ node scripts/test-websocket-auth.cjs
 ### WebSocket Integration Testing
 
 ```powershell
-Start-Sleep -Seconds 65
-
 node scripts/test-websocket-integration.cjs
 ```
 
@@ -999,22 +1329,79 @@ node scripts/test-websocket-expiry.cjs
 ### Reconnection Testing
 
 ```powershell
-Start-Sleep -Seconds 65
-
 node scripts/test-websocket-reconnection.cjs
+```
+
+### Poll Results Testing
+
+```powershell
+node scripts/test-poll-results.cjs
+```
+
+### Participant Results Authorization
+
+```powershell
+node scripts/test-participant-results-access.cjs
+```
+
+### Leaderboard Integration
+
+```powershell
+node scripts/test-leaderboard-integration.cjs
+```
+
+### Real-Time Leaderboard
+
+```powershell
+node scripts/test-leaderboard-realtime.cjs
+```
+
+### Poll Analytics Integration
+
+```powershell
+node scripts/test-poll-analytics.cjs
+```
+
+### Session Analytics Integration
+
+```powershell
+node scripts/test-session-analytics.cjs
+```
+
+### Analytics Snapshot Consistency
+
+```powershell
+node scripts/test-analytics-consistency.cjs
 ```
 
 Integration scripts require running services,
 local test fixtures, and appropriate test credentials.
 
-Configure required variables such as TEST_HOST_EMAIL,
-TEST_HOST_PASSWORD, TEST_SECOND_HOST_EMAIL, and
-TEST_SECOND_HOST_PASSWORD where required by the
+Configure required variables such as:
+
+- TEST_HOST_EMAIL
+- TEST_HOST_PASSWORD
+- TEST_SECOND_HOST_EMAIL
+- TEST_SECOND_HOST_PASSWORD
+- TEST_OTHER_HOST_EMAIL
+- TEST_OTHER_HOST_PASSWORD
+
+Use the variable names required by each
 individual test script.
 
 Do not commit test passwords.
 
-## Latest Verified Test Results
+Some integration scripts create persistent
+development fixtures.
+
+Run them against the intended local development
+environment, never against production data.
+
+---
+
+## Verified Test Results
+
+### Day 8 — Backend and WebSocket Verification
 
 Execution date: 12 December 2026.
 
@@ -1028,12 +1415,29 @@ Execution date: 12 December 2026.
 | Reconnection | 6 | 0 |
 | Total | 183 | 0 |
 
-These totals combine the latest successful execution
-of each test category.
+### Day 9 — Analytics Integration Verification
 
-They do not represent a single uninterrupted run.
+Execution date: 13 December 2026.
 
-### Backend Quality Results
+| Test Category | Passed | Failed |
+|---|---:|---:|
+| Poll Results Integration | 13 | 0 |
+| Participant Results Access | 15 | 0 |
+| Leaderboard Integration | 30 | 0 |
+| Real-Time Leaderboard | 10 | 0 |
+| Poll Analytics Integration | 30 | 0 |
+| Session Analytics Integration | 40 | 0 |
+| Analytics Snapshot Consistency | 12 | 0 |
+| Total | 150 | 0 |
+
+These totals represent previously verified successful
+executions of individual test categories.
+
+They do not represent a single uninterrupted run
+or a complete final regression test after all
+Day 9 SQL and documentation changes.
+
+### Historical Backend Quality Results
 
 | Check | Session Service | Response Service |
 |---|---|---|
@@ -1043,6 +1447,11 @@ They do not represent a single uninterrupted run.
 | Lint errors | 0 | 0 |
 | Unit suites | 8/8 | 4/4 |
 | Production audit vulnerabilities | 0 | 0 |
+
+These results were recorded during Day 8.
+
+Final Day 9 build, lint, and dependency verification
+must be recorded separately when available.
 
 ### Earlier Kafka Verification
 
@@ -1054,7 +1463,204 @@ They do not represent a single uninterrupted run.
 Historical test results are recorded separately
 in the testing and performance report.
 
-## Performance Testing
+---
+
+## Analytics Performance Optimization
+
+### Benchmark Objective
+
+The objective was to reduce PostgreSQL analytics
+query execution latency without changing:
+
+- API response contracts.
+- Analytics calculation semantics.
+- Database constraints.
+- Production memory configuration.
+- Existing database indexes.
+
+### Benchmark Dataset
+
+| Parameter | Value |
+|---|---:|
+| Participants | 2,000 |
+| Total polls | 50 |
+| Quiz polls | 10 |
+| Rating polls | 40 |
+| Responses | 100,000 |
+| Measured SQL executions | 240 |
+
+Synthetic benchmark data was generated inside
+an isolated test database transaction.
+
+The benchmark transaction was rolled back
+after execution.
+
+Synthetic data was inserted directly for SQL
+benchmarking and does not represent Kafka
+processing throughput.
+
+### Identified Bottlenecks
+
+PostgreSQL execution-plan analysis identified:
+
+- Large intermediate participant eligibility joins.
+- External sorting.
+- Temporary storage usage.
+- Inaccurate cardinality estimates.
+- Expensive distinct-participant aggregation.
+
+### Implemented Optimizations
+
+#### Native Enum Filtering
+
+Replaced text casts on poll type and status
+columns with native PostgreSQL enum comparisons.
+
+#### Participant Eligibility Reuse
+
+Introduced eligibility calculations based on
+distinct session and cutoff timestamp combinations.
+
+#### Participant-Level Aggregation
+
+Introduced participant-level response aggregation
+to reduce expensive distinct counting.
+
+Weighted response-time calculations preserve
+the intended aggregation semantics.
+
+#### Paginated Poll Analytics
+
+Restricted eligibility calculations to the
+selected page of polls.
+
+### Before and After — Average Query Latency
+
+| Query | Original (ms) | Optimized (ms) | Reduction |
+|---|---:|---:|---:|
+| Session Analytics Summary | 424.036 | 310.007 | 26.891% |
+| Filtered Rating Analytics | 244.340 | 139.044 | 43.094% |
+| Filtered Quiz Analytics | 58.606 | 49.608 | 15.353% |
+| Session Poll Analytics | 37.204 | 30.173 | 18.899% |
+| Session Poll Analytics Page 2 | 39.449 | 32.145 | 18.515% |
+| Session Top Scorers | 38.004 | 39.406 | -3.689% |
+
+### Before and After — P95 Query Latency
+
+| Query | Original (ms) | Optimized (ms) | Reduction |
+|---|---:|---:|---:|
+| Session Analytics Summary | 632.168 | 471.720 | 25.381% |
+| Filtered Rating Analytics | 334.414 | 165.705 | 50.449% |
+| Filtered Quiz Analytics | 71.022 | 56.638 | 20.253% |
+| Session Poll Analytics | 42.874 | 32.739 | 23.639% |
+| Session Poll Analytics Page 2 | 49.969 | 40.225 | 19.500% |
+| Session Top Scorers | 45.688 | 49.035 | -7.326% |
+
+Negative reduction percentages indicate
+increased execution latency.
+
+### Temporary Storage Usage
+
+| Query | Original Temp Blocks Written | Optimized Temp Blocks Written |
+|---|---:|---:|
+| Session Analytics Summary | 1,815 | 0 |
+| Filtered Rating Analytics | 1,453 | 0 |
+
+Temporary block writes were eliminated in both
+affected benchmark scenarios.
+
+### Performance Summary
+
+- Five of six measured query scenarios improved.
+- Maximum average latency reduction: 43.094%.
+- Maximum P95 latency reduction: 50.449%.
+- Temporary block writes eliminated in two scenarios.
+- No additional database indexes introduced.
+- No production memory configuration changes.
+
+The Top Scorers query showed a small regression
+of 3.689% in average latency and 7.326% in P95 latency.
+
+This remains a documented performance trade-off.
+
+### Memory Configuration Experiment
+
+Transaction-local work_mem values of 4MB and
+16MB were compared using the same synthetic dataset.
+
+Increasing work_mem reduced temporary storage
+usage for expensive aggregation queries but did
+not consistently improve every query scenario.
+
+The production memory configuration was not changed.
+
+Increasing work_mem can increase memory consumption
+across concurrent queries and execution-plan operations.
+
+### Benchmark Reproduction
+
+The isolated test database must be running with
+all required migrations and permissions applied.
+
+Configure the required test database credentials
+before running benchmark scripts.
+
+Build the Response Service first:
+
+```powershell
+cd services/response-service
+
+npm run build
+
+cd ../..
+```
+
+Run benchmark scripts:
+
+```powershell
+node scripts/benchmark-analytics-queries.cjs
+
+node scripts/benchmark-large-analytics.cjs
+
+node scripts/benchmark-sql-optimization.cjs
+```
+
+Generate the performance report:
+
+```powershell
+node scripts/generate-analytics-performance-report.cjs
+```
+
+The original SQL baseline must be available at:
+
+    load-tests/baselines/session-analytics.baseline.ts
+
+Benchmark evidence is generated under:
+
+    load-tests/results/
+
+### Benchmark Limitations
+
+- Synthetic single-session dataset.
+- Dense participant response coverage.
+- Shared poll closing timestamps.
+- Sequential SQL measurements.
+- EXPLAIN ANALYZE instrumentation overhead.
+- Potential cache and background activity effects.
+- No concurrent HTTP workload measurement.
+- No Kafka throughput measurement.
+- Additional sparse-response and varied-cutoff
+  verification remains deferred.
+
+Final optimized-query correctness acceptance
+requires appropriate regression verification.
+
+These results must not be represented as
+production API response times.
+
+---
+
+## Application Load Testing
 
 The project requires load testing with at least
 200 concurrent participants.
@@ -1070,12 +1676,18 @@ Planned performance measurements include:
 - Database query performance.
 - CPU and memory utilization.
 
-Actual load testing results remain pending.
+Actual concurrent application load testing
+results remain pending.
+
+SQL benchmarks do not replace mandatory
+application load testing.
 
 Unit test execution times are not production
 performance measurements.
 
 No production-scale performance claims are made.
+
+---
 
 ## Security
 
@@ -1094,6 +1706,10 @@ Implemented security controls include:
 - JWT expiration enforcement.
 - Private notification isolation.
 - Restricted database permissions.
+- Parameterized analytics queries.
+- Host-only analytics access.
+- Protected open quiz result visibility.
+- Restricted short-text analytics exposure.
 - Environment-based configuration.
 
 Security requirements:
@@ -1102,31 +1718,48 @@ Security requirements:
 - Never commit private signing keys.
 - Never expose password hashes.
 - Never log sensitive credentials.
+- Restore normal rate limits after local testing.
 - Use TLS in production.
 - Review dependencies and application security.
 
 A successful dependency audit does not guarantee
 complete application security.
 
+---
+
 ## Known Limitations
 
-- Aggregate results and leaderboard APIs are pending.
 - React frontend implementation is pending.
-- Analytics and CSV export are pending.
+- CSV export is pending.
 - Automatic frontend reconnection is pending.
 - Event deduplication and snapshot reconciliation
   are pending.
-- Dedicated realtime unit tests are pending.
+- Dedicated real-time unit tests remain incomplete.
 - WebSocket message rate limiting requires review.
 - Token revocation is not implemented.
+- Host and administrator provisioning requires
+  requirement clarification.
 - Multi-instance WebSocket coordination is pending.
 - Session-end automatic room eviction is deferred.
 - Kafka retry exhaustion requires further work.
 - Remaining Kafka recovery evidence is incomplete.
+- Transactional outbox design requires mentor
+  confirmation.
+- Top Scorers showed a small benchmark regression.
+- SQL benchmark coverage is limited to synthetic
+  workloads.
+- Final optimized-query regression verification
+  remains pending.
+- Redis caching and pre-aggregated analytics are
+  not implemented.
+- Final Swagger schema verification is pending.
 - Full application containerization is pending.
-- Load testing with 200 or more participants is pending.
+- Load testing with 200 or more participants
+  is pending.
 
 The platform is under active development.
+
+---
 
 ## Troubleshooting
 
@@ -1176,7 +1809,7 @@ Verify:
 - Connection origin is allowed.
 - Session ownership or membership is valid.
 
-### Realtime Notifications Not Received
+### Real-Time Notifications Not Received
 
 Verify:
 
@@ -1186,6 +1819,45 @@ Verify:
 - Lifecycle and response broadcast integration.
 - Client room membership.
 - Event listener registration.
+
+### Analytics API Returns HTTP 403
+
+Verify:
+
+- JWT role.
+- Session ownership.
+- Participant membership.
+- Requested poll status.
+- Quiz result visibility restrictions.
+- Host-only analytics authorization.
+
+HTTP 403 may represent expected access control
+behavior rather than an application error.
+
+### Analytics Database Permission Error
+
+Verify:
+
+- Latest Auth Service migrations.
+- Latest Session Service migrations.
+- Latest Response Service migrations.
+- Required cross-schema SELECT permissions.
+- Correct Response Service database user.
+- Correct target database.
+
+Do not grant unrestricted database permissions
+to resolve individual analytics access errors.
+
+### Analytics Endpoint Returns HTTP 404
+
+Verify:
+
+- Response Service is running.
+- Correct API prefix is used.
+- AnalyticsModule is imported.
+- Analytics controller is registered.
+- Requested resource exists.
+- Latest source code has been built or restarted.
 
 ### HTTP 429 During Testing
 
@@ -1197,6 +1869,22 @@ before executing another integration script.
 
 Do not disable security controls merely to make
 tests pass.
+
+### Benchmark Execution Failure
+
+Verify:
+
+- Isolated test database is running.
+- Test database credentials are configured.
+- Required migrations are applied.
+- Response Service has been built.
+- Original SQL baseline is available.
+- Benchmark output directory is writable.
+
+Never execute synthetic large-dataset benchmark
+scripts against production databases.
+
+---
 
 ## Technical Documentation
 
@@ -1211,9 +1899,13 @@ tests pass.
 | [Poll Management](docs/poll-management-design.md) | Poll and quiz configuration |
 | [Kafka Integration](docs/kafka-integration-design.md) | Asynchronous response processing |
 | [Realtime Design](docs/realtime-websocket-design.md) | WebSocket architecture and security |
+| [Analytics Design](docs/analytics-design.md) | Results, leaderboard, and analytics architecture |
+| [Analytics Performance Report](docs/analytics-performance-report.md) | SQL benchmark methodology and measurements |
 | [Testing Report](docs/testing-performance-report.md) | Actual test results and performance plan |
 | [AI Utilization](docs/ai-utilization-report.md) | AI assistance and validation |
 | [AI Log](AI_LOG.md) | Significant AI interactions |
+
+---
 
 ## Development Workflow
 
@@ -1225,21 +1917,28 @@ Development process:
 2. Understand and design the feature.
 3. Create a feature branch.
 4. Implement the feature.
-5. Execute automated tests.
+5. Execute necessary automated tests.
 6. Review security and code quality.
 7. Update documentation.
 8. Commit changes.
 9. Create a pull request.
 10. Review and merge.
 
+Testing is prioritized according to business
+criticality, security requirements, integration
+risk, and assignment evaluation criteria.
+
 Sensitive configuration files must not be included
 in commits.
+
+---
 
 ## AI Utilization
 
 ChatGPT has provided substantial assistance with
 architecture, implementation code, debugging,
-testing scripts, and documentation.
+testing scripts, SQL optimization, performance
+analysis, and documentation.
 
 AI-generated suggestions require local verification
 and independent technical review.
@@ -1256,6 +1955,8 @@ and the AI Utilization Report.
 Developer reflection and independent understanding
 must be completed before final evaluation.
 
+---
+
 ## Development Roadmap
 
 | Phase | Status |
@@ -1268,17 +1969,28 @@ must be completed before final evaluation.
 | Day 6 — Poll and Quiz Management | Implemented |
 | Day 7 — Kafka Response Processing | Implemented |
 | Day 8 — Real-Time WebSocket Integration | Implemented |
-| Day 9 — Results, Leaderboard and Analytics | Next |
-| Frontend Implementation | Pending |
-| Analytics Dashboard and CSV Export | Pending |
-| Docker Deployment and Load Testing | Pending |
-| Final Documentation and Demonstration | Pending |
+| Day 9 — Results, Leaderboard and Analytics | Implemented; final verification and PR pending |
+| Day 10 — React Frontend Foundation | Next |
+| Day 11 — Host and Participant Interfaces | Pending |
+| Day 12 — Analytics Dashboard and CSV Export | Pending |
+| Day 13 — Docker Deployment and Load Testing | Pending |
+| Day 14 — Final Documentation and Demonstration | Pending |
 | Part 2 — Production API Optimization | Awaiting access |
 
-Target Part 1 completion date: 19 December 2026.
+### Target Schedule
 
-The target depends on successful implementation,
-testing, documentation, and mentor review.
+| Milestone | Target Date |
+|---|---|
+| Part 1 implementation | 19 December 2026 |
+| Part 1 review and Part 2 access | Subject to mentor approval |
+| Part 2 completion | 28 December 2026 |
+| Final evaluation | 29 December 2026 |
+
+The schedule depends on successful implementation,
+mandatory testing, documentation, mentor review,
+and production repository access.
+
+---
 
 ## Author
 
