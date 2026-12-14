@@ -3477,3 +3477,28 @@ Remaining analytics implementation, frontend
 integration, security hardening, recovery verification,
 and performance testing must be completed before
 final production readiness assessment.
+
+## Frontend and Docker Integration Verification
+
+Date: 14 December 2026
+
+| Test | Result |
+|---|---|
+| Frontend production build | Passed |
+| Docker service startup | Passed |
+| Database migration initialization | Passed |
+| Kafka topic initialization | Passed |
+| Frontend application access | Passed |
+| Manual host and participant workflow | Developer-reported pass |
+| 250 concurrent submission acceptance | Passed |
+| Second benchmark database integrity | Passed |
+| Duplicate persisted responses in second benchmark | Zero |
+| p95 latency below 500 ms | Failed |
+| Authentication beyond 15 minutes | Known limitation |
+
+Detailed benchmark results are documented in
+[Load Testing Report](load-testing-report.md).
+
+Concurrent duplicate submission and consumer recovery
+scripts are available. Their final results require
+verification against saved test evidence.

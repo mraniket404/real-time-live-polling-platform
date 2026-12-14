@@ -62,6 +62,30 @@ export class ParticipantPollDto {
   options!: ParticipantOptionDto[];
 }
 
+// Participant-safe closed poll metadata.
+
+export class ParticipantClosedPollDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  question!: string;
+
+  @ApiProperty({ enum: PollType })
+  type!: PollType;
+
+  @ApiProperty({
+    enum: [PollStatus.CLOSED],
+  })
+  status!: PollStatus.CLOSED;
+
+  @ApiProperty()
+  isQuiz!: boolean;
+
+  @ApiProperty()
+  position!: number;
+}
+
 export class ParticipantSessionDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -111,4 +135,9 @@ export class JoinSessionResponseDto {
     type: [ParticipantPollDto],
   })
   activePolls!: ParticipantPollDto[];
+
+  @ApiProperty({
+    type: [ParticipantClosedPollDto],
+  })
+  closedPolls!: ParticipantClosedPollDto[];
 }

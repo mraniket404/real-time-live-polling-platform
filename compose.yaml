@@ -1,5 +1,9 @@
-
 services:
+
+  # ==========================================
+  # POSTGRESQL DATABASE
+  # ==========================================
+
   postgres:
     image: postgres:17
     container_name: live-polling-postgres
@@ -32,6 +36,11 @@ services:
 
     networks:
       - polling-network
+
+
+  # ==========================================
+  # APACHE KAFKA
+  # ==========================================
 
   kafka:
     image: apache/kafka:4.1.1
@@ -91,9 +100,419 @@ services:
     networks:
       - polling-network
 
+
+  # ==========================================
+  # KAFKA TOPIC INITIALIZATION
+  # ==========================================
+
+  kafka-init:
+    image: apache/kafka:4.1.1
+    container_name: live-polling-kafka-init
+
+    restart: "no"
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+    entrypoint:
+      - /bin/bash
+      - -ec
+
+    command:
+      - |
+        echo "Initializing Kafka topics..."
+
+        for topic in \
+          poll.response.submitted.v1 \
+          poll.response.retry.v1 \
+          poll.response.dlq.v1 \
+          poll.response.status.v1 \
+          session.lifecycle.v1
+        do
+          /opt/kafka/bin/kafka-topics.sh \
+            --bootstrap-server kafka:29092 \
+            --create \
+            --if-not-exists \
+            --topic "$$topic" \
+            --partitions 3 \
+            --replication-factor 1
+
+          echo "Topic ready: $$topic"
+        done
+
+        echo "Kafka initialization completed."
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # AUTH DATABASE MIGRATIONS
+  # ==========================================
+
+  auth-migrate:
+    image: livepoll-auth-service:1.0.0
+
+    container_name: live-polling-auth-migrate
+
+    restart: "no"
+
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+
+    environment:
+      NODE_ENV: production
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: auth_user
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      DB_SCHEMA: auth
+
+    command:
+      - node
+      - node_modules/typeorm/cli.js
+      - migration:run
+      - -d
+      - dist/database/data-source.js
+
+    healthcheck:
+      disable: true
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # SESSION DATABASE MIGRATIONS
+  # ==========================================
+
+  session-migrate:
+    image: livepoll-session-service:1.0.0
+
+    container_name: live-polling-session-migrate
+
+    restart: "no"
+
+    build:
+      context: ./services/session-service
+      dockerfile: Dockerfile
+
+    environment:
+      NODE_ENV: production
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: session_service_user
+      DB_PASSWORD: ${SESSION_DB_PASSWORD}
+      DB_SCHEMA: session
+
+    command:
+      - node
+      - node_modules/typeorm/cli.js
+      - migration:run
+      - -d
+      - dist/database/data-source.js
+
+    healthcheck:
+      disable: true
+
+    depends_on:
+      auth-migrate:
+        condition: service_completed_successfully
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # RESPONSE DATABASE MIGRATIONS
+  # ==========================================
+
+  response-migrate:
+    image: livepoll-response-service:1.0.0
+
+    container_name: live-polling-response-migrate
+
+    restart: "no"
+
+    build:
+      context: ./services/response-service
+      dockerfile: Dockerfile
+
+    environment:
+      NODE_ENV: production
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: response_user
+      DB_PASSWORD: ${RESPONSE_DB_PASSWORD}
+      DB_SCHEMA: response
+
+    command:
+      - node
+      - node_modules/typeorm/cli.js
+      - migration:run
+      - -d
+      - dist/database/data-source.js
+
+    healthcheck:
+      disable: true
+
+    depends_on:
+      session-migrate:
+        condition: service_completed_successfully
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # AUTH SERVICE
+  # ==========================================
+
+  auth-service:
+    image: livepoll-auth-service:1.0.0
+
+    container_name: live-polling-auth-service
+
+    restart: unless-stopped
+
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+
+    env_file:
+      - ./services/auth-service/.env
+
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: auth_user
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      DB_SCHEMA: auth
+
+      JWT_PRIVATE_KEY_PATH: /app/keys/private.pem
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+
+      JWT_ISSUER: live-polling-auth
+      JWT_AUDIENCE: live-polling-platform
+      JWT_ACCESS_TOKEN_TTL: 900
+
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+
+      RATE_LIMIT_TTL: "${RATE_LIMIT_TTL:-60000}"
+      RATE_LIMIT_MAX: "${RATE_LIMIT_MAX:-100}"
+      AUTH_LOGIN_RATE_LIMIT: "${AUTH_LOGIN_RATE_LIMIT:-5}"
+      AUTH_REGISTER_RATE_LIMIT: "${AUTH_REGISTER_RATE_LIMIT:-5}"
+
+      SEED_ENABLED: "false"
+
+    volumes:
+      - ./services/auth-service/keys/private.pem:/app/keys/private.pem:ro
+      - ./services/auth-service/keys/public.pem:/app/keys/public.pem:ro
+
+    ports:
+      - "127.0.0.1:3001:3001"
+
+    depends_on:
+      response-migrate:
+        condition: service_completed_successfully
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # SESSION SERVICE
+  # ==========================================
+
+  session-service:
+    image: livepoll-session-service:1.0.0
+
+    container_name: live-polling-session-service
+
+    restart: unless-stopped
+
+    build:
+      context: ./services/session-service
+      dockerfile: Dockerfile
+
+    env_file:
+      - ./services/session-service/.env
+
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: session_service_user
+      DB_PASSWORD: ${SESSION_DB_PASSWORD}
+      DB_SCHEMA: session
+
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+
+      JWT_ISSUER: live-polling-auth
+      JWT_AUDIENCE: live-polling-platform
+
+      KAFKA_BROKERS: kafka:29092
+
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+
+      SEED_ENABLED: "false"
+
+    volumes:
+      - ./services/auth-service/keys/public.pem:/app/keys/public.pem:ro
+
+    ports:
+      - "127.0.0.1:3002:3002"
+
+    depends_on:
+      response-migrate:
+        condition: service_completed_successfully
+
+      kafka-init:
+        condition: service_completed_successfully
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # RESPONSE & ANALYTICS SERVICE
+  # ==========================================
+
+  response-service:
+    image: livepoll-response-service:1.0.0
+
+    container_name: live-polling-response-service
+
+    restart: unless-stopped
+
+    build:
+      context: ./services/response-service
+      dockerfile: Dockerfile
+
+    env_file:
+      - ./services/response-service/.env
+
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: response_user
+      DB_PASSWORD: ${RESPONSE_DB_PASSWORD}
+      DB_SCHEMA: response
+
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+
+      JWT_ISSUER: live-polling-auth
+      JWT_AUDIENCE: live-polling-platform
+
+      KAFKA_BROKERS: kafka:29092
+
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+
+      WS_ALLOWED_ORIGINS: http://localhost:8080,http://localhost:5173
+
+      WS_PING_INTERVAL: 25000
+      WS_PING_TIMEOUT: 20000
+      WS_MAX_HTTP_BUFFER_SIZE: 100000
+
+      SEED_ENABLED: "false"
+
+    volumes:
+      - ./services/auth-service/keys/public.pem:/app/keys/public.pem:ro
+
+    ports:
+      - "127.0.0.1:3003:3003"
+
+    depends_on:
+      response-migrate:
+        condition: service_completed_successfully
+
+      kafka-init:
+        condition: service_completed_successfully
+
+    networks:
+      - polling-network
+
+
+  # ==========================================
+  # REACT FRONTEND + NGINX
+  # ==========================================
+
+  frontend:
+    image: livepoll-frontend:1.0.0
+
+    container_name: live-polling-frontend
+
+    restart: unless-stopped
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+      args:
+        VITE_APP_NAME: LivePoll
+
+        VITE_AUTH_API_URL: /gateway/auth/api/v1
+
+        VITE_SESSION_API_URL: /gateway/session/api/v1
+
+        VITE_RESPONSE_API_URL: /gateway/response/api/v1
+
+        VITE_SOCKET_URL: /
+
+        VITE_API_TIMEOUT: 10000
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      auth-service:
+        condition: service_healthy
+
+      session-service:
+        condition: service_healthy
+
+      response-service:
+        condition: service_healthy
+
+    networks:
+      - polling-network
+
+
+# ==========================================
+# PERSISTENT VOLUMES
+# ==========================================
+
 volumes:
   postgres_data:
   kafka_data:
+
+
+# ==========================================
+# INTERNAL DOCKER NETWORK
+# ==========================================
 
 networks:
   polling-network:

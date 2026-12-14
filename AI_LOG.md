@@ -1896,3 +1896,73 @@ To be completed by the developer:
 ### Limitations
 
 AI-generated code and documentation require developer review. Synthetic benchmark measurements must not be represented as production or end-to-end API performance.
+
+
+
+## AI_LOG_013 — Frontend, Docker and Performance Testing
+
+Date: 14 December 2026
+
+### AI Tool
+
+ChatGPT
+
+### Purpose
+
+- Frontend architecture and implementation assistance
+- React component and API integration guidance
+- Authentication state management
+- WebSocket integration
+- Docker and Nginx configuration
+- Load testing script development
+- Performance analysis
+- Documentation assistance
+
+### Prompt Summary
+
+Requested step-by-step implementation guidance,
+complete source code, responsive frontend components,
+Docker configuration, concurrent submission tests
+and technical documentation.
+
+### AI Contributions
+
+AI generated implementation code, configuration files,
+testing scripts, debugging suggestions and documentation
+drafts.
+
+### Validation Performed
+
+- Frontend production build
+- Docker service health verification
+- Manual host and participant workflow verification
+- Concurrent submission benchmarks
+- PostgreSQL data integrity verification
+
+### AI Suggestions Rejected or Reverted
+
+An optimization experiment combined a larger database
+connection pool with a SQL common table expression.
+
+The measured p95 latency increased from 1056.40 ms
+to 1442.66 ms.
+
+The experimental tracked source changes were reverted.
+
+An earlier duplicate submission test used expired
+access tokens and returned HTTP 401. This result was
+not treated as successful duplicate rejection evidence.
+
+### Known Issues
+
+The access token expires after 15 minutes, requiring
+users to authenticate again.
+
+Automatic refresh token functionality is planned
+for a separate implementation.
+
+### Personal Reflection
+
+To be completed by the developer based on actual
+understanding, independent decisions, validation
+experience and lessons learned.
