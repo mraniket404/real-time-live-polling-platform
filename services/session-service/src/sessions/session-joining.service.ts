@@ -4,15 +4,18 @@ import {
   ConflictException,
 } from '@nestjs/common';
 
-import { InjectRepository } from '@nestjs/typeorm';
+import {
+  InjectRepository,
+} from '@nestjs/typeorm';
 
 import {
   Repository,
-  In,
   EntityManager,
+  In,
 } from 'typeorm';
 
 import { Session } from './entities/session.entity';
+
 import { SessionStatus } from './enums/session-status.enum';
 
 import { Poll } from '../polls/entities/poll.entity';
@@ -29,9 +32,12 @@ import {
   ParticipantPollDto,
   ParticipantOptionDto,
   ParticipantSessionDto,
+  ParticipantClosedPollDto,
 } from './dto/join-session-response.dto';
 
-import { SessionStateResponseDto } from './dto/session-state-response.dto';
+import {
+  SessionStateResponseDto,
+} from './dto/session-state-response.dto';
 
 @Injectable()
 export class SessionJoiningService {
@@ -112,6 +118,12 @@ export class SessionJoiningService {
             session.id,
           );
 
+        const closedPolls =
+          await this.getClosedPolls(
+            manager,
+            session.id,
+          );
+
         return {
           message: alreadyJoined
             ? 'Participant already joined this session'
@@ -125,6 +137,7 @@ export class SessionJoiningService {
             this.toParticipantSession(session),
 
           activePolls,
+          closedPolls,
         };
       },
     );
@@ -187,7 +200,8 @@ export class SessionJoiningService {
           );
         }
 
-        // Fetch active polls only for live sessions.
+        // Active questions are only available
+        // while the session is live.
 
         const activePolls =
           session.status === SessionStatus.LIVE
@@ -196,6 +210,15 @@ export class SessionJoiningService {
                 session.id,
               )
             : [];
+
+        // Closed questions remain accessible
+        // in both LIVE and ENDED sessions.
+
+        const closedPolls =
+          await this.getClosedPolls(
+            manager,
+            session.id,
+          );
 
         return {
           participantId,
@@ -206,6 +229,7 @@ export class SessionJoiningService {
             this.toParticipantSession(session),
 
           activePolls,
+          closedPolls,
         };
       },
     );
@@ -303,6 +327,46 @@ export class SessionJoiningService {
       ratingMax: poll.ratingMax,
       openedAt: poll.openedAt,
       options: optionsByPoll.get(poll.id) ?? [],
+    }));
+  }
+
+  // FETCH CLOSED POLL HISTORY
+
+  private async getClosedPolls(
+    manager: EntityManager,
+    sessionId: string,
+  ): Promise<ParticipantClosedPollDto[]> {
+    const pollRepository =
+      manager.getRepository(Poll);
+
+    const polls = await pollRepository.find({
+      select: {
+        id: true,
+        question: true,
+        type: true,
+        status: true,
+        isQuiz: true,
+        position: true,
+      },
+
+      where: {
+        sessionId,
+        status: PollStatus.CLOSED,
+      },
+
+      order: {
+        position: 'ASC',
+        id: 'ASC',
+      },
+    });
+
+    return polls.map((poll) => ({
+      id: poll.id,
+      question: poll.question,
+      type: poll.type,
+      status: PollStatus.CLOSED,
+      isQuiz: poll.isQuiz,
+      position: poll.position,
     }));
   }
 }

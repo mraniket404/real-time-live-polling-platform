@@ -1,1091 +1,1122 @@
 # Real-Time Live Polling & Feedback Platform
 
-An event-driven full-stack platform for live polling,
-quizzes, participant feedback, real-time notifications,
-leaderboards, and session analytics.
+An event-driven full-stack platform for live polling, quizzes,
+participant feedback, real-time results, leaderboard and analytics.
 
+**Application:** LivePoll
 **Developer:** Aniket Gosavi
-**Organization:** Tekdi Technologies
-**Project Type:** Individual Internship Assignment
 **Role:** Full-Stack Engineer Intern
-**Last Updated:** 13 December 2026
-**Status:** In Development — Day 9 Implementation
+**Organization:** Tekdi Technologies
+**Project Type:** Individual Internship Project
+**Last Updated:** 14 December 2026
+**Status:** Part 1 implementation completed; final review pending.
 
 ---
 
-## Overview
+## Table of Contents
 
-The platform allows hosts to create live sessions,
-configure polls and quizzes, and collect participant
-responses.
-
-Participants join sessions using unique join codes
-and submit answers to active polls.
-
-Apache Kafka separates response acceptance from
-asynchronous response processing.
-
-Socket.IO delivers real-time notifications to
-authorized hosts and participants.
-
-PostgreSQL provides persistent storage, response
-aggregation, quiz scoring, leaderboards, and
-session analytics.
-
-The platform consists of two assignment parts:
-
-- Part 1: Real-Time Live Polling & Feedback Platform.
-- Part 2: API Optimization of Production Applications.
-
-Part 2 implementation depends on Part 1 review,
-acceptance, and production repository access.
+- Overview
+- Development Status
+- Features
+- Technology Stack
+- System Architecture
+- Backend Services
+- Repository Structure
+- Getting Started
+- Environment Configuration
+- Database Architecture
+- Kafka Architecture
+- REST API Reference
+- WebSocket API
+- Frontend Architecture
+- Swagger Documentation
+- Testing and Performance
+- Security
+- Known Limitations
+- Troubleshooting
+- Technical Documentation
+- AI Utilization
+- Development Workflow
+- Development Roadmap
+- Author
 
 ---
 
-## Development Status
+## 1. Overview
+
+LivePoll enables hosts to conduct interactive live sessions,
+polls and quizzes while participants join using unique session
+codes and submit responses in real time.
+
+The platform uses an event-driven architecture to separate
+response acceptance from asynchronous response processing.
+
+This design supports concurrent submissions, duplicate
+response prevention, reliable persistence and real-time
+result updates.
+
+### Project Scope
+
+The internship project consists of two parts.
+
+### Part 1: Real-Time Live Polling & Feedback Platform
+
+- Full-stack application development
+- Event-driven backend architecture
+- Concurrent response processing
+- Real-time communication
+- Analytics and leaderboard
+- Performance testing
+- Docker-based deployment
+
+### Part 2: API Optimization of Production Applications
+
+- Existing application API audit
+- Duplicate and redundant request identification
+- API performance optimization
+- Before-and-after performance comparison
+- Regression verification
+
+Part 2 requires mentor approval and access to the
+assigned production application repositories.
+
+---
+
+## 2. Development Status
 
 | Component | Status |
 |---|---|
-| Requirements Analysis | Completed |
-| System Architecture | Initial design completed |
-| NestJS Backend Foundation | Implemented |
-| PostgreSQL Database Foundation | Implemented |
-| Authentication and Authorization | Implemented |
-| Session Management | Implemented |
-| Participant Joining | Implemented |
-| Poll and Quiz Management | Implemented |
-| Kafka Infrastructure | Implemented |
-| Asynchronous Response Processing | Implemented |
-| Duplicate Submission Protection | Implemented |
-| Consumer Idempotency | Implemented |
-| Quiz Scoring | Implemented |
-| Retry and Dead-Letter Handling | Implemented with limitations |
-| WebSocket Authentication | Implemented |
-| Real-Time Room Authorization | Implemented |
-| Real-Time Notifications | Implemented |
-| JWT Expiration Handling | Implemented |
-| Manual Reconnection and State Recovery | Verified |
-| Poll Results API | Implemented |
-| Quiz Leaderboard API | Implemented |
-| Real-Time Leaderboard | Implemented |
-| Poll Analytics API | Implemented |
-| Session Analytics API | Implemented |
-| Analytics Filtering and Pagination | Implemented |
-| SQL Performance Optimization | Implemented and benchmarked |
-| Swagger Response Schemas | Implementation provided; final verification pending |
-| React Frontend | Pending |
-| CSV Export | Pending |
-| Full Application Docker Deployment | Pending |
-| 200+ Participant Load Testing | Pending |
-| Part 2 API Optimization | Awaiting Part 1 acceptance |
+| Requirements analysis | Completed |
+| User stories | Completed |
+| System architecture | Completed |
+| NestJS backend foundation | Implemented |
+| PostgreSQL database foundation | Implemented |
+| Authentication and authorization | Implemented |
+| Session management | Implemented |
+| Participant joining | Implemented |
+| Poll and quiz management | Implemented |
+| Kafka infrastructure | Implemented |
+| Asynchronous response processing | Implemented |
+| Transactional outbox | Implemented |
+| Consumer idempotency | Implemented |
+| Retry and DLQ infrastructure | Implemented |
+| WebSocket communication | Implemented |
+| Quiz scoring | Implemented |
+| Live results | Implemented |
+| Leaderboard | Implemented |
+| Session and poll analytics | Implemented |
+| CSV export | Implemented |
+| Responsive React frontend | Implemented |
+| Docker Compose integration | Implemented |
+| 250 concurrent submissions | Verified |
+| Submission latency target | Not achieved |
+| Refresh token authentication | Pending |
+| Part 1 mentor review | Pending |
+| Part 2 API optimization | Awaiting repository access |
 
-Implementation status does not imply complete
-production readiness or exhaustive verification.
+Implementation status does not imply complete regression
+verification or production readiness.
 
 ---
 
-## Features
+## 3. Features
 
-### Authentication and Authorization
+### 3.1 Authentication and Authorization
 
-- User registration and login.
-- RS256 JWT authentication.
-- bcrypt password hashing.
-- Role-based access control.
-- ADMIN, HOST, and PARTICIPANT roles.
-- Protected API endpoints.
-- Request validation.
-- Authentication rate limiting.
-- Public-key token verification across services.
+- Participant registration
+- User login
+- Current user profile
+- bcrypt password hashing
+- RS256 JWT authentication
+- Role-based access control
+- Protected frontend routes
+- Backend authorization guards
+- Request validation
+- Authentication rate limiting
 
-Public registration creates PARTICIPANT accounts.
+Supported roles:
 
-Host and administrator provisioning policies remain
-subject to requirement clarification.
+- ADMIN
+- HOST
+- PARTICIPANT
 
-### Session Management
+Public registration is restricted to Participant accounts.
 
-- Create, retrieve, update, and delete sessions.
-- Unique session join codes.
-- Host ownership validation.
-- Session search, filtering, and pagination.
-- Session lifecycle management.
-- Participant membership management.
-- Concurrent membership protection.
-- Late participant joining.
-- Session state recovery.
+Host and Admin provisioning policies remain subject to
+mentor confirmation.
+
+### 3.2 Session Management
+
+- Create sessions
+- Edit draft sessions
+- Delete draft sessions
+- Search and filter sessions
+- Paginated session listing
+- Unique participant join codes
+- Optional session scheduling
+- Start and end sessions
+- Host ownership validation
+- Participant membership validation
+- Late participant joining
+- Participant session state recovery
 
 Session lifecycle:
 
-    DRAFT → LIVE → ENDED
+    DRAFT -> LIVE -> ENDED
 
-### Poll and Quiz Management
+Ending a session automatically closes its open polls.
 
-Supported poll types:
+### 3.3 Poll and Quiz Management
 
-- SINGLE_CHOICE
-- MULTIPLE_CHOICE
-- RATING
-- SHORT_TEXT
+Supported question types:
 
-Implemented functionality:
+| Type | Description |
+|---|---|
+| SINGLE_CHOICE | Select one answer |
+| MULTIPLE_CHOICE | Select multiple answers |
+| RATING | Submit a numeric rating |
+| SHORT_TEXT | Submit a text response |
 
-- Poll creation and configuration.
-- Poll retrieval and updates.
-- Poll deletion.
-- Poll search and filtering.
-- Poll pagination.
-- Choice-based quiz configuration.
-- Correct answer validation.
-- Quiz points configuration.
-- Poll opening and closing.
-- Transactional option persistence.
-- Participant-safe poll information.
+Additional features:
+
+- Create questions
+- Edit draft questions
+- Delete draft questions
+- Open and close polls
+- Configure correct quiz answers
+- Configure quiz points
+- Validate question options
+- Prevent duplicate options
+- Support multiple open polls
+- Search and filter questions
+- Paginated question listing
 
 Poll lifecycle:
 
-    DRAFT → OPEN → CLOSED
+    DRAFT -> OPEN -> CLOSED
 
-### Asynchronous Response Processing
+### 3.4 Participant Experience
 
-- Participant membership validation.
-- Active session validation.
-- Open poll validation.
-- Answer configuration validation.
-- One submission per participant and poll.
-- Transactional submission acceptance.
-- Kafka-based asynchronous processing.
-- Transactional response persistence.
-- Duplicate event protection.
-- Quiz score calculation.
-- Submission processing status tracking.
-- Retry and dead-letter infrastructure.
+- Join sessions using a six-character code
+- View currently open questions
+- Submit answers
+- Track submission processing status
+- Prevent duplicate submissions
+- View available poll results
+- View quiz leaderboard
+- Receive real-time session updates
+- View completed session information
 
-The transactional outbox approach is implemented
-but remains subject to mentor confirmation against
-the original project requirements.
+Correct quiz answers are not exposed through participant
+question data.
 
-### Real-Time Communication
+### 3.5 Asynchronous Response Processing
 
-- Authenticated Socket.IO connections.
-- WebSocket-only transport.
-- Origin allowlisting.
-- Session room authorization.
-- Host-specific rooms.
-- Private user rooms.
-- Session lifecycle notifications.
-- Poll lifecycle notifications.
-- Result update notifications.
-- Leaderboard update notifications.
-- Private submission processing notifications.
-- JWT expiration handling.
-- Manual reconnection and session state recovery.
+- Kafka-based event publishing
+- Transactional outbox
+- Durable submission acceptance
+- Asynchronous response persistence
+- Idempotent response processing
+- Database uniqueness constraints
+- Retry infrastructure
+- Dead-letter queue infrastructure
+- Submission status tracking
 
-WebSocket notifications indicate that data has changed.
+Submission lifecycle:
 
-Clients can retrieve updated results and leaderboard
-snapshots through authorized REST APIs.
+    QUEUED -> PUBLISHED -> PROCESSED
 
-### Poll Results
+Failed submissions can transition to:
 
-- Aggregated response counts.
-- Total eligible participants.
-- Poll participation rate.
-- Option-wise vote distribution.
-- Option-wise vote percentages.
-- Rating distribution.
-- Weighted average rating.
-- Support for zero-response polls.
-- Participant-safe result visibility.
-- Host and participant authorization.
+    FAILED
 
-Only successfully persisted responses contribute
-to poll results.
+### 3.6 Real-Time Communication
 
-Participants cannot access open quiz results.
+- Socket.IO WebSocket communication
+- JWT-authenticated connections
+- Session-based rooms
+- Host-specific rooms
+- User-specific rooms
+- Session lifecycle notifications
+- Poll opening and closing notifications
+- Result update notifications
+- Leaderboard update notifications
+- Private submission status notifications
+- Connection status indicators
+- Reconnection support
 
-### Quiz Leaderboard
+Periodic frontend polling loops are avoided.
 
-- Participant ranking.
-- Total quiz score.
-- Attempted questions.
-- Correct answers.
-- Average response time.
-- Pagination.
-- Equal-score ranking using DENSE_RANK.
-- Deterministic ordering.
-- Support for participants with zero scores.
-- Real-time leaderboard update notifications.
+### 3.7 Results and Leaderboard
 
-Hosts can access open and closed quiz scores.
+- Total participant count
+- Total response count
+- Participation percentage
+- Option distribution
+- Rating distribution
+- Average rating
+- Quiz score calculation
+- Participant ranking
+- Correct answer count
+- Average response time
+- Paginated leaderboard
 
-Participants can access closed quiz scores only.
+Quiz scoring uses exact answer matching.
 
-### Poll Analytics
+Multiple-choice quiz responses receive full points only
+when the selected options match the configured correct
+answer set.
 
-- Total responses.
-- Eligible participants.
-- Unanswered participants.
-- Participation rate.
-- Option and rating distributions.
-- Minimum response time.
-- Maximum response time.
-- Average response time.
-- Quiz accuracy.
-- Correct and incorrect response counts.
-- Minimum, maximum, and average quiz scores.
-- Short-text answer length statistics.
+### 3.8 Analytics and CSV Export
 
-Poll analytics are restricted to the poll-owning host.
+Session analytics:
 
-Raw short-text answers are not exposed through
-aggregate analytics endpoints.
+- Total participants
+- Active participants
+- Inactive participants
+- Total polls
+- Total responses
+- Overall participation rate
+- Poll type distribution
+- Poll status distribution
+- Response time statistics
+- Quiz accuracy
+- Top scorers
 
-### Session Analytics
+Question analytics:
 
-- Total session participants.
-- Active and inactive participants.
-- Total polls.
-- Total responses.
-- Eligible response opportunities.
-- Overall participation rate.
-- Poll type distribution.
-- Poll status distribution.
-- Response time statistics.
-- Quiz performance statistics.
-- Top scorers.
-- Paginated poll-wise analytics.
+- Participation rate
+- Unanswered participant count
+- Option distribution
+- Rating statistics
+- Response time statistics
+- Quiz performance
+- Short-text response statistics
 
-Supported filters:
+Additional features:
 
-- Poll type.
-- Poll status.
-- Poll opening date range.
-- Pagination.
-- Top scorer limit.
-
-Date filters apply to poll opening timestamps.
-
-Session analytics are restricted to the session owner.
-
-### Analytics Performance Optimization
-
-- Native PostgreSQL enum comparisons.
-- Reusable participant eligibility calculations.
-- Participant-level response aggregation.
-- Paginated poll eligibility calculations.
-- Parameterized SQL queries.
-- Consistent analytics snapshots using REPEATABLE READ.
-- Restricted cross-schema database permissions.
-- Execution-plan analysis using EXPLAIN ANALYZE.
-- Before-and-after SQL performance benchmarking.
-
-Redis caching and pre-aggregated analytics are
-deferred until additional workload evidence
-justifies their complexity.
+- Poll type filters
+- Poll status filters
+- Date range filters
+- Interactive charts
+- Paginated analytics
+- Client-side CSV export
+- CSV formula injection protection
 
 ---
 
-## Technology Stack
+## 4. Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | NestJS |
-| Programming Language | TypeScript |
+| Frontend | React, TypeScript |
+| Frontend Build Tool | Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| Server State | TanStack Query |
+| HTTP Client | Axios |
+| Form Management | React Hook Form |
+| Schema Validation | Zod |
+| Charts | Recharts |
+| Icons | Lucide React |
+| Notifications | Sonner |
+| Backend | NestJS, TypeScript |
 | Database | PostgreSQL 17 |
 | ORM | TypeORM |
-| Analytics | PostgreSQL SQL, CTEs, Window Functions |
-| Message Broker | Apache Kafka |
+| Message Broker | Apache Kafka 4.1.1 |
 | Kafka Client | KafkaJS |
+| Real-Time Communication | Socket.IO |
 | Authentication | Passport, JWT RS256 |
 | Password Hashing | bcrypt |
-| Real-Time Communication | Socket.IO |
-| Request Validation | class-validator |
-| Event Validation | Zod |
 | API Documentation | Swagger / OpenAPI |
 | Unit Testing | Jest |
-| HTTP Integration Testing | Supertest |
-| Functional Testing | Node.js and PowerShell scripts |
-| SQL Benchmarking | EXPLAIN ANALYZE and BUFFERS |
-| Code Quality | Oxlint |
-| Infrastructure | Docker Compose |
+| API Testing | Supertest |
+| Load Testing | k6 |
+| Containerization | Docker |
+| Orchestration | Docker Compose |
+| Reverse Proxy | Nginx |
 | Version Control | Git and GitHub |
-| Frontend | React and TypeScript — Planned |
-| Load Testing | k6 or Artillery — Planned |
+
+Redis is not currently required.
+
+Caching and additional infrastructure should be introduced
+only when supported by measured performance requirements.
 
 ---
 
-## System Architecture
+## 5. System Architecture
+
+The application consists of three independently runnable
+backend services and a React frontend.
 
 ```mermaid
-flowchart LR
-    C[Host and Participant Clients]
-    A[Auth Service - 3001]
-    S[Session Service - 3002]
-    O[Transactional Outbox]
+flowchart TD
+    U[Host and Participant]
+    F[React Frontend]
+    N[Nginx Reverse Proxy]
+    A[Auth Service]
+    S[Session Service]
+    R[Response Service]
     K[Apache Kafka]
-    R[Response Service - 3003]
-    D[(PostgreSQL)]
-    W[Socket.IO Gateway]
-    AN[Analytics Module]
+    P[(PostgreSQL)]
+    W[WebSocket Gateway]
 
-    C -->|Authentication| A
-    C -->|Session and Poll APIs| S
-    C -->|Results and Analytics APIs| R
-
-    A --> D
-    S --> D
-
-    S --> O
-    O --> K
+    U --> F
+    F --> N
+    N --> A
+    N --> S
+    N --> R
+    A --> P
+    S --> P
+    S --> K
     K --> R
-
-    R --> D
-    R -->|Processing Status| K
-    K -->|Status Consumer| S
-
-    R --> AN
-    AN -->|Aggregation Queries| D
-
+    R --> P
+    R --> K
     R --> W
-    W <-->|WebSocket| C
+    W --> N
+    N --> F
 ```
 
-The client layer currently represents local test
-clients and the planned React frontend.
+### Response Processing Workflow
 
-The backend consists of three independently
-runnable NestJS services.
+```mermaid
+flowchart TD
+    A[Participant submits answer]
+    B[Session Service validates request]
+    C[Validate membership and poll state]
+    D[Persist submission and outbox event]
+    E[Return HTTP 202 Accepted]
+    F[Outbox Publisher]
+    G[Kafka Response Topic]
+    H[Response Consumer]
+    I[Idempotent Database Transaction]
+    J[Persist Response and Score]
+    K[Publish Processing Status]
+    L[WebSocket Notification]
+    M[Frontend Updates Results]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    D --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    J --> L
+    L --> M
+```
+
+The submission endpoint does not directly persist final
+responses or calculate final result aggregates.
+
+HTTP 202 indicates durable acceptance of the submission.
+
+The Response Service asynchronously processes the event
+and persists the final response.
 
 ---
 
-## Backend Services
+## 6. Backend Services
 
-| Service | Port | Responsibility |
-|---|---:|---|
-| Auth Service | 3001 | Authentication, users, JWT issuance |
-| Session Service | 3002 | Sessions, polls, membership, submission acceptance |
-| Response Service | 3003 | Response processing, scoring, results, leaderboards, analytics, real-time notifications |
-| PostgreSQL | 5432 | Persistent application data |
-| Kafka | 9092 | Asynchronous event communication |
-| React Frontend | 5173 | Planned user interface |
+### Auth Service
+
+Port: 3001
+
+Responsibilities:
+
+- User registration
+- User authentication
+- Password hashing
+- JWT generation
+- User profile retrieval
+- Authentication rate limiting
+
+The Auth Service owns the authentication schema and
+RSA private signing key.
+
+### Session Service
+
+Port: 3002
+
+Responsibilities:
+
+- Session management
+- Poll and quiz management
+- Participant membership
+- Join code generation
+- Submission validation
+- Duplicate submission prevention
+- Transactional outbox
+- Kafka event publishing
+- Submission status tracking
+
+### Response Service
+
+Port: 3003
+
+Responsibilities:
+
+- Kafka event consumption
+- Response persistence
+- Consumer idempotency
+- Quiz scoring
+- Retry handling
+- Dead-letter queue handling
+- Poll results
+- Leaderboard
+- Analytics
+- WebSocket communication
 
 ---
 
-## Repository Structure
+## 7. Repository Structure
 
 ```text
 real-time-live-polling-platform/
-├── services/
-│   ├── auth-service/
-│   ├── session-service/
-│   └── response-service/
-│       └── src/
-│           ├── analytics/
-│           │   ├── controllers/
-│           │   ├── dto/
-│           │   ├── interfaces/
-│           │   ├── queries/
-│           │   ├── services/
-│           │   └── analytics.module.ts
-│           ├── auth/
-│           ├── kafka/
-│           └── realtime/
-├── frontend/
-├── database/
-│   ├── init/
-│   └── tests/
-├── scripts/
-├── docs/
-│   ├── requirements.md
-│   ├── user-stories.md
-│   ├── architecture.md
-│   ├── database-design.md
-│   ├── authentication-design.md
-│   ├── session-management-design.md
-│   ├── poll-management-design.md
-│   ├── kafka-integration-design.md
-│   ├── realtime-websocket-design.md
-│   ├── analytics-design.md
-│   ├── analytics-performance-report.md
-│   ├── testing-performance-report.md
-│   ├── ai-utilization-report.md
-│   └── openapi/
-├── load-tests/
-│   ├── baselines/
-│   └── results/
-├── postman/
-├── compose.yaml
-├── .env.example
-├── .gitignore
-├── AI_LOG.md
-└── README.md
+|
+|-- services/
+|   |-- auth-service/
+|   |   |-- src/
+|   |   |-- test/
+|   |   |-- Dockerfile
+|   |   |-- .dockerignore
+|   |   |-- .env.example
+|   |   |-- package.json
+|   |
+|   |-- session-service/
+|   |   |-- src/
+|   |   |-- test/
+|   |   |-- Dockerfile
+|   |   |-- .dockerignore
+|   |   |-- .env.example
+|   |   |-- package.json
+|   |
+|   |-- response-service/
+|       |-- src/
+|       |-- test/
+|       |-- Dockerfile
+|       |-- .dockerignore
+|       |-- .env.example
+|       |-- package.json
+|
+|-- frontend/
+|   |-- src/
+|   |   |-- api/
+|   |   |-- components/
+|   |   |-- config/
+|   |   |-- constants/
+|   |   |-- features/
+|   |   |-- hooks/
+|   |   |-- pages/
+|   |   |-- types/
+|   |   |-- utils/
+|   |-- Dockerfile
+|   |-- nginx.conf
+|   |-- .dockerignore
+|   |-- .env.example
+|   |-- package.json
+|
+|-- database/
+|   |-- init/
+|
+|-- docker/
+|
+|-- scripts/
+|
+|-- load-tests/
+|   |-- scripts/
+|   |-- data/
+|   |-- results/
+|
+|-- docs/
+|   |-- openapi/
+|   |-- architecture.md
+|   |-- requirements.md
+|   |-- user-stories.md
+|   |-- database-design.md
+|   |-- authentication-design.md
+|   |-- session-management-design.md
+|   |-- poll-management-design.md
+|   |-- kafka-integration-design.md
+|   |-- realtime-websocket-design.md
+|   |-- analytics-design.md
+|   |-- frontend-design.md
+|   |-- deployment-guide.md
+|   |-- load-testing-report.md
+|   |-- testing-performance-report.md
+|   |-- ai-utilization-report.md
+|
+|-- postman/
+|-- compose.yaml
+|-- .env.example
+|-- .gitignore
+|-- AI_LOG.md
+|-- README.md
 ```
-
-The structure includes local benchmark directories
-and Day 9 documentation files.
-
-Generated benchmark results may be excluded from
-version control according to repository rules.
-
-Frontend, load testing, and Postman directories
-are reserved for subsequent implementation where
-their contents are not yet available.
 
 ---
 
-## Getting Started
+## 8. Getting Started
 
 ### Prerequisites
 
-- Node.js 24.
-- npm.
-- Git.
-- Docker Desktop.
-- Docker Compose.
-- Windows PowerShell or equivalent shell.
-- Visual Studio Code or another editor.
+- Git
+- Node.js 24
+- npm
+- Docker Desktop or Docker Engine
+- Docker Compose
+- PowerShell for provided Windows scripts
 
-Verify installation:
+### 8.1 Clone Repository
 
-```powershell
-node --version
-npm --version
-git --version
-docker --version
-docker compose version
-```
-
-### 1. Clone Repository
-
-```powershell
+```bash
 git clone https://github.com/mraniket404/real-time-live-polling-platform.git
 
 cd real-time-live-polling-platform
 ```
 
-### 2. Install Backend Dependencies
+Repository access may be required.
 
-Run from the repository root:
+### 8.2 Configure Environment Variables
+
+Create the required environment files using the
+provided environment templates.
+
+PowerShell:
 
 ```powershell
-foreach ($service in @(
-    "auth-service",
-    "session-service",
-    "response-service"
-)) {
-    Push-Location "services/$service"
+Copy-Item .env.example .env
 
-    npm ci
+Copy-Item services/auth-service/.env.example services/auth-service/.env
 
-    $exitCode = $LASTEXITCODE
+Copy-Item services/session-service/.env.example services/session-service/.env
 
-    Pop-Location
+Copy-Item services/response-service/.env.example services/response-service/.env
 
-    if ($exitCode -ne 0) {
-        throw "Dependency installation failed: $service"
-    }
-}
+Copy-Item frontend/.env.example frontend/.env
 ```
 
-### 3. Configure Environment Variables
+Configure actual local database passwords and other
+required environment values before starting services.
 
-Create local environment files using the provided
-examples.
+Do not overwrite an existing configured environment
+file unless intentional.
 
-Do not overwrite existing local configuration.
+### 8.3 Install Backend Dependencies
 
 ```powershell
-$directories = @(
-    ".",
-    "services/auth-service",
-    "services/session-service",
-    "services/response-service"
-)
+Push-Location services/auth-service
+npm ci
+Pop-Location
 
-foreach ($directory in $directories) {
-    $example = Join-Path $directory ".env.example"
-    $target = Join-Path $directory ".env"
+Push-Location services/session-service
+npm ci
+Pop-Location
 
-    if (!(Test-Path $target)) {
-        Copy-Item $example $target
-    }
-}
+Push-Location services/response-service
+npm ci
+Pop-Location
 ```
 
-Replace placeholder credentials with local
-development values.
-
-Database credentials must match the values used
-during PostgreSQL initialization.
-
-Never commit actual environment files.
-
-### 4. Start PostgreSQL and Kafka
+### 8.4 Generate JWT Signing Keys
 
 ```powershell
-docker compose up -d postgres kafka
+Push-Location services/auth-service
 
+node scripts/generate-jwt-keys.cjs
+
+Pop-Location
+```
+
+The Auth Service requires the private and public keys.
+
+The Session and Response services require only the
+public verification key.
+
+Configure or copy the public key according to the
+service environment configuration and Docker mounts.
+
+Never commit the private signing key.
+
+### 8.5 Start Complete Application
+
+Run from the project root:
+
+```bash
+docker compose up -d --build
+```
+
+Docker Compose initializes:
+
+- PostgreSQL
+- Kafka
+- Kafka topics
+- Authentication database migrations
+- Session database migrations
+- Response database migrations
+- Auth Service
+- Session Service
+- Response Service
+- Frontend
+
+### 8.6 Verify Service Status
+
+```bash
 docker compose ps
 ```
 
-Inspect infrastructure logs if required:
+The long-running services should be healthy.
 
-```powershell
-docker compose logs postgres
+Initialization services are expected to exit successfully
+after completing their tasks.
 
-docker compose logs kafka
-```
-
-The current Docker Compose configuration starts
-the database and Kafka infrastructure.
-
-Full application containerization remains pending.
-
-### 5. Generate JWT Keys
-
-Run from the Auth Service directory:
-
-```powershell
-cd services/auth-service
-
-node scripts/generate-jwt-keys.cjs
-```
-
-Generate keys only when existing keys are absent.
-
-Return to the repository root:
-
-```powershell
-cd ../..
-```
-
-Create public-key directories if required:
-
-```powershell
-New-Item -ItemType Directory `
-    -Path "services/session-service/keys" `
-    -Force
-
-New-Item -ItemType Directory `
-    -Path "services/response-service/keys" `
-    -Force
-```
-
-Copy the Auth Service public key:
-
-```powershell
-Copy-Item `
-    "services/auth-service/keys/public.pem" `
-    "services/session-service/keys/public.pem" `
-    -Force
-
-Copy-Item `
-    "services/auth-service/keys/public.pem" `
-    "services/response-service/keys/public.pem" `
-    -Force
-```
-
-The private signing key must remain within the
-Auth Service during normal operation.
-
-### 6. Apply Database Migrations
-
-Run migrations in dependency order:
-
-```powershell
-cd services/auth-service
-
-npm run migration:run
-
-cd ../session-service
-
-npm run migration:run
-
-cd ../response-service
-
-npm run migration:run
-
-cd ../..
-```
-
-Migration order is important because some database
-relationships and permissions cross service schemas.
-
-Analytics queries require the latest cross-schema
-read permission migrations.
-
-### 7. Create Kafka Topics
-
-Run from the repository root:
-
-```powershell
-powershell.exe -NoProfile `
-    -ExecutionPolicy Bypass `
-    -File scripts/create-kafka-topics.ps1
-```
-
-Verify Kafka infrastructure:
-
-```powershell
-powershell.exe -NoProfile `
-    -ExecutionPolicy Bypass `
-    -File scripts/test-kafka-smoke.ps1
-```
-
-### 8. Seed Development Data
-
-Optional development data can be generated using
-the existing seed script.
+### 8.7 Seed Development Data
 
 Configure the required seed environment variables
-before execution.
+before executing the seed script.
+
+PowerShell:
 
 ```powershell
-powershell.exe -NoProfile `
-    -ExecutionPolicy Bypass `
-    -File scripts/seed.ps1
+$env:SEED_ENABLED="true"
+
+$env:SEED_PASSWORD=Read-Host "Enter development seed password"
+
+.\scripts\seed.ps1
 ```
 
-Seeded responses are development fixtures and do
-not represent Kafka integration test evidence.
+The development seed script provides sample users,
+sessions, polls and responses.
 
-### 9. Start Backend Services
+Seeded accounts are intended for development and
+demonstration only.
 
-Open three separate terminals.
+Do not use development credentials in production.
 
-Terminal 1:
+### 8.8 Access Application
+
+| Application | URL |
+|---|---|
+| LivePoll Frontend | http://localhost:8080 |
+| Auth Service | http://localhost:3001 |
+| Session Service | http://localhost:3002 |
+| Response Service | http://localhost:3003 |
+| Auth Swagger | http://localhost:3001/docs |
+| Session Swagger | http://localhost:3002/docs |
+| Response Swagger | http://localhost:3003/docs |
+
+### 8.9 Stop Application
+
+```bash
+docker compose down
+```
+
+Persistent database and Kafka volumes are retained.
+
+Avoid using the volume removal option unless permanent
+deletion of development data is intended.
+
+---
+
+## 9. Local Development
+
+The services can also be executed independently.
+
+Start infrastructure:
+
+```bash
+docker compose up -d postgres kafka
+```
+
+Apply database migrations in the required order:
 
 ```powershell
+Push-Location services/auth-service
+npm run migration:run
+Pop-Location
+
+Push-Location services/session-service
+npm run migration:run
+Pop-Location
+
+Push-Location services/response-service
+npm run migration:run
+Pop-Location
+```
+
+Create Kafka topics:
+
+```powershell
+.\scripts\create-kafka-topics.ps1
+```
+
+Start each backend service in a separate terminal.
+
+### Terminal 1: Auth Service
+
+```bash
 cd services/auth-service
-
 npm run start:dev
 ```
 
-Terminal 2:
+### Terminal 2: Session Service
 
-```powershell
+```bash
 cd services/session-service
-
 npm run start:dev
 ```
 
-Terminal 3:
+### Terminal 3: Response Service
 
-```powershell
+```bash
 cd services/response-service
-
 npm run start:dev
 ```
 
-Wait until all services have initialized.
+### Terminal 4: Frontend
 
-### 10. Access API Documentation
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-- Auth Service: http://localhost:3001/docs
-- Session Service: http://localhost:3002/docs
-- Response Service: http://localhost:3003/docs
+Frontend development URL:
 
-Authenticate through the Auth Service and use
-the returned access token for protected APIs.
+    http://localhost:5173
 
----
-
-## Environment Configuration
-
-### Common Database Configuration
-
-| Variable | Description |
-|---|---|
-| DB_HOST | PostgreSQL host |
-| DB_PORT | PostgreSQL port |
-| DB_NAME | Database name |
-| DB_USERNAME | Service-specific database user |
-| DB_PASSWORD | Service-specific password |
-| DB_SCHEMA | Service-owned database schema |
-
-### JWT Configuration
-
-| Variable | Development Value |
-|---|---|
-| JWT_PRIVATE_KEY_PATH | keys/private.pem — Auth only |
-| JWT_PUBLIC_KEY_PATH | keys/public.pem |
-| JWT_ISSUER | live-polling-auth |
-| JWT_AUDIENCE | live-polling-platform |
-| JWT_ACCESS_TOKEN_TTL | 900 seconds — Auth Service |
-
-### Kafka Configuration
-
-| Variable | Description |
-|---|---|
-| KAFKA_BROKERS | Kafka broker addresses |
-| KAFKA_CLIENT_ID | Service-specific Kafka client ID |
-| KAFKA_CONSUMER_GROUP_ID | Service-specific consumer group |
-| KAFKA_LIFECYCLE_GROUP_ID | Lifecycle consumer group |
-| KAFKA_CONNECTION_TIMEOUT | Connection timeout |
-| KAFKA_REQUEST_TIMEOUT | Request timeout |
-| KAFKA_RETRY_COUNT | Kafka client retry configuration |
-| KAFKA_RETRY_INITIAL_TIME | Initial retry delay |
-
-Development Kafka broker:
-
-    localhost:9092
-
-### WebSocket Configuration
-
-Response Service:
-
-| Variable | Development Value |
-|---|---|
-| WS_ALLOWED_ORIGINS | http://localhost:5173 |
-| WS_PING_INTERVAL | 25000 |
-| WS_PING_TIMEOUT | 20000 |
-| WS_MAX_HTTP_BUFFER_SIZE | 100000 |
-
-The heartbeat values are expressed in milliseconds.
-
-The incoming message size limit is expressed in bytes.
-
-Service-specific .env.example files remain the
-primary configuration reference.
+Stop conflicting Docker application containers before
+running local services on the same ports.
 
 ---
 
-## Database Architecture
+## 10. Environment Configuration
 
-The application uses PostgreSQL with separate
-service-owned schemas.
+### 10.1 Database Configuration
 
-| Schema | Owner |
-|---|---|
-| auth | auth_user |
-| session | session_service_user |
-| response | response_user |
+```env
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=live_polling_db
+DB_USERNAME=<service_database_user>
+DB_PASSWORD=<database_password>
+DB_SCHEMA=<service_schema>
+```
 
-### Main Database Tables
+Docker services use the internal PostgreSQL hostname:
 
-| Schema | Table |
-|---|---|
-| auth | users |
-| session | sessions |
-| session | polls |
-| session | options |
-| session | session_participants |
-| session | submission_requests |
-| session | outbox_events |
-| response | responses |
-| response | response_options |
+```env
+DB_HOST=postgres
+```
 
-Database protections include:
+Database synchronization is disabled.
 
-- Primary keys.
-- Foreign keys.
-- Unique constraints.
-- Check constraints.
-- Database indexes.
-- Transactional operations.
-- Restricted schema permissions.
-- Duplicate response protection.
+Schema changes are managed using TypeORM migrations.
 
-Database schema synchronization is disabled.
+### 10.2 JWT Configuration
 
-Schema changes are managed through migrations.
+```env
+JWT_ISSUER=live-polling-auth
+JWT_AUDIENCE=live-polling-platform
+JWT_ACCESS_TOKEN_TTL=900
+JWT_PRIVATE_KEY_PATH=keys/private.pem
+JWT_PUBLIC_KEY_PATH=keys/public.pem
+```
 
-### Analytics Database Access
+The private key is required only by the Auth Service.
 
-The Response Service receives restricted read
-permissions for required columns in the Auth
-and Session schemas.
+Access tokens currently expire after 900 seconds.
 
-Analytics queries require access to selected
-user, session, poll, option, and participant
-membership information.
+Refresh token functionality is planned.
 
-The Response Service must not receive unrestricted
-access to user credentials or unrelated data.
+### 10.3 Kafka Configuration
 
-Analytics queries use parameterized SQL and
-REPEATABLE READ transactions.
+```env
+KAFKA_BROKERS=localhost:9092
+```
 
-PostgreSQL remains the source of truth.
+Docker configuration:
 
-See [Database Design](docs/database-design.md)
-and [Analytics Design](docs/analytics-design.md)
-for detailed implementation information.
+```env
+KAFKA_BROKERS=kafka:29092
+```
+
+Each Kafka-enabled service has its own client identifier
+and configured consumer group identifiers.
+
+### 10.4 WebSocket Configuration
+
+```env
+WS_ALLOWED_ORIGINS=http://localhost:5173
+WS_PING_INTERVAL=25000
+WS_PING_TIMEOUT=20000
+WS_MAX_HTTP_BUFFER_SIZE=100000
+```
+
+The Docker deployment also permits the configured
+frontend origin on port 8080.
+
+### 10.5 Frontend Development Configuration
+
+```env
+VITE_APP_NAME=LivePoll
+VITE_AUTH_API_URL=http://localhost:3001/api/v1
+VITE_SESSION_API_URL=http://localhost:3002/api/v1
+VITE_RESPONSE_API_URL=http://localhost:3003/api/v1
+VITE_SOCKET_URL=http://localhost:3003
+VITE_API_TIMEOUT=10000
+```
+
+### 10.6 Frontend Production Configuration
+
+```env
+VITE_APP_NAME=LivePoll
+VITE_AUTH_API_URL=/gateway/auth/api/v1
+VITE_SESSION_API_URL=/gateway/session/api/v1
+VITE_RESPONSE_API_URL=/gateway/response/api/v1
+VITE_SOCKET_URL=/
+VITE_API_TIMEOUT=10000
+```
+
+Nginx proxies frontend requests to the appropriate
+backend service.
+
+Production frontend configuration contains public
+application settings only.
 
 ---
 
-## Kafka Architecture
+## 11. Database Architecture
 
-### Topics
+The platform uses PostgreSQL with separate schemas
+and database roles for service ownership.
+
+### Authentication Schema
+
+- auth.users
+
+### Session Schema
+
+- session.sessions
+- session.polls
+- session.options
+- session.session_participants
+- session.submission_requests
+- session.outbox_events
+
+### Response Schema
+
+- response.responses
+- response.response_options
+
+### Database Design Principles
+
+- UUID primary keys
+- Foreign key constraints
+- Unique constraints
+- Check constraints
+- Normalized relational tables
+- Service-specific database roles
+- Explicit cross-schema permissions
+- Transactional persistence
+- Query-oriented indexes
+- Migration-based schema management
+
+### Duplicate Response Prevention
+
+Duplicate submissions are prevented through multiple
+layers:
+
+1. Frontend submission protection.
+2. Submission tracking uniqueness constraints.
+3. Transactional submission validation.
+4. Unique response event identifiers.
+5. Unique poll and participant combinations.
+6. Idempotent consumer processing.
+
+The database is the authoritative layer for enforcing
+response uniqueness.
+
+### Aggregation Strategy
+
+Analytics use PostgreSQL aggregation queries rather
+than recalculating results in application memory.
+
+Relevant read operations use consistent database
+snapshots where required.
+
+Indexes and SQL optimization are evaluated using
+measured query execution behavior.
+
+---
+
+## 12. Kafka Architecture
+
+### Kafka Topics
 
 | Topic | Purpose |
 |---|---|
 | poll.response.submitted.v1 | Accepted response events |
-| poll.response.retry.v1 | Response retry events |
-| poll.response.dlq.v1 | Invalid and failed response events |
+| poll.response.retry.v1 | Retryable response events |
+| poll.response.dlq.v1 | Dead-letter events |
+| poll.response.status.v1 | Submission processing status |
 | session.lifecycle.v1 | Session and poll lifecycle events |
-| poll.response.status.v1 | Response processing status |
+
+The local Kafka configuration uses:
+
+- KRaft mode
+- One broker
+- Three partitions per application topic
+- Replication factor of one
+- Persistent Kafka storage
+- Explicit topic creation
 
 ### Consumer Groups
 
-| Consumer Group | Responsibility |
-|---|---|
-| response-processing-group | Response and retry processing |
-| session-lifecycle-group | Lifecycle notifications |
-| submission-status-group | Submission status synchronization |
+- response-processing-group
+- session-lifecycle-group
+- submission-status-group
 
 ### Partition Keys
 
-Response events:
+Response events use:
 
     pollId:participantId
 
-Session lifecycle events:
+Session lifecycle events use:
 
     sessionId
 
-The development Kafka configuration uses three
-partitions per business topic and replication
-factor one.
+The partitioning strategy supports ordering for
+related events within a partition.
 
-This single-broker configuration is not highly
-available.
+It does not guarantee global ordering across all
+Kafka partitions.
 
-### Response Processing Workflow
+### Delivery Semantics
 
-```mermaid
-sequenceDiagram
-    participant P as Participant
-    participant S as Session Service
-    participant K as Kafka
-    participant R as Response Service
-    participant D as PostgreSQL
-    participant W as WebSocket Gateway
+The platform uses at-least-once event delivery.
 
-    P->>S: Submit response
-    S->>S: Validate and reserve submission
-    S->>S: Store transactional outbox event
-    S-->>P: 202 Accepted
-    S->>K: Publish response event
-    K->>R: Consume response
-    R->>D: Persist response and score
-    D-->>R: Commit transaction
-    R->>K: Publish processing status
-    R->>W: Broadcast notifications
-    W-->>P: Private submission notification
-    R->>K: Commit consumer offset
-```
+Consumer offsets are committed after the relevant
+processing and status publishing operations succeed.
 
-HTTP 202 indicates that a submission has been
-accepted for asynchronous processing.
+Database uniqueness constraints and idempotent
+processing protect against duplicate persistence.
 
-It does not indicate that response persistence
-has already completed.
+### Transactional Outbox
 
-The exhausted transient retry path requires
-additional implementation and verification.
+Submission tracking and outbox events are persisted
+within the same database transaction.
+
+The outbox publisher asynchronously sends pending
+events to Kafka.
+
+This reduces the risk of losing an accepted submission
+when Kafka is temporarily unavailable.
+
+### Retry and Dead-Letter Handling
+
+Retryable processing failures use retry events.
+
+Invalid or permanently rejected events can be routed
+to the dead-letter queue.
+
+Retry exhaustion and operational recovery policies
+require further verification before production use.
 
 ---
 
-## REST API Reference
+## 13. REST API Reference
 
-Base API prefix:
+All application REST APIs use the base prefix:
 
     /api/v1
 
-### Authentication APIs
-
-Auth Service:
-
-    http://localhost:3001
+### 13.1 Authentication APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/v1/auth/register | Register participant |
-| POST | /api/v1/auth/login | Authenticate user |
-| GET | /api/v1/auth/me | Retrieve authenticated profile |
+| POST | /auth/register | Register participant |
+| POST | /auth/login | Authenticate user |
+| GET | /auth/me | Get current user |
 
-### Session APIs
-
-Session Service:
-
-    http://localhost:3002
+### 13.2 Session APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/v1/sessions | Create session |
-| GET | /api/v1/sessions | List sessions |
-| GET | /api/v1/sessions/:id | Retrieve session |
-| PATCH | /api/v1/sessions/:id | Update session |
-| DELETE | /api/v1/sessions/:id | Delete draft session |
-| POST | /api/v1/sessions/:id/start | Start session |
-| POST | /api/v1/sessions/:id/end | End session |
-| POST | /api/v1/sessions/join | Join using code |
-| GET | /api/v1/sessions/:id/state | Retrieve session state |
+| POST | /sessions | Create session |
+| GET | /sessions | List sessions |
+| GET | /sessions/:id | Get session details |
+| PATCH | /sessions/:id | Update draft session |
+| DELETE | /sessions/:id | Delete draft session |
+| POST | /sessions/:id/start | Start session |
+| POST | /sessions/:id/end | End session |
+| POST | /sessions/join | Join session |
+| GET | /sessions/:id/state | Get participant state |
 
-### Poll APIs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/v1/sessions/:id/polls | Create poll |
-| GET | /api/v1/sessions/:id/polls | List polls |
-| GET | /api/v1/polls/:id | Retrieve poll |
-| PATCH | /api/v1/polls/:id | Update draft poll |
-| DELETE | /api/v1/polls/:id | Delete draft poll |
-| POST | /api/v1/polls/:id/open | Open poll |
-| POST | /api/v1/polls/:id/close | Close poll |
-
-### Submission APIs
+### 13.3 Poll APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/v1/polls/:id/responses | Submit response |
-| GET | /api/v1/submissions/:id/status | Retrieve own submission status |
+| POST | /sessions/:id/polls | Create poll |
+| GET | /sessions/:id/polls | List polls |
+| PATCH | /polls/:id | Update draft poll |
+| DELETE | /polls/:id | Delete draft poll |
+| POST | /polls/:id/open | Open poll |
+| POST | /polls/:id/close | Close poll |
 
-Submission status values:
+### 13.4 Submission APIs
 
-- QUEUED
-- PUBLISHED
-- PROCESSED
-- FAILED
-
-### Results and Analytics APIs
-
-Response Service:
-
-    http://localhost:3003
-
-| Method | Endpoint | Authorized Roles |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/v1/polls/:pollId/results | Host, Participant |
-| GET | /api/v1/sessions/:sessionId/leaderboard | Host, Participant |
-| GET | /api/v1/polls/:pollId/analytics | Host |
-| GET | /api/v1/sessions/:sessionId/analytics | Host |
+| POST | /polls/:id/responses | Submit answer |
+| GET | /submissions/:id/status | Get submission status |
 
-Resource-level authorization is enforced in
-addition to role-based authorization.
+### 13.5 Results and Analytics APIs
 
-Hosts must own the requested session.
+These endpoints are provided by the Response Service.
 
-Participants must belong to the requested session
-and satisfy applicable result visibility rules.
-
-### Leaderboard Query Parameters
-
-| Parameter | Default | Description |
-|---|---:|---|
-| page | 1 | Page number |
-| limit | 10 | Entries per page, maximum 100 |
-
-Example:
-
-```http
-GET /api/v1/sessions/{sessionId}/leaderboard?page=1&limit=10
-```
-
-### Session Analytics Query Parameters
-
-| Parameter | Default | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| pollType | None | Filter by poll type |
-| pollStatus | None | Filter by poll status |
-| from | None | Inclusive poll opening start timestamp |
-| to | None | Inclusive poll opening end timestamp |
-| page | 1 | Poll analytics page |
-| limit | 10 | Polls per page, maximum 100 |
-| topLimit | 5 | Top scorers, maximum 20 |
+| GET | /polls/:id/results | Get poll results |
+| GET | /polls/:id/analytics | Get poll analytics |
+| GET | /sessions/:id/leaderboard | Get leaderboard |
+| GET | /sessions/:id/analytics | Get session analytics |
 
-Example:
+CSV export is currently implemented in the frontend
+using authorized analytics API responses.
 
-```http
-GET /api/v1/sessions/{sessionId}/analytics?pollType=RATING&pollStatus=CLOSED&page=1&limit=10
-```
+### HTTP Status Codes
 
-### CSV Export
-
-CSV export remains planned for the upcoming
-analytics dashboard implementation phase.
+| Code | Meaning |
+|---|---|
+| 200 | Successful request |
+| 201 | Resource created |
+| 202 | Submission accepted |
+| 400 | Invalid request |
+| 401 | Authentication required |
+| 403 | Access forbidden |
+| 404 | Resource not found |
+| 409 | Resource or submission conflict |
+| 429 | Rate limit exceeded |
+| 500 | Internal server error |
+| 503 | Service unavailable |
 
 ---
 
-## Analytics Calculation Rules
+## 14. WebSocket API
 
-### Poll Participation Rate
+The Response Service provides a Socket.IO gateway.
 
-    participationRate =
-        totalResponses / eligibleParticipants × 100
-
-A zero denominator produces a participation rate
-of zero.
-
-Participants joining after a poll closes are not
-included in that poll's eligible participant count.
-
-### Session Participation Rate
-
-    overallParticipationRate =
-        totalResponses / eligibleResponseOpportunities × 100
-
-Eligible response opportunities are calculated
-across the selected polls.
-
-Draft polls contribute zero eligible response
-opportunities.
-
-### Option Distribution
-
-    optionPercentage =
-        optionVotes / totalResponses × 100
-
-For multiple-choice polls, the sum of option
-percentages may exceed 100 percent because a
-participant can select multiple options.
-
-### Response Time
-
-    responseTime =
-        submittedAt - openedAt
-
-Response time is measured in milliseconds.
-
-Minimum, maximum, and average response times
-are calculated from valid persisted responses.
-
-### Quiz Accuracy
-
-    accuracyRate =
-        correctResponses / totalQuizResponses × 100
-
-A zero denominator produces an accuracy rate
-of zero.
-
-### Leaderboard Ranking
-
-DENSE_RANK assigns equal ranks to participants
-with equal total scores.
-
-Secondary ordering uses:
-
-1. Total score descending.
-2. Correct answers descending.
-3. Average response time ascending.
-4. Participant identifier ascending.
-
-Secondary ordering provides deterministic display
-order without changing equal-score ranks.
-
----
-
-## WebSocket API
-
-WebSocket server:
+Development endpoint:
 
     http://localhost:3003
 
-Transport:
-
-    websocket
+Docker deployment uses the frontend origin and
+Nginx WebSocket proxy.
 
 ### Connection Example
 
@@ -1100,19 +1131,13 @@ const socket = io('http://localhost:3003', {
 });
 ```
 
-This example assumes a valid access token and
-an allowed browser origin.
-
-Node.js test clients must provide an allowed
-Origin header.
-
 ### Join Session Room
 
 ```typescript
 socket.emit(
   'session:join',
   {
-    sessionId: sessionId,
+    sessionId,
   },
   (response) => {
     console.log(response);
@@ -1123,649 +1148,607 @@ socket.emit(
 ### Leave Session Room
 
 ```typescript
-socket.emit(
-  'session:leave',
-  {
-    sessionId: sessionId,
-  },
-  (response) => {
-    console.log(response);
-  },
-);
+socket.emit('session:leave', {
+  sessionId,
+});
 ```
 
 ### Room Structure
 
-| Room | Purpose |
-|---|---|
-| session:{sessionId} | Session-wide notifications |
-| host:{sessionId} | Reserved host-specific notifications |
-| user:{userId} | Private user notifications |
+    session:<sessionId>
+    host:<sessionId>
+    user:<userId>
+
+Room membership is validated against the authenticated
+user role, session ownership and participant membership.
 
 ### Server Events
 
 | Event | Description |
 |---|---|
-| session:updated | Session lifecycle update |
+| session:updated | Session state changed |
 | session:ended | Session ended |
 | poll:opened | Poll opened |
 | poll:closed | Poll closed |
 | results:updated | Poll results changed |
 | leaderboard:updated | Leaderboard changed |
-| submission:processed | Private successful submission notification |
-| submission:failed | Private failed submission notification |
-| auth:expired | Access token expired |
-
-### Listen for Events
-
-```typescript
-socket.on('poll:opened', (event) => {
-  console.log('Poll opened:', event);
-});
-
-socket.on('results:updated', (event) => {
-  console.log('Results changed:', event);
-});
-
-socket.on('leaderboard:updated', (event) => {
-  console.log('Leaderboard changed:', event);
-});
-
-socket.on('submission:processed', (event) => {
-  console.log('Submission processed:', event);
-});
-
-socket.on('auth:expired', () => {
-  console.log('Authentication expired');
-});
-```
-
-### Real-Time Analytics Strategy
-
-WebSocket events notify authorized clients that
-results or leaderboard data has changed.
-
-Clients retrieve updated data through authorized
-REST endpoints.
-
-This approach avoids broadcasting sensitive quiz
-scores or unrestricted analytics information.
-
-Frontend event-driven query invalidation,
-deduplication, and request coordination remain
-part of the upcoming frontend implementation.
+| submission:processed | Submission processed |
+| submission:failed | Submission failed |
+| auth:expired | Authentication expired |
 
 ### Reconnection Strategy
 
-1. Reconnect using a valid JWT.
-2. Rejoin the authorized session room.
-3. Retrieve the latest session state through REST.
-4. Restore active polls.
-5. Retrieve the latest authorized analytics snapshots.
-6. Resume receiving notifications.
+The frontend supports reconnecting after temporary
+network interruptions.
 
-Manual reconnection and state recovery have been
-verified through integration testing.
+After reconnection, relevant REST queries are invalidated
+to recover the latest server state.
 
-Automatic frontend recovery and event deduplication
-remain pending.
+WebSocket notifications are not treated as the sole
+authoritative source of persisted application data.
 
-WebSocket notifications are best-effort messages.
+Expired authentication currently requires a new login.
 
-PostgreSQL remains the source of truth.
+Automatic credential renewal is planned.
 
 ---
 
-## Swagger Documentation
+## 15. Frontend Architecture
 
-| Service | URL |
+The frontend uses a feature-based architecture.
+
+### Application Layers
+
+| Layer | Responsibility |
 |---|---|
-| Auth Service | http://localhost:3001/docs |
-| Session Service | http://localhost:3002/docs |
-| Response Service | http://localhost:3003/docs |
+| api | Typed API communication |
+| components | Reusable UI components |
+| config | Environment configuration |
+| constants | Shared application constants |
+| features | Feature-specific logic |
+| hooks | Reusable React hooks |
+| pages | Application screens |
+| types | TypeScript interfaces |
+| utils | Shared utility functions |
 
-OpenAPI JSON:
+### Authentication State
 
-- http://localhost:3001/docs-json
-- http://localhost:3002/docs-json
-- http://localhost:3003/docs-json
+React Context manages authentication state.
 
-Day 9 analytics response schema definitions:
+JWT access tokens are stored in sessionStorage.
 
-- PollResultsResponseDto
-- LeaderboardResponseDto
-- PollAnalyticsResponseDto
-- SessionAnalyticsResponseDto
+Protected routes enforce role-based navigation.
 
-Final generated OpenAPI schema verification
-remains part of Day 9 completion.
+Backend authorization remains authoritative.
 
-Existing exported OpenAPI snapshots may require
-refreshing after recent implementation changes.
+### Server State
+
+TanStack Query provides:
+
+- Query caching
+- Request deduplication
+- Mutation handling
+- Query invalidation
+- Loading states
+- Error states
+- Data refetching after reconnection
+
+### Real-Time State
+
+Socket.IO events invalidate relevant server-state queries.
+
+The frontend avoids continuous interval-based result
+polling.
+
+### User Interface
+
+The application includes:
+
+- Responsive desktop layouts
+- Mobile navigation
+- Reusable buttons and form controls
+- Loading indicators
+- Empty states
+- Error states
+- Status indicators
+- Interactive analytics charts
+- CSV export
+
+### Frontend Production Build
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+Tailwind CSS is compiled during the production build.
+
+The production application is served through Nginx.
 
 ---
 
-## Health Check Endpoints
+## 16. Docker Deployment
 
-| Service | Liveness | Readiness |
-|---|---|---|
-| Auth | localhost:3001/health/live | localhost:3001/health/ready |
-| Session | localhost:3002/health/live | localhost:3002/health/ready |
-| Response | localhost:3003/health/live | localhost:3003/health/ready |
+The integrated Docker Compose environment contains six
+long-running services.
+
+| Service | Port |
+|---|---:|
+| Frontend | 8080 |
+| Auth Service | 3001 |
+| Session Service | 3002 |
+| Response Service | 3003 |
+| PostgreSQL | 5432 |
+| Kafka | 9092 |
+
+Additional initialization services:
+
+- Kafka topic initialization
+- Auth database migration
+- Session database migration
+- Response database migration
+
+### Docker Design
+
+- Multi-stage application builds
+- Production dependency installation
+- Non-root backend runtime users
+- Persistent PostgreSQL storage
+- Persistent Kafka storage
+- Internal Docker networking
+- Service health checks
+- Dependency-based initialization
+- Nginx API reverse proxy
+- WebSocket proxy support
+
+### Useful Commands
+
+Start application:
+
+```bash
+docker compose up -d --build
+```
+
+Check services:
+
+```bash
+docker compose ps
+```
+
+View logs:
+
+```bash
+docker compose logs --tail=100
+```
+
+View specific service logs:
+
+```bash
+docker compose logs -f session-service
+```
+
+Rebuild frontend:
+
+```bash
+docker compose up -d --build frontend
+```
+
+Restart frontend proxy:
+
+```bash
+docker compose restart frontend
+```
+
+Stop application:
+
+```bash
+docker compose down
+```
+
+This Docker configuration is intended for local
+development and project demonstration.
+
+---
+
+## 17. Swagger Documentation
+
+Interactive API documentation is available at:
+
+| Service | Swagger URL |
+|---|---|
+| Auth | http://localhost:3001/docs |
+| Session | http://localhost:3002/docs |
+| Response | http://localhost:3003/docs |
+
+OpenAPI JSON is available at:
+
+    http://localhost:3001/docs-json
+    http://localhost:3002/docs-json
+    http://localhost:3003/docs-json
+
+Protected endpoints require a valid Bearer token.
+
+---
+
+## 18. Health Check Endpoints
+
+Each backend service exposes:
+
+    GET /health/live
+    GET /health/ready
 
 Example:
 
-```powershell
-Invoke-RestMethod `
-    http://localhost:3001/health/ready
+```bash
+curl http://localhost:3001/health/ready
 
-Invoke-RestMethod `
-    http://localhost:3002/health/ready
+curl http://localhost:3002/health/ready
 
-Invoke-RestMethod `
-    http://localhost:3003/health/ready
+curl http://localhost:3003/health/ready
 ```
 
-Health endpoints include the configured health
-indicators. They do not independently guarantee
-complete end-to-end Kafka processing health.
+Liveness indicates that the service is running.
+
+Readiness checks determine whether configured
+dependencies are available.
 
 ---
 
-## Testing
+## 19. Testing
+
+The project uses multiple testing approaches.
+
+- Backend unit testing
+- API integration testing
+- Database constraint testing
+- Authorization testing
+- Concurrent submission testing
+- Kafka integration testing
+- WebSocket authentication testing
+- WebSocket integration testing
+- Consumer recovery scripts
+- Frontend production build verification
+- Manual frontend workflow verification
 
 ### Backend Unit Tests
 
-Run inside the required service directory:
+Run inside the relevant backend service:
 
-```powershell
-npm test -- --runInBand
+```bash
+npm run test
 ```
 
-### Build Verification
+### Backend Build Verification
 
-```powershell
+```bash
 npm run build
 ```
 
 ### Lint Verification
 
-```powershell
+```bash
 npm run lint
 ```
 
 ### Production Dependency Audit
 
-```powershell
+```bash
 npm audit --omit=dev
 ```
 
-### Kafka Integration Testing
-
-Run from the repository root:
+### Kafka Smoke Test
 
 ```powershell
-node scripts/test-kafka-integration.cjs
+.\scripts\test-kafka-smoke.ps1
 ```
 
-### WebSocket Authentication Testing
+### Frontend Build Verification
 
-```powershell
-node scripts/test-websocket-auth.cjs
-```
-
-### WebSocket Integration Testing
-
-```powershell
-node scripts/test-websocket-integration.cjs
-```
-
-### JWT Expiration Testing
-
-```powershell
-node scripts/test-websocket-expiry.cjs
-```
-
-### Reconnection Testing
-
-```powershell
-node scripts/test-websocket-reconnection.cjs
-```
-
-### Poll Results Testing
-
-```powershell
-node scripts/test-poll-results.cjs
-```
-
-### Participant Results Authorization
-
-```powershell
-node scripts/test-participant-results-access.cjs
-```
-
-### Leaderboard Integration
-
-```powershell
-node scripts/test-leaderboard-integration.cjs
-```
-
-### Real-Time Leaderboard
-
-```powershell
-node scripts/test-leaderboard-realtime.cjs
-```
-
-### Poll Analytics Integration
-
-```powershell
-node scripts/test-poll-analytics.cjs
-```
-
-### Session Analytics Integration
-
-```powershell
-node scripts/test-session-analytics.cjs
-```
-
-### Analytics Snapshot Consistency
-
-```powershell
-node scripts/test-analytics-consistency.cjs
-```
-
-Integration scripts require running services,
-local test fixtures, and appropriate test credentials.
-
-Configure required variables such as:
-
-- TEST_HOST_EMAIL
-- TEST_HOST_PASSWORD
-- TEST_SECOND_HOST_EMAIL
-- TEST_SECOND_HOST_PASSWORD
-- TEST_OTHER_HOST_EMAIL
-- TEST_OTHER_HOST_PASSWORD
-
-Use the variable names required by each
-individual test script.
-
-Do not commit test passwords.
-
-Some integration scripts create persistent
-development fixtures.
-
-Run them against the intended local development
-environment, never against production data.
-
----
-
-## Verified Test Results
-
-### Day 8 — Backend and WebSocket Verification
-
-Execution date: 12 December 2026.
-
-| Test Category | Passed | Failed |
-|---|---:|---:|
-| Session Service unit tests | 131 | 0 |
-| Response Service unit tests | 20 | 0 |
-| WebSocket authentication | 7 | 0 |
-| WebSocket integration | 15 | 0 |
-| JWT expiration | 4 | 0 |
-| Reconnection | 6 | 0 |
-| Total | 183 | 0 |
-
-### Day 9 — Analytics Integration Verification
-
-Execution date: 13 December 2026.
-
-| Test Category | Passed | Failed |
-|---|---:|---:|
-| Poll Results Integration | 13 | 0 |
-| Participant Results Access | 15 | 0 |
-| Leaderboard Integration | 30 | 0 |
-| Real-Time Leaderboard | 10 | 0 |
-| Poll Analytics Integration | 30 | 0 |
-| Session Analytics Integration | 40 | 0 |
-| Analytics Snapshot Consistency | 12 | 0 |
-| Total | 150 | 0 |
-
-These totals represent previously verified successful
-executions of individual test categories.
-
-They do not represent a single uninterrupted run
-or a complete final regression test after all
-Day 9 SQL and documentation changes.
-
-### Historical Backend Quality Results
-
-| Check | Session Service | Response Service |
-|---|---|---|
-| Build | PASS | PASS |
-| Lint | PASS | PASS |
-| Lint warnings | 0 | 0 |
-| Lint errors | 0 | 0 |
-| Unit suites | 8/8 | 4/4 |
-| Production audit vulnerabilities | 0 | 0 |
-
-These results were recorded during Day 8.
-
-Final Day 9 build, lint, and dependency verification
-must be recorded separately when available.
-
-### Earlier Kafka Verification
-
-| Test | Result |
-|---|---|
-| Kafka smoke tests | 5/5 PASS |
-| Kafka submission integration | 22/22 PASS |
-
-Historical test results are recorded separately
-in the testing and performance report.
-
----
-
-## Analytics Performance Optimization
-
-### Benchmark Objective
-
-The objective was to reduce PostgreSQL analytics
-query execution latency without changing:
-
-- API response contracts.
-- Analytics calculation semantics.
-- Database constraints.
-- Production memory configuration.
-- Existing database indexes.
-
-### Benchmark Dataset
-
-| Parameter | Value |
-|---|---:|
-| Participants | 2,000 |
-| Total polls | 50 |
-| Quiz polls | 10 |
-| Rating polls | 40 |
-| Responses | 100,000 |
-| Measured SQL executions | 240 |
-
-Synthetic benchmark data was generated inside
-an isolated test database transaction.
-
-The benchmark transaction was rolled back
-after execution.
-
-Synthetic data was inserted directly for SQL
-benchmarking and does not represent Kafka
-processing throughput.
-
-### Identified Bottlenecks
-
-PostgreSQL execution-plan analysis identified:
-
-- Large intermediate participant eligibility joins.
-- External sorting.
-- Temporary storage usage.
-- Inaccurate cardinality estimates.
-- Expensive distinct-participant aggregation.
-
-### Implemented Optimizations
-
-#### Native Enum Filtering
-
-Replaced text casts on poll type and status
-columns with native PostgreSQL enum comparisons.
-
-#### Participant Eligibility Reuse
-
-Introduced eligibility calculations based on
-distinct session and cutoff timestamp combinations.
-
-#### Participant-Level Aggregation
-
-Introduced participant-level response aggregation
-to reduce expensive distinct counting.
-
-Weighted response-time calculations preserve
-the intended aggregation semantics.
-
-#### Paginated Poll Analytics
-
-Restricted eligibility calculations to the
-selected page of polls.
-
-### Before and After — Average Query Latency
-
-| Query | Original (ms) | Optimized (ms) | Reduction |
-|---|---:|---:|---:|
-| Session Analytics Summary | 424.036 | 310.007 | 26.891% |
-| Filtered Rating Analytics | 244.340 | 139.044 | 43.094% |
-| Filtered Quiz Analytics | 58.606 | 49.608 | 15.353% |
-| Session Poll Analytics | 37.204 | 30.173 | 18.899% |
-| Session Poll Analytics Page 2 | 39.449 | 32.145 | 18.515% |
-| Session Top Scorers | 38.004 | 39.406 | -3.689% |
-
-### Before and After — P95 Query Latency
-
-| Query | Original (ms) | Optimized (ms) | Reduction |
-|---|---:|---:|---:|
-| Session Analytics Summary | 632.168 | 471.720 | 25.381% |
-| Filtered Rating Analytics | 334.414 | 165.705 | 50.449% |
-| Filtered Quiz Analytics | 71.022 | 56.638 | 20.253% |
-| Session Poll Analytics | 42.874 | 32.739 | 23.639% |
-| Session Poll Analytics Page 2 | 49.969 | 40.225 | 19.500% |
-| Session Top Scorers | 45.688 | 49.035 | -7.326% |
-
-Negative reduction percentages indicate
-increased execution latency.
-
-### Temporary Storage Usage
-
-| Query | Original Temp Blocks Written | Optimized Temp Blocks Written |
-|---|---:|---:|
-| Session Analytics Summary | 1,815 | 0 |
-| Filtered Rating Analytics | 1,453 | 0 |
-
-Temporary block writes were eliminated in both
-affected benchmark scenarios.
-
-### Performance Summary
-
-- Five of six measured query scenarios improved.
-- Maximum average latency reduction: 43.094%.
-- Maximum P95 latency reduction: 50.449%.
-- Temporary block writes eliminated in two scenarios.
-- No additional database indexes introduced.
-- No production memory configuration changes.
-
-The Top Scorers query showed a small regression
-of 3.689% in average latency and 7.326% in P95 latency.
-
-This remains a documented performance trade-off.
-
-### Memory Configuration Experiment
-
-Transaction-local work_mem values of 4MB and
-16MB were compared using the same synthetic dataset.
-
-Increasing work_mem reduced temporary storage
-usage for expensive aggregation queries but did
-not consistently improve every query scenario.
-
-The production memory configuration was not changed.
-
-Increasing work_mem can increase memory consumption
-across concurrent queries and execution-plan operations.
-
-### Benchmark Reproduction
-
-The isolated test database must be running with
-all required migrations and permissions applied.
-
-Configure the required test database credentials
-before running benchmark scripts.
-
-Build the Response Service first:
-
-```powershell
-cd services/response-service
-
+```bash
+cd frontend
 npm run build
-
-cd ../..
 ```
 
-Run benchmark scripts:
+### Manual Frontend Verification
 
-```powershell
-node scripts/benchmark-analytics-queries.cjs
+The developer reported successful execution of the
+main host and participant workflow.
 
-node scripts/benchmark-large-analytics.cjs
+The workflow includes:
 
-node scripts/benchmark-sql-optimization.cjs
+- Host authentication
+- Session creation
+- Question creation
+- Session activation
+- Participant joining
+- Answer submission
+- Result and analytics workflows
+
+The authentication expiry limitation was identified
+during manual application usage.
+
+Detailed test evidence and limitations are documented
+in the testing reports.
+
+---
+
+## 20. Performance Testing
+
+### Objective
+
+Evaluate the platform's ability to accept concurrent
+participant submissions without losing responses or
+creating duplicate persisted records.
+
+### Test Environment
+
+- Local Docker Compose environment
+- PostgreSQL 17
+- Apache Kafka 4.1.1
+- NestJS backend
+- k6 2.4.0
+
+### Test Configuration
+
+- 250 authenticated participants
+- One response per participant
+- Synchronized concurrent requests
+- Direct Session Service API access
+- HTTP 202 acceptance validation
+
+### Performance Targets
+
+| Metric | Target |
+|---|---|
+| Concurrent participants | At least 200 |
+| Request success rate | At least 99% |
+| Duplicate persisted responses | Zero |
+| p95 submission latency | Below 500 ms |
+
+### Benchmark Results
+
+| Metric | Baseline | Optimization Experiment |
+|---|---:|---:|
+| Participants | 250 | 250 |
+| Accepted submissions | 250 | 250 |
+| Rejected submissions | 0 | 0 |
+| Success rate | 100% | 100% |
+| Error rate | 0% | 0% |
+| Average latency | 633.82 ms | 816.67 ms |
+| Median latency | 654.60 ms | 825.98 ms |
+| p90 latency | 1004.50 ms | 1361.39 ms |
+| p95 latency | 1056.40 ms | 1442.66 ms |
+| p99 latency | 1095.09 ms | 1501.51 ms |
+| Maximum latency | 1097.50 ms | 1513.61 ms |
+
+### Database Integrity Verification
+
+The second benchmark was verified against PostgreSQL.
+
+| Metric | Actual Result |
+|---|---:|
+| Persisted responses | 250 |
+| Unique participants | 250 |
+| Unique event IDs | 250 |
+| Duplicate responses | 0 |
+| Processed submissions | 250 |
+
+### Optimization Experiment
+
+The experiment evaluated two changes together:
+
+- Increased database connection pool size
+- Combined submission and outbox insertion using SQL CTE
+
+The measured p95 latency increased by approximately
+36.56%.
+
+The experimental tracked source changes were reverted.
+
+Because both changes were evaluated together, their
+individual performance impact was not isolated.
+
+### Analytics Query Optimization
+
+Session analytics SQL queries were evaluated using
+synthetic database benchmark data.
+
+The benchmark included approximately:
+
+- 2,000 participants
+- 50 closed polls
+- 100,000 responses
+
+Five of six measured query scenarios improved.
+
+| Query | Baseline Average | Optimized Average |
+|---|---:|---:|
+| Session summary | 424.036 ms | 310.007 ms |
+| Filtered rating summary | 244.340 ms | 139.044 ms |
+| Filtered quiz summary | 58.606 ms | 49.608 ms |
+| Poll analytics page | 37.204 ms | 30.173 ms |
+| Second analytics page | 39.449 ms | 32.145 ms |
+| Top scorers | 38.004 ms | 39.406 ms |
+
+The top-scorer query showed a small regression.
+
+These measurements represent SQL benchmark execution
+rather than complete HTTP request latency.
+
+### Load Testing Scripts
+
+```text
+load-tests/scripts/
+|-- prepare-test-data.cjs
+|-- concurrent-submissions.js
+|-- duplicate-submissions.js
+|-- consumer-recovery.cjs
 ```
 
-Generate the performance report:
+Test data preparation requires valid local Host
+credentials and a running application.
 
-```powershell
-node scripts/generate-analytics-performance-report.cjs
+Generated access tokens and temporary test data
+must not be committed.
+
+### Performance Conclusion
+
+The platform successfully accepted 250 concurrent
+submissions in both benchmark runs.
+
+Database verification confirmed zero duplicate
+persisted responses in the second benchmark.
+
+The concurrency and data integrity objectives were met.
+
+The p95 latency target was not achieved.
+
+HTTP 202 acceptance latency is different from complete
+asynchronous response processing latency.
+
+Further performance optimization is required before
+making production-scale capacity claims.
+
+---
+
+## 21. Security
+
+Implemented security measures include:
+
+- RS256 JWT authentication
+- bcrypt password hashing
+- Role-based authorization
+- Resource ownership validation
+- Participant membership validation
+- DTO input validation
+- Structured exception handling
+- Helmet security middleware
+- Configured CORS policies
+- Authentication rate limiting
+- Submission request rate limiting
+- WebSocket origin validation
+- WebSocket authentication
+- Database role separation
+- Database uniqueness constraints
+- Participant-safe question responses
+- CSV formula injection protection
+
+### Secret Management
+
+The following must never be committed:
+
+- Actual environment credentials
+- RSA private keys
+- Database passwords
+- JWT access tokens
+- Generated participant token files
+- Sensitive load testing data
+
+Environment templates may contain placeholder values.
+
+Temporary rate-limit increases used during load testing
+must be restored after the test.
+
+Production deployment requires HTTPS and additional
+secret management and operational security controls.
+
+---
+
+## 22. Known Limitations
+
+### Authentication Session Expiry
+
+Access tokens expire after 15 minutes.
+
+Refresh token functionality is not yet implemented.
+
+Users currently need to authenticate again after
+access token expiration.
+
+This affects long-running live sessions.
+
+A separate authentication improvement is planned to
+support automatic token renewal and session persistence.
+
+### Performance
+
+The p95 submission latency target of 500 ms was
+not achieved during concurrent load testing.
+
+Additional profiling and targeted optimization are
+required.
+
+### Kafka Infrastructure
+
+The local deployment uses one Kafka broker with a
+replication factor of one.
+
+This configuration does not provide production-grade
+broker fault tolerance.
+
+### Recovery Verification
+
+Concurrent duplicate-submission and consumer recovery
+scripts are available.
+
+Final results for these scenarios must be supported
+by saved test evidence.
+
+An earlier duplicate submission test returned HTTP 401
+because the access tokens had expired.
+
+That result does not establish duplicate rejection.
+
+### Real-Time Communication
+
+High-frequency result events may require additional
+event coalescing and query invalidation optimization.
+
+Automatic WebSocket credential renewal is not yet
+implemented.
+
+### Participant State
+
+Cross-device submission status recovery is limited.
+
+### Production Deployment
+
+The current Docker environment is intended for local
+development and demonstration.
+
+Production readiness requires additional work involving:
+
+- HTTPS
+- Secure secret management
+- Monitoring and alerting
+- Database backups
+- Kafka availability
+- Resource scaling
+- Disaster recovery
+- Security and regression verification
+
+---
+
+## 23. Troubleshooting
+
+### Docker Engine Is Not Running
+
+Start Docker Desktop and verify:
+
+```bash
+docker info
 ```
 
-The original SQL baseline must be available at:
+Then run:
 
-    load-tests/baselines/session-analytics.baseline.ts
-
-Benchmark evidence is generated under:
-
-    load-tests/results/
-
-### Benchmark Limitations
-
-- Synthetic single-session dataset.
-- Dense participant response coverage.
-- Shared poll closing timestamps.
-- Sequential SQL measurements.
-- EXPLAIN ANALYZE instrumentation overhead.
-- Potential cache and background activity effects.
-- No concurrent HTTP workload measurement.
-- No Kafka throughput measurement.
-- Additional sparse-response and varied-cutoff
-  verification remains deferred.
-
-Final optimized-query correctness acceptance
-requires appropriate regression verification.
-
-These results must not be represented as
-production API response times.
-
----
-
-## Application Load Testing
-
-The project requires load testing with at least
-200 concurrent participants.
-
-Planned performance measurements include:
-
-- Request throughput.
-- HTTP p95 latency.
-- Response processing latency.
-- WebSocket notification latency.
-- Error rate.
-- Kafka consumer lag.
-- Database query performance.
-- CPU and memory utilization.
-
-Actual concurrent application load testing
-results remain pending.
-
-SQL benchmarks do not replace mandatory
-application load testing.
-
-Unit test execution times are not production
-performance measurements.
-
-No production-scale performance claims are made.
-
----
-
-## Security
-
-Implemented security controls include:
-
-- RS256 JWT authentication.
-- bcrypt password hashing.
-- Role-based access control.
-- Session ownership validation.
-- Participant membership validation.
-- Request and event validation.
-- Authentication rate limiting.
-- Submission rate limiting.
-- WebSocket origin allowlisting.
-- WebSocket payload size limits.
-- JWT expiration enforcement.
-- Private notification isolation.
-- Restricted database permissions.
-- Parameterized analytics queries.
-- Host-only analytics access.
-- Protected open quiz result visibility.
-- Restricted short-text analytics exposure.
-- Environment-based configuration.
-
-Security requirements:
-
-- Never commit environment secrets.
-- Never commit private signing keys.
-- Never expose password hashes.
-- Never log sensitive credentials.
-- Restore normal rate limits after local testing.
-- Use TLS in production.
-- Review dependencies and application security.
-
-A successful dependency audit does not guarantee
-complete application security.
-
----
-
-## Known Limitations
-
-- React frontend implementation is pending.
-- CSV export is pending.
-- Automatic frontend reconnection is pending.
-- Event deduplication and snapshot reconciliation
-  are pending.
-- Dedicated real-time unit tests remain incomplete.
-- WebSocket message rate limiting requires review.
-- Token revocation is not implemented.
-- Host and administrator provisioning requires
-  requirement clarification.
-- Multi-instance WebSocket coordination is pending.
-- Session-end automatic room eviction is deferred.
-- Kafka retry exhaustion requires further work.
-- Remaining Kafka recovery evidence is incomplete.
-- Transactional outbox design requires mentor
-  confirmation.
-- Top Scorers showed a small benchmark regression.
-- SQL benchmark coverage is limited to synthetic
-  workloads.
-- Final optimized-query regression verification
-  remains pending.
-- Redis caching and pre-aggregated analytics are
-  not implemented.
-- Final Swagger schema verification is pending.
-- Full application containerization is pending.
-- Load testing with 200 or more participants
-  is pending.
-
-The platform is under active development.
-
----
-
-## Troubleshooting
+```bash
+docker compose up -d
+```
 
 ### PostgreSQL or Kafka Is Not Ready
 
-```powershell
+```bash
 docker compose ps
 
 docker compose logs postgres
@@ -1773,241 +1756,268 @@ docker compose logs postgres
 docker compose logs kafka
 ```
 
-Verify that the required containers are running
-and healthy.
+### Database Authentication Failure
 
-Do not delete database volumes during routine
-troubleshooting.
+Verify that:
 
-### Database Connection Failure
+- Root environment credentials are correct.
+- Service database credentials match PostgreSQL roles.
+- Database names and schema names are correct.
+- Existing database volumes use the expected credentials.
 
-Verify:
+Changing environment passwords does not automatically
+update roles in an existing PostgreSQL volume.
 
-- Database host and port.
-- Database username and password.
-- Database name and schema.
-- Service-specific database permissions.
-- Applied migrations.
+Do not delete persistent volumes as the first
+troubleshooting step.
+
+### Migration Failure
+
+Inspect migration service logs:
+
+```bash
+docker compose logs auth-migrate
+
+docker compose logs session-migrate
+
+docker compose logs response-migrate
+```
 
 ### JWT Authentication Failure
 
 Verify:
 
-- Matching public and private key pair.
-- JWT issuer.
-- JWT audience.
-- Token expiration.
-- Public key file location.
+- RSA public and private keys match.
+- JWT issuer is consistent.
+- JWT audience is consistent.
+- Access token has not expired.
+- Service key paths are correct.
+
+### Automatic Logout After 15 Minutes
+
+This is a known authentication limitation.
+
+The current access token expires after 900 seconds.
+
+Log in again until refresh token functionality
+is implemented.
 
 ### WebSocket Connection Rejected
 
 Verify:
 
-- Response Service is running.
-- Client uses WebSocket transport.
-- Access token is valid.
-- Connection origin is allowed.
-- Session ownership or membership is valid.
+- Valid access token
+- Configured allowed origin
+- Session membership
+- Host ownership
+- Response Service availability
+- Nginx WebSocket proxy configuration
 
-### Real-Time Notifications Not Received
+### Frontend API Requests Fail
 
-Verify:
+Check:
 
-- Kafka broker availability.
-- Kafka consumer initialization.
-- RealtimeModule integration.
-- Lifecycle and response broadcast integration.
-- Client room membership.
-- Event listener registration.
+```bash
+docker compose ps
 
-### Analytics API Returns HTTP 403
+docker compose logs frontend
+```
 
-Verify:
+Verify the frontend API configuration and backend
+service availability.
 
-- JWT role.
-- Session ownership.
-- Participant membership.
-- Requested poll status.
-- Quiz result visibility restrictions.
-- Host-only analytics authorization.
+If backend containers were recreated, restarting the
+frontend proxy may resolve stale upstream connections.
 
-HTTP 403 may represent expected access control
-behavior rather than an application error.
-
-### Analytics Database Permission Error
-
-Verify:
-
-- Latest Auth Service migrations.
-- Latest Session Service migrations.
-- Latest Response Service migrations.
-- Required cross-schema SELECT permissions.
-- Correct Response Service database user.
-- Correct target database.
-
-Do not grant unrestricted database permissions
-to resolve individual analytics access errors.
-
-### Analytics Endpoint Returns HTTP 404
-
-Verify:
-
-- Response Service is running.
-- Correct API prefix is used.
-- AnalyticsModule is imported.
-- Analytics controller is registered.
-- Requested resource exists.
-- Latest source code has been built or restarted.
+```bash
+docker compose restart frontend
+```
 
 ### HTTP 429 During Testing
 
-Authentication rate limiting may reject repeated
-test login requests.
+The application uses rate limiting.
 
-Allow the configured rate-limit window to reset
-before executing another integration script.
+Temporary load testing configurations must be applied
+only in the controlled development environment.
 
-Do not disable security controls merely to make
-tests pass.
-
-### Benchmark Execution Failure
-
-Verify:
-
-- Isolated test database is running.
-- Test database credentials are configured.
-- Required migrations are applied.
-- Response Service has been built.
-- Original SQL baseline is available.
-- Benchmark output directory is writable.
-
-Never execute synthetic large-dataset benchmark
-scripts against production databases.
+Restore normal security limits after testing.
 
 ---
 
-## Technical Documentation
+## 24. Technical Documentation
 
-| Document | Purpose |
+| Document | Description |
 |---|---|
 | [Requirements](docs/requirements.md) | Functional and non-functional requirements |
 | [User Stories](docs/user-stories.md) | User stories and acceptance criteria |
-| [Architecture](docs/architecture.md) | System architecture and technical design |
-| [Database Design](docs/database-design.md) | Database structure and constraints |
+| [System Architecture](docs/architecture.md) | Technical architecture and design |
+| [Database Design](docs/database-design.md) | Schema, relationships and constraints |
 | [Authentication Design](docs/authentication-design.md) | Authentication and authorization |
-| [Session Management](docs/session-management-design.md) | Session lifecycle and membership |
-| [Poll Management](docs/poll-management-design.md) | Poll and quiz configuration |
-| [Kafka Integration](docs/kafka-integration-design.md) | Asynchronous response processing |
-| [Realtime Design](docs/realtime-websocket-design.md) | WebSocket architecture and security |
-| [Analytics Design](docs/analytics-design.md) | Results, leaderboard, and analytics architecture |
-| [Analytics Performance Report](docs/analytics-performance-report.md) | SQL benchmark methodology and measurements |
-| [Testing Report](docs/testing-performance-report.md) | Actual test results and performance plan |
-| [AI Utilization](docs/ai-utilization-report.md) | AI assistance and validation |
-| [AI Log](AI_LOG.md) | Significant AI interactions |
+| [Session Management](docs/session-management-design.md) | Session lifecycle and joining |
+| [Poll Management](docs/poll-management-design.md) | Poll and quiz implementation |
+| [Kafka Integration](docs/kafka-integration-design.md) | Event-driven processing |
+| [WebSocket Design](docs/realtime-websocket-design.md) | Real-time communication |
+| [Analytics Design](docs/analytics-design.md) | Results, leaderboard and analytics |
+| [Frontend Design](docs/frontend-design.md) | React frontend architecture |
+| [Deployment Guide](docs/deployment-guide.md) | Docker deployment instructions |
+| [Load Testing Report](docs/load-testing-report.md) | Concurrent submission benchmarks |
+| [Testing and Performance](docs/testing-performance-report.md) | Test results and limitations |
+| [AI Utilization Report](docs/ai-utilization-report.md) | AI usage and validation |
+| [AI Log](AI_LOG.md) | AI-assisted development history |
 
 ---
 
-## Development Workflow
+## 25. AI Utilization
 
-The project follows a feature-based Git workflow.
+AI tools were used extensively during development for:
 
-Development process:
+- Technical learning
+- Architecture discussions
+- Implementation guidance
+- Source code generation
+- Debugging
+- Database design assistance
+- Test script generation
+- Frontend development
+- Docker configuration
+- Performance analysis
+- Documentation assistance
+
+AI-generated suggestions were evaluated through
+implementation checks, builds, manual workflows
+and measured test results.
+
+Not every AI-generated suggestion was accepted.
+
+An unsuccessful submission optimization experiment
+was reverted after measured performance regression.
+
+The AI utilization report and AI_LOG.md document
+the contributions, validation, rejected suggestions
+and developer learning.
+
+AI-generated output is not considered independently
+verified without supporting evidence.
+
+---
+
+## 26. Development Workflow
+
+The project follows feature-based Git development.
+
+### Workflow
 
 1. Analyze requirements.
-2. Understand and design the feature.
-3. Create a feature branch.
-4. Implement the feature.
-5. Execute necessary automated tests.
-6. Review security and code quality.
-7. Update documentation.
-8. Commit changes.
-9. Create a pull request.
-10. Review and merge.
+2. Understand the technical problem.
+3. Design the implementation.
+4. Create a feature branch.
+5. Implement the feature.
+6. Perform necessary validation.
+7. Update technical documentation.
+8. Review changes.
+9. Commit and push.
+10. Create a pull request.
+11. Merge after the applicable review process.
 
-Testing is prioritized according to business
-criticality, security requirements, integration
-risk, and assignment evaluation criteria.
+### Branch Naming
 
-Sensitive configuration files must not be included
-in commits.
+```text
+feat/<feature-name>
+fix/<bug-name>
+docs/<documentation-name>
+```
 
----
+### Commit Examples
 
-## AI Utilization
+```text
+feat: implement session management
 
-ChatGPT has provided substantial assistance with
-architecture, implementation code, debugging,
-testing scripts, SQL optimization, performance
-analysis, and documentation.
+feat: add asynchronous response processing
 
-AI-generated suggestions require local verification
-and independent technical review.
+feat: integrate realtime websocket communication
 
-Observed test results are recorded separately
-from expected results.
+feat: implement frontend and docker deployment
 
-Unverified functionality and performance metrics
-are explicitly marked as pending.
+fix: prevent duplicate response persistence
 
-Significant AI interactions are recorded in AI_LOG.md
-and the AI Utilization Report.
+docs: update performance testing report
+```
 
-Developer reflection and independent understanding
-must be completed before final evaluation.
+Production application changes for Part 2 must follow
+the assigned repository review and approval process.
 
 ---
 
-## Development Roadmap
+## 27. Development Roadmap
 
-| Phase | Status |
-|---|---|
-| Day 1 — Requirements and Architecture | Completed |
-| Day 2 — Backend Foundation | Completed |
-| Day 3 — PostgreSQL Foundation | Implemented |
-| Day 4 — Authentication | Implemented |
-| Day 5 — Session Management | Implemented |
-| Day 6 — Poll and Quiz Management | Implemented |
-| Day 7 — Kafka Response Processing | Implemented |
-| Day 8 — Real-Time WebSocket Integration | Implemented |
-| Day 9 — Results, Leaderboard and Analytics | Implemented; final verification and PR pending |
-| Day 10 — React Frontend Foundation | Next |
-| Day 11 — Host and Participant Interfaces | Pending |
-| Day 12 — Analytics Dashboard and CSV Export | Pending |
-| Day 13 — Docker Deployment and Load Testing | Pending |
-| Day 14 — Final Documentation and Demonstration | Pending |
-| Part 2 — Production API Optimization | Awaiting access |
+### Part 1
 
-### Target Schedule
+- [x] Requirements and user stories
+- [x] System architecture
+- [x] Backend foundation
+- [x] PostgreSQL database
+- [x] Authentication and authorization
+- [x] Session management
+- [x] Poll and quiz management
+- [x] Kafka integration
+- [x] Asynchronous response processing
+- [x] WebSocket integration
+- [x] Poll results
+- [x] Leaderboard
+- [x] Analytics
+- [x] CSV export
+- [x] React frontend
+- [x] Docker Compose integration
+- [x] 250 concurrent submission benchmark
+- [ ] Achieve submission latency target
+- [ ] Refresh token authentication
+- [ ] Automatic WebSocket credential renewal
+- [ ] Final documentation review
+- [ ] Mentor acceptance
 
-| Milestone | Target Date |
-|---|---|
-| Part 1 implementation | 19 December 2026 |
-| Part 1 review and Part 2 access | Subject to mentor approval |
-| Part 2 completion | 28 December 2026 |
-| Final evaluation | 29 December 2026 |
+### Part 2
 
-The schedule depends on successful implementation,
-mandatory testing, documentation, mentor review,
-and production repository access.
+- [ ] Obtain assigned repository access
+- [ ] Understand existing application architecture
+- [ ] Identify key application workflows
+- [ ] Record existing API requests
+- [ ] Identify redundant API requests
+- [ ] Identify duplicate API requests
+- [ ] Identify unnecessary data fetching
+- [ ] Measure baseline API performance
+- [ ] Implement justified optimizations
+- [ ] Perform regression verification
+- [ ] Compare before-and-after metrics
+- [ ] Prepare API optimization report
+- [ ] Submit changes for mentor review
 
 ---
 
-## Author
+## 28. Author
 
 **Aniket Gosavi**
 
-Final-Year Computer Science and Engineering Student
-
 Full-Stack Engineer Intern
-
 Tekdi Technologies
 
 GitHub:
 
 https://github.com/mraniket404
 
+Repository:
+
+https://github.com/mraniket404/real-time-live-polling-platform
+
 ---
 
-Real-Time Live Polling & Feedback Platform
+## Project Disclaimer
 
-Individual Full-Stack Engineering Internship Project
+This repository is developed as an individual internship
+assignment for learning, technical evaluation and
+demonstration purposes.
+
+The current implementation is not represented as a
+fully production-ready system.
+
+Performance results, known limitations and incomplete
+verification are documented transparently.
