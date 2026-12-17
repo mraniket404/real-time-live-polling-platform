@@ -6,7 +6,13 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  Req,
+  Res,
+  ForbiddenException,
+  UnauthorizedException,
 } from '@nestjs/common';
+
+import { ConfigService } from '@nestjs/config';
 
 import { SkipThrottle } from '@nestjs/throttler';
 
@@ -21,8 +27,15 @@ import {
   ApiBearerAuth,
   ApiTooManyRequestsResponse,
   ApiInternalServerErrorResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiBody,
 } from '@nestjs/swagger';
+
+import type {
+  Request,
+  Response,
+} from 'express';
 
 import { AuthService } from './auth.service';
 
@@ -31,12 +44,37 @@ import { LoginDto } from './dto/login.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 
-import { ErrorResponseDto } from '../common/dto/error-response.dto';
+import {
+  ErrorResponseDto,
+} from '../common/dto/error-response.dto';
 
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { CurrentUser } from './decorators/current-user.decorator';
 
-import type { AuthenticatedUser } from './interfaces/authenticated-user.interface';
+import {
+  TrustedOriginGuard,
+} from './guards/trusted-origin.guard';
+
+import {
+  CurrentUser,
+} from './decorators/current-user.decorator';
+
+import type {
+  AuthenticatedUser,
+} from './interfaces/authenticated-user.interface';
+
+import {
+  getRefreshTokenConfig,
+} from '../config/refresh-token.config';
+
+import {
+  getCorsOrigins,
+} from '../config/security.config';
+
+import {
+  setRefreshCookie,
+  getRefreshCookie,
+  clearRefreshCookie,
+} from './utils/refresh-cookie.util';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -51,6 +89,7 @@ import type { AuthenticatedUser } from './interfaces/authenticated-user.interfac
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly configService: ConfigService,
   ) {}
 
   @Post('register')
@@ -109,11 +148,11 @@ export class AuthController {
     register: true,
   })
   @ApiOperation({
-    summary: 'Authenticate user and issue JWT',
+    summary: 'Authenticate user and create refresh session',
     description:
-      'Validates user credentials and returns an RS256 ' +
-      'access token. Supports ADMIN, HOST and PARTICIPANT. ' +
-      'Token expiry is controlled by server configuration.',
+      'Returns an RS256 access token and sets a secure ' +
+      'HttpOnly refresh cookie. Supports ADMIN, HOST ' +
+      'and PARTICIPANT roles.',
   })
   @ApiBody({
     type: LoginDto,
@@ -139,14 +178,175 @@ export class AuthController {
     description: 'Invalid login data',
     type: ErrorResponseDto,
   })
+  @ApiForbiddenResponse({
+    description: 'Untrusted request origin',
+    type: ErrorResponseDto,
+  })
   @ApiTooManyRequestsResponse({
     description: 'Login rate limit exceeded',
     type: ErrorResponseDto,
   })
   async login(
     @Body() loginDto: LoginDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<LoginResponseDto> {
-    return this.authService.login(loginDto);
+    const origin = request.headers.origin;
+
+    if (
+      origin !== undefined &&
+      !getCorsOrigins(this.configService).includes(origin)
+    ) {
+      throw new ForbiddenException(
+        'Untrusted request origin',
+      );
+    }
+
+    const config = getRefreshTokenConfig(
+      this.configService,
+    );
+
+    const previousToken = getRefreshCookie(
+      request,
+      config,
+    );
+
+    const session =
+      await this.authService.login(loginDto);
+
+    if (previousToken) {
+      await this.authService.logout(previousToken);
+    }
+
+    setRefreshCookie(
+      response,
+      session.refreshToken,
+      session.refreshExpiresAt,
+      config,
+    );
+
+    response.setHeader(
+      'Cache-Control',
+      'no-store',
+    );
+
+    return session.response;
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(TrustedOriginGuard)
+  @ApiOperation({
+    summary: 'Renew authentication session',
+    description:
+      'Validates the HttpOnly refresh cookie, rotates ' +
+      'the refresh token and issues a new access token. ' +
+      'A trusted Origin header is required.',
+  })
+  @ApiOkResponse({
+    description: 'Session refreshed successfully',
+    type: LoginResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid, expired or revoked refresh session',
+    type: ErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'Untrusted request origin',
+    type: ErrorResponseDto,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Refresh request rate limit exceeded',
+    type: ErrorResponseDto,
+  })
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<LoginResponseDto> {
+    const config = getRefreshTokenConfig(
+      this.configService,
+    );
+
+    response.setHeader(
+      'Cache-Control',
+      'no-store',
+    );
+
+    const refreshToken = getRefreshCookie(
+      request,
+      config,
+    );
+
+    if (!refreshToken) {
+      throw new UnauthorizedException(
+        'Refresh token is missing',
+      );
+    }
+
+    try {
+      const session =
+        await this.authService.refresh(refreshToken);
+
+      setRefreshCookie(
+        response,
+        session.refreshToken,
+        session.refreshExpiresAt,
+        config,
+      );
+
+      return session.response;
+
+    } catch (error: unknown) {
+      if (error instanceof UnauthorizedException) {
+        clearRefreshCookie(response, config);
+      }
+
+      throw error;
+    }
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(TrustedOriginGuard)
+  @ApiOperation({
+    summary: 'Revoke refresh session and log out',
+    description:
+      'Revokes the refresh token family and clears ' +
+      'the browser refresh cookie. A trusted Origin ' +
+      'header is required.',
+  })
+  @ApiNoContentResponse({
+    description: 'Logged out successfully',
+  })
+  @ApiForbiddenResponse({
+    description: 'Untrusted request origin',
+    type: ErrorResponseDto,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Logout request rate limit exceeded',
+    type: ErrorResponseDto,
+  })
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    const config = getRefreshTokenConfig(
+      this.configService,
+    );
+
+    const refreshToken = getRefreshCookie(
+      request,
+      config,
+    );
+
+    await this.authService.logout(refreshToken);
+
+    clearRefreshCookie(response, config);
+
+    response.setHeader(
+      'Cache-Control',
+      'no-store',
+    );
   }
 
   @Get('me')

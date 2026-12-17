@@ -7,10 +7,15 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 
-import { HttpExceptionFilter } from './filters/http-exception.filter';
+import {
+  HttpExceptionFilter,
+} from './filters/http-exception.filter';
 
-import { getCorsOrigins } from '../config/security.config';
+import {
+  getCorsOrigins,
+} from '../config/security.config';
 
 export function configureApp(
   app: INestApplication,
@@ -31,6 +36,8 @@ export function configureApp(
     }),
   );
 
+  app.use(cookieParser());
+
   app.enableCors({
     origin: corsOrigins,
 
@@ -48,7 +55,8 @@ export function configureApp(
       'Authorization',
     ],
 
-    credentials: false,
+    credentials: true,
+
     maxAge: 600,
   });
 
