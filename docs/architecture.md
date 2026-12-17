@@ -3,277 +3,822 @@
 ## Real-Time Live Polling & Feedback Platform
 
 **Author:** Aniket Gosavi
-**Project Type:** Individual Internship Project
-**Version:** 1.2
-**Status:** In development; backend realtime foundation implemented
+
+**Organization:** Tekdi Technologies
+
+**Project Type:** Individual Full-Stack Engineering Internship Project
+
+**Version:** 2.0
+
 **Created:** December 7, 2026
-**Last updated:** December 12, 2026
+
+**Last Updated:** December 17, 2026
+
+**Status:** Part 1 implementation completed; final verification and mentor acceptance pending.
 
 ---
 
-## Current implementation snapshot — 12 December 2026
+## Table of Contents
 
-| Area | Status as of 12 December 2026 |
-|---|---|
-| Backend foundation, PostgreSQL, authentication | Implemented |
-| Session and poll management | Implemented |
-| Kafka submission processing, scoring and lifecycle events | Implemented; API integration 22/22 passed |
-| Recovery, retry and DLQ | Infrastructure implemented; retained verification incomplete |
-| WebSocket authentication, room authorization and notifications | Implemented; 32/32 WebSocket script tests passed |
-| Frontend, analytics, leaderboard data and CSV | Pending |
-| Full Docker application deployment and 200+ participant load test | Pending |
-| Part 2 production API optimization | Awaiting Part 1 review and access |
-
-The original design and historical implementation sections below are retained for traceability. For current Kafka behavior, including deviations from the proposed retry policy, see [Kafka integration design](kafka-integration-design.md). Earlier planned statements are not current status claims. Sections 34 and 35 describe the current Kafka and WebSocket implementation and supersede conflicting historical design statements. See [Realtime WebSocket Design](realtime-websocket-design.md) for detailed contracts.
+1. Introduction
+2. Project Objectives
+3. Project Scope
+4. Functional Requirements
+5. Non-Functional Requirements
+6. Architecture Style
+7. High-Level System Architecture
+8. Technology Stack and Justification
+9. Service Responsibilities
+10. Service Communication
+11. Authentication and Authorization
+12. Refresh Token and Session Persistence
+13. Database Architecture
+14. Database Constraints and Indexes
+15. Session Management Architecture
+16. Poll and Quiz Management Architecture
+17. Kafka Architecture
+18. Transactional Outbox Pattern
+19. Response Processing Workflow
+20. Idempotency and Concurrency
+21. Retry and Dead Letter Queue
+22. Real-Time WebSocket Architecture
+23. Backend Module Organization
+24. REST API Design
+25. Error Handling
+26. Frontend Architecture
+27. Analytics and Aggregation
+28. Performance Optimization
+29. Load Testing
+30. Security Architecture
+31. Failure Handling and Recovery
+32. Health Checks and Observability
+33. Testing Strategy
+34. Docker Deployment Architecture
+35. Environment Configuration
+36. Repository Structure
+37. Architecture Decision Records
+38. Known Limitations
+39. Future Enhancements
+40. Part 2 Boundary
+41. Implementation Status
+42. Documentation References
+43. Conclusion
 
 ---
 
 ## 1. Introduction
 
-The Real-Time Live Polling & Feedback Platform enables hosts to create interactive sessions, conduct polls and quizzes, collect participant responses, and view real-time results and analytics.
+The Real-Time Live Polling & Feedback Platform,
+also referred to as LivePoll, enables hosts to create
+interactive sessions, conduct polls and quizzes,
+collect participant responses, and visualize results
+in real time.
 
-The system is designed using a service-oriented, event-driven architecture to support concurrent submissions, reliable asynchronous processing, and real-time communication.
+The application uses a service-oriented and
+event-driven architecture to address challenges
+associated with concurrent participant submissions,
+duplicate responses, asynchronous processing,
+real-time communication, and analytics performance.
+
+The system separates authentication, session
+management, and response processing into three
+independently runnable NestJS services.
+
+PostgreSQL provides relational integrity and durable
+storage. Apache Kafka provides asynchronous event
+processing. Socket.IO provides real-time client
+notifications.
+
+The React frontend provides separate host and
+participant workflows.
 
 ## 2. Project Objectives
 
-- Support live polling and quiz sessions.
-- Handle at least 200 concurrent participants as a load-testing target.
+- Support interactive live polling sessions.
+- Support multiple poll and quiz formats.
+- Handle concurrent participant submissions.
 - Prevent duplicate participant responses.
-- Process participant responses asynchronously using Apache Kafka.
-- Provide real-time results and quiz leaderboards.
-- Support session analytics and CSV exports.
-- Maintain secure authentication and role-based authorization.
-- Provide a reproducible Docker Compose development environment.
+- Process responses asynchronously through Kafka.
+- Maintain consistent response persistence.
+- Provide real-time results and leaderboards.
+- Support session and poll analytics.
+- Provide filtered CSV exports.
+- Enforce authentication and resource authorization.
+- Recover client state after connection interruptions.
+- Provide reproducible Docker-based deployment.
+- Evaluate performance using measured workloads.
+- Document engineering decisions and limitations.
 
-## 3. Scope
+The concurrency evaluation target is at least
+200 participants.
 
-### In Scope
+## 3. Project Scope
 
-- User registration and authentication.
-- Admin, Host, and Participant roles.
-- Session and poll management.
-- Session joining using unique join codes.
-- Single-choice, multi-choice, rating, and short-text polls.
-- Quiz scoring and leaderboards.
-- Kafka-based response processing.
-- Real-time communication.
-- Analytics and CSV export.
-- Automated testing and performance testing.
+### 3.1 In Scope
+
+- User registration and login.
+- JWT authentication.
+- Role-based authorization.
+- Refresh token rotation.
+- Session creation and management.
+- Join-code-based participation.
+- Poll and quiz configuration.
+- Participant response submission.
+- Kafka producer and consumer integration.
+- Transactional outbox.
+- Duplicate prevention and idempotency.
+- Retry and dead-letter handling.
+- Real-time WebSocket communication.
+- Poll results and quiz scoring.
+- Leaderboards and analytics.
+- CSV export.
+- Responsive frontend.
+- Docker Compose deployment.
+- Automated and manual testing.
+- Performance benchmarking.
 - Technical documentation.
 
-### Out of Scope for Part 1
+### 3.2 Out of Scope
 
-- Production application API optimization, which belongs to Part 2.
+- Part 2 production application optimization.
 - Multi-region deployment.
 - Kubernetes orchestration.
 - Production-grade Kafka clustering.
-- Advanced distributed caching unless justified by performance measurements.
+- Distributed database replication.
+- Enterprise single sign-on.
+- Advanced distributed caching.
+- Fully distributed rate limiting.
+- Production-grade disaster recovery.
 
-## 4. Functional and Non-Functional Requirements
+These capabilities are not required for the
+current local internship implementation.
 
-Detailed functional and non-functional requirements are maintained in:
+## 4. Functional Requirements
 
-- `docs/requirements.md`
-- `docs/user-stories.md`
+| ID | Requirement |
+|---|---|
+| FR-01 | Register and authenticate users |
+| FR-02 | Enforce supported roles |
+| FR-03 | Create and manage sessions |
+| FR-04 | Join live sessions using join codes |
+| FR-05 | Create and manage polls and quizzes |
+| FR-06 | Open and close polls |
+| FR-07 | Validate participant submissions |
+| FR-08 | Prevent duplicate responses |
+| FR-09 | Process submissions asynchronously |
+| FR-10 | Calculate quiz scores |
+| FR-11 | Deliver real-time notifications |
+| FR-12 | Display poll results |
+| FR-13 | Display quiz leaderboards |
+| FR-14 | Provide analytics and CSV export |
+| FR-15 | Recover state after disconnection |
+| FR-16 | Maintain authentication continuity |
 
-The architecture prioritizes reliability, security, maintainability, performance, scalability, and data consistency.
+FR-16 represents an additional engineering
+improvement introduced after manual testing.
 
-## 5. Architecture Style
+Detailed requirements and acceptance criteria are
+maintained in requirements.md and user-stories.md.
 
-The application follows a service-oriented architecture with independently runnable NestJS services.
+## 5. Non-Functional Requirements
 
-Event-driven communication is used for asynchronous participant response processing.
+| Requirement | Architectural Approach |
+|---|---|
+| Reliability | Durable database transactions and Kafka |
+| Consistency | Unique constraints and transaction boundaries |
+| Performance | Indexed queries and asynchronous processing |
+| Scalability | Independently runnable services and Kafka partitions |
+| Security | JWT, RBAC, validation and restricted credentials |
+| Maintainability | Modular architecture and TypeScript |
+| Availability | Health checks and container restart policies |
+| Usability | Responsive UI and clear submission states |
+| Observability | Structured errors and performance measurements |
+| Reproducibility | Docker Compose and database migrations |
+| Testability | Unit, integration, E2E and load testing |
 
-REST APIs are used for synchronous operations, while WebSocket connections provide real-time client updates.
+The implementation provides a local development
+and evaluation environment rather than a verified
+production-grade distributed deployment.
 
-## 6. High-Level System Architecture
+## 6. Architecture Style
+
+The platform combines the following approaches:
+
+### 6.1 Service-Oriented Architecture
+
+Three independently runnable backend services
+provide separate business responsibilities.
+
+- Auth Service
+- Session Service
+- Response Service
+
+### 6.2 Event-Driven Architecture
+
+Kafka decouples submission acceptance from final
+response persistence and quiz scoring.
+
+### 6.3 Layered Architecture
+
+Backend components separate:
+
+- Controllers.
+- Services.
+- DTOs.
+- Entities.
+- Guards.
+- Database transactions.
+- Event producers and consumers.
+
+### 6.4 Asynchronous Processing
+
+The participant submission API returns HTTP 202
+after durable acceptance.
+
+Final processing occurs asynchronously.
+
+### 6.5 Real-Time Communication
+
+WebSocket notifications inform clients about
+changes without continuous HTTP polling loops.
+
+### 6.6 Eventual Consistency
+
+Submission tracking, final responses, and displayed
+analytics may become consistent at different times.
+
+The frontend distinguishes queued submissions
+from successfully processed submissions.
+
+## 7. High-Level System Architecture
 
 ```mermaid
 flowchart TD
+    H[Host Browser]
+    P[Participant Browser]
     F[React TypeScript Frontend]
-    A[Auth Service - 3001]
-    S[Session Service - 3002]
-    R[Response Service - 3003]
+    N[Nginx Reverse Proxy]
+
+    A[Auth Service 3001]
+    S[Session Service 3002]
+    R[Response Service 3003]
+
+    O[Transactional Outbox]
     K[Apache Kafka]
     W[Socket.IO Gateway]
 
-    subgraph DB[PostgreSQL Database]
-        AD[Auth Schema]
-        SD[Session Schema]
-        RD[Response Schema]
+    subgraph DB[PostgreSQL 17]
+        AS[Auth Schema]
+        SS[Session Schema]
+        RS[Response Schema]
     end
 
-    F -->|REST API| A
-    F -->|REST API| S
-    F -->|REST API| R
+    H --> F
+    P --> F
+    F <-->|HTTP and WebSocket| N
 
-    A --> AD
-    S --> SD
-    R --> RD
+    N --> A
+    N --> S
+    N --> R
 
-    S -->|Publish Events| K
-    K -->|Consume Events| R
-    R -->|Processing Outcomes| K
-    K -->|Status Events| S
+    A --> AS
+    S --> SS
+    R --> RS
+
+    S --> O
+    O --> K
+    K --> R
+
+    R -->|Processing Status| K
+    K -->|Status Consumer| S
 
     R --> W
-    W <-->|WebSocket| F
+    W <--> N
 ```
 
-## 7. Technology Stack
+The frontend communicates with the backend through
+Nginx in the integrated Docker deployment.
+
+During local frontend development, individual
+backend service URLs may be configured directly.
+
+The Response Service has explicitly granted
+cross-schema read permissions where required.
+
+## 8. Technology Stack and Justification
 
 | Technology | Purpose | Justification |
 |---|---|---|
-| React.js | Frontend | Component-based user interface |
-| TypeScript | Programming language | Static typing and maintainability |
-| NestJS | Backend framework | Modular architecture and dependency injection |
-| PostgreSQL | Relational database | Transactions, constraints, and relational integrity |
-| TypeORM | Database access | Entity management and migrations |
-| Apache Kafka | Event streaming | Asynchronous and decoupled processing |
+| React | Frontend | Reusable component-based UI |
+| TypeScript | Language | Type safety and maintainability |
+| Vite | Frontend tooling | Development and optimized builds |
+| Tailwind CSS | Styling | Responsive utility-based styling |
+| NestJS | Backend | Modules and dependency injection |
+| PostgreSQL 17 | Database | Transactions and relational integrity |
+| TypeORM | ORM | Entity mapping and migrations |
+| Apache Kafka | Event broker | Durable asynchronous processing |
 | KafkaJS | Kafka client | Producer and consumer integration |
-| Socket.IO | Real-time communication | Rooms, subscriptions, and reconnection |
-| JWT | Authentication | Distributed token verification |
-| RS256 | JWT signing | Separation of signing and verification authority |
-| bcrypt | Password hashing | Secure password storage |
-| Docker Compose | Local orchestration | Reproducible multi-service environment |
-| Swagger/OpenAPI | API documentation | Documented API contracts |
-| Jest | Automated testing | Unit and integration testing |
-| Supertest | API testing | HTTP endpoint verification |
-| k6 | Performance testing | Concurrent request and latency measurement |
+| Socket.IO | Realtime | Rooms and connection recovery |
+| JWT | Authentication | Local token verification |
+| RS256 | JWT signing | Separate signing and verification authority |
+| bcrypt | Password hashing | Adaptive password hashing |
+| SHA-256 | Refresh token hashing | Protect stored high-entropy tokens |
+| Axios | HTTP client | Typed API integration and interceptors |
+| TanStack Query | Server state | Query caching and invalidation |
+| React Router | Routing | Role-specific protected navigation |
+| React Hook Form | Forms | Form state management |
+| Zod | Validation | Runtime schema validation |
+| Recharts | Charts | Analytics visualization |
+| Nginx | Reverse proxy | Static hosting and API routing |
+| Docker Compose | Deployment | Multi-service orchestration |
+| Swagger/OpenAPI | API contracts | API documentation |
+| Jest | Testing | Unit and integration tests |
+| Supertest | HTTP testing | Endpoint verification |
+| k6 | Load testing | Concurrent workload measurements |
 
-Redis is not included initially. Its introduction must be justified by measured performance or horizontal scaling requirements.
+### 8.1 Why PostgreSQL?
 
-## 8. Service Responsibilities
+The platform contains strongly related entities,
+including users, sessions, polls, options,
+memberships, and responses.
 
-### 8.1 Auth Service
+PostgreSQL provides:
 
-Directory: `services/auth-service`
+- Foreign-key relationships.
+- Unique constraints.
+- ACID transactions.
+- Row-level locking.
+- Indexes.
+- SQL aggregation.
+- Consistent read snapshots.
 
-Port: `3001`
+These capabilities are important for concurrent
+submission processing and analytics correctness.
+
+### 8.2 Why Kafka?
+
+Kafka separates incoming participant traffic from
+response processing.
+
+Benefits include:
+
+- Asynchronous processing.
+- Durable event retention.
+- Consumer groups.
+- Partition-based parallelism.
+- Replay capability.
+- Producer and consumer decoupling.
+
+Kafka does not automatically guarantee exactly-once
+business processing. Database idempotency remains
+necessary.
+
+### 8.3 Why Socket.IO?
+
+Socket.IO provides:
+
+- Authenticated connections.
+- Session-specific rooms.
+- Private user notifications.
+- Reconnection support.
+- Event-based communication.
+
+WebSocket transport is explicitly selected to avoid
+continuous HTTP polling.
+
+### 8.4 Why Redis Was Not Introduced
+
+Redis was considered for caching and distributed
+coordination.
+
+Measured SQL improvements demonstrated that
+meaningful optimization was possible without
+introducing additional infrastructure.
+
+Redis remains a potential future enhancement when
+supported by workload measurements.
+
+## 9. Service Responsibilities
+
+### 9.1 Auth Service
+
+Directory: services/auth-service
+
+Port: 3001
 
 Responsibilities:
 
 - User registration.
-- User authentication.
+- Credential verification.
 - Password hashing.
-- JWT generation.
-- User identity management.
-- Role management.
-- Authentication-related validation.
+- JWT access token generation.
+- User profile retrieval.
+- Role enforcement.
+- Refresh token generation.
+- Refresh token rotation.
+- Refresh token reuse detection.
+- Authentication session revocation.
 
-### 8.2 Session Service
+The Auth Service owns the auth database schema.
 
-Directory: `services/session-service`
+### 9.2 Session Service
 
-Port: `3002`
+Directory: services/session-service
+
+Port: 3002
 
 Responsibilities:
 
 - Session creation and management.
-- Poll and quiz management.
-- Session join-code validation.
+- Session lifecycle management.
+- Join-code generation.
 - Participant membership management.
+- Poll and quiz configuration.
 - Poll lifecycle management.
+- Participant state recovery.
 - Submission validation.
 - Duplicate submission reservation.
+- Transactional outbox persistence.
 - Kafka event publishing.
 - Submission status tracking.
 
-### 8.3 Response Service
+The Session Service owns the session schema.
 
-Directory: `services/response-service`
+### 9.3 Response Service
 
-Port: `3003`
+Directory: services/response-service
+
+Port: 3003
 
 Responsibilities:
 
-- Kafka event consumption.
-- Idempotent response processing.
-- Response persistence.
-- Quiz score calculation.
+- Kafka response event consumption.
+- Event contract validation.
+- Idempotent response persistence.
+- Quiz scoring.
+- Retry and dead-letter handling.
 - Poll result aggregation.
 - Leaderboard generation.
-- Session analytics.
-- CSV export.
-- Real-time WebSocket communication.
+- Poll and session analytics.
+- WebSocket authentication.
+- Room authorization.
+- Real-time notifications.
 
-## 9. Service Communication
+The Response Service owns the response schema.
 
-| Operation | Communication Method |
+The frontend generates CSV files using authorized
+analytics API responses.
+
+## 10. Service Communication
+
+| Operation | Communication |
 |---|---|
-| Authentication | REST API |
-| Session management | REST API |
-| Poll management | REST API |
-| Participant joining | REST API |
-| Response submission | REST API and Kafka |
-| Response processing | Kafka Consumer |
-| Session lifecycle updates | Kafka and WebSocket |
-| Live results | WebSocket |
-| Live leaderboard | WebSocket |
-| Analytics | REST API |
-| CSV export | REST API |
+| Registration and login | REST |
+| Access token renewal | REST and HttpOnly cookie |
+| Session management | REST |
+| Poll management | REST |
+| Participant joining | REST |
+| Submission acceptance | REST and PostgreSQL |
+| Response processing | Kafka |
+| Submission status propagation | Kafka |
+| Session lifecycle propagation | Kafka |
+| Live change notifications | WebSocket |
+| Authoritative results | REST |
+| Leaderboard data | REST |
+| Analytics data | REST |
+| CSV generation | Frontend |
 
-An API Gateway is not included in the initial implementation to reduce unnecessary infrastructure complexity.
+A separate application-level API Gateway is not
+implemented.
 
-## 10. Authentication and Authorization
+Nginx provides reverse proxy routing and frontend
+hosting without introducing an additional
+application service.
 
-The Auth Service issues JWT access tokens after successful authentication.
+## 11. Authentication and Authorization
 
-The implemented signing algorithm is RS256.
+### 11.1 Authentication Architecture
 
-The Auth Service retains the private signing key. Other services verify tokens using the corresponding public key.
+The Auth Service issues RS256 JWT access tokens
+after successful credential verification.
 
-Each protected service validates:
+The private RSA signing key remains restricted
+to the Auth Service.
 
-- Token signature.
-- Token expiration.
-- Token issuer and audience.
-- User role.
-- Resource ownership.
-- Session membership where applicable.
+The Session Service and Response Service verify
+tokens locally using the public verification key.
 
-Supported roles:
+```mermaid
+flowchart LR
+    C[Client]
+    A[Auth Service]
+    S[Session Service]
+    R[Response Service]
+    PR[Private RSA Key]
+    PU[Public RSA Key]
+
+    C -->|Credentials| A
+    PR --> A
+    A -->|Signed JWT| C
+
+    C -->|Bearer JWT| S
+    C -->|Bearer JWT| R
+
+    PU --> S
+    PU --> R
+```
+
+This avoids an authentication service network
+request for every protected operation.
+
+### 11.2 JWT Claims
+
+| Claim | Purpose |
+|---|---|
+| sub | Authenticated user UUID |
+| role | User role |
+| iss | Token issuer |
+| aud | Intended audience |
+| iat | Issued-at timestamp |
+| exp | Expiration timestamp |
+
+Configuration:
+
+- Algorithm: RS256.
+- Issuer: live-polling-auth.
+- Audience: live-polling-platform.
+- Access token lifetime: 900 seconds.
+
+### 11.3 Supported Roles
 
 - ADMIN
 - HOST
 - PARTICIPANT
 
-Administrative permissions and role-assignment rules require confirmation. Public registration must not permit unrestricted administrator creation.
+### 11.4 Authorization Boundaries
 
-Passwords are stored as secure hashes and must never be returned in API responses.
+| Operation | Host | Participant |
+|---|---|---|
+| Create session | Allowed | Denied |
+| Manage owned session | Allowed | Denied |
+| Create and manage polls | Allowed | Denied |
+| Start or end owned session | Allowed | Denied |
+| Join live session | Denied | Allowed |
+| Submit poll response | Denied | Allowed |
+| View authorized results | Allowed | Allowed |
+| View eligible leaderboard | Allowed | Allowed |
+| View detailed analytics | Allowed | Denied |
+| Export host analytics | Allowed | Denied |
 
-## 11. Database Architecture
+Authorization also checks resource ownership,
+session membership, and lifecycle state.
 
-The development database name is `live_polling_db`.
+Public registration assigns PARTICIPANT.
 
-A single PostgreSQL database with service-owned schemas is selected to balance infrastructure simplicity and service ownership.
+Administrative permissions and Host provisioning
+policy remain subject to mentor clarification.
 
-### Auth Schema
+The existence of the ADMIN role does not imply
+unrestricted administrative access.
 
-- `users`
+### 11.5 Password Security
 
-### Session Schema
+Passwords are hashed using bcrypt with cost factor 12.
 
-- `sessions`
-- `polls`
-- `options`
-- `session_participants`
-- `submission_requests`
-- `outbox_events`
+Password hashes are excluded from normal entity
+selection and API responses.
 
-### Response Schema
+Input validation includes password byte-length
+validation to account for bcrypt limitations.
 
-- `responses`
-- `response_options`
+## 12. Refresh Token and Session Persistence
 
-Each service owns its corresponding schema and uses restricted database permissions.
+### 12.1 Identified Problem
 
-Cross-schema access and foreign-key dependencies must be explicitly documented.
+During manual application testing, users were
+automatically logged out after the 15-minute JWT
+access token expired.
 
-### 11.1 Conceptual Entity Relationships
+This interrupted long-running polling sessions.
+
+### 12.2 Root Cause
+
+The original authentication implementation used
+short-lived access tokens without an automatic
+renewal mechanism.
+
+### 12.3 Selected Solution
+
+A database-backed refresh token mechanism was
+introduced instead of simply increasing access
+token validity.
+
+| Token | Lifetime |
+|---|---|
+| JWT access token | 15 minutes |
+| Refresh session | 7 days |
+
+Refresh token lifetime is associated with the
+token family and is not extended indefinitely
+during rotation.
+
+### 12.4 Refresh Token Storage
+
+Refresh tokens are generated using cryptographically
+secure random bytes.
+
+The database stores a SHA-256 hash of each token
+rather than its original value.
+
+The browser receives the original refresh token
+through an HttpOnly cookie.
+
+Cookie configuration includes:
+
+- HttpOnly.
+- SameSite Strict.
+- Configurable Secure attribute.
+- Configured expiration.
+- Consistent cookie path.
+
+Production deployment requires HTTPS and the
+Secure cookie attribute.
+
+### 12.5 Refresh Token Database Entity
+
+Table: auth.refresh_tokens
+
+| Column | Responsibility |
+|---|---|
+| id | Token record identifier |
+| user_id | Associated user |
+| token_hash | Unique token hash |
+| family_id | Refresh session family |
+| expires_at | Expiration timestamp |
+| revoked_at | Revocation timestamp |
+| replaced_by_token_id | Rotation relationship |
+| created_at | Creation timestamp |
+
+The table includes indexes supporting user,
+family, and expiration lookups.
+
+### 12.6 Token Rotation Workflow
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as Auth Service
+    participant D as PostgreSQL
+
+    B->>A: Login credentials
+    A->>D: Verify user
+    A->>D: Store refresh token hash
+    A-->>B: Access token and HttpOnly cookie
+
+    Note over B: Access token approaches expiry
+
+    B->>A: POST /auth/refresh
+    A->>D: Validate token and lock family
+    A->>D: Revoke old token
+    A->>D: Store replacement token hash
+    D-->>A: Commit rotation
+    A-->>B: New access token and refresh cookie
+```
+
+### 12.7 Refresh Token Reuse Detection
+
+When a previously rotated refresh token is
+presented again, the corresponding refresh token
+family is revoked.
+
+This limits continued use of compromised refresh
+tokens.
+
+PostgreSQL transaction-level advisory locking
+coordinates rotation operations for a token family.
+
+Strict reuse detection can also revoke a legitimate
+session if overlapping requests reuse an old token.
+
+The frontend therefore coordinates refresh requests.
+
+### 12.8 Frontend Session Renewal
+
+The frontend implements:
+
+- Automatic renewal before access token expiration.
+- Single-flight refresh request coordination.
+- Serialized authentication transitions.
+- Web Locks coordination where supported.
+- Recovery after browser visibility changes.
+- Recovery after network reconnection.
+- Authentication state synchronization within a tab.
+- Safe retry of eligible read requests.
+- No automatic replay of submission mutations.
+
+Access tokens are stored in sessionStorage.
+
+Refresh tokens are not exposed to frontend
+JavaScript.
+
+### 12.9 WebSocket Token Renewal
+
+After successful access token renewal, the frontend
+updates Socket.IO authentication credentials and
+reconnects when necessary.
+
+The client rejoins authorized rooms and retrieves
+authoritative application state.
+
+### 12.10 Logout
+
+Logout revokes the refresh token family and clears
+the refresh cookie.
+
+Existing JWT access tokens remain valid until
+their expiration unless additional revocation
+infrastructure is introduced.
+
+### 12.11 Verification
+
+Confirmed evidence includes:
+
+- Refresh token migration execution.
+- Refresh token table existence.
+- Successful integrated Docker build.
+- Healthy application containers.
+- Successful hard browser refresh.
+- Manually reported successful automatic renewal.
+
+Dedicated automated refresh security tests,
+cross-tab behavior, and detailed WebSocket renewal
+verification remain incomplete.
+
+This enhancement extends the original project
+requirements and is documented separately in
+auth-session-persistence.md.
+
+## 13. Database Architecture
+
+### 13.1 Database Design
+
+Database: live_polling_db
+
+The platform uses one PostgreSQL instance with
+three service-owned schemas.
+
+This approach balances relational integrity,
+development simplicity, and logical service
+ownership.
+
+```mermaid
+flowchart LR
+    A[Auth Service]
+    S[Session Service]
+    R[Response Service]
+
+    AU[auth_user]
+    SU[session_service_user]
+    RU[response_user]
+
+    subgraph PG[PostgreSQL]
+        AS[auth schema]
+        SS[session schema]
+        RS[response schema]
+    end
+
+    A --> AU --> AS
+    S --> SU --> SS
+    R --> RU --> RS
+
+    SU -. Limited references .-> AS
+    RU -. Restricted reads .-> AS
+    RU -. Restricted reads .-> SS
+```
+
+### 13.2 Database Tables
+
+| Schema | Table | Responsibility |
+|---|---|---|
+| auth | users | User identities |
+| auth | refresh_tokens | Authentication sessions |
+| session | sessions | Live session configuration |
+| session | polls | Poll and quiz configuration |
+| session | options | Poll answer options |
+| session | session_participants | Session membership |
+| session | submission_requests | Submission tracking |
+| session | outbox_events | Pending event publication |
+| response | responses | Final participant responses |
+| response | response_options | Selected response options |
+
+The current architecture contains ten business
+tables, excluding migration metadata tables.
+
+### 13.3 Entity Relationship Diagram
 
 ```mermaid
 erDiagram
+    USERS ||--o{ REFRESH_TOKENS : owns
     USERS ||--o{ SESSIONS : hosts
     USERS ||--o{ SESSION_PARTICIPANTS : joins
     SESSIONS ||--o{ SESSION_PARTICIPANTS : contains
@@ -288,776 +833,35 @@ erDiagram
     OPTIONS ||--o{ RESPONSE_OPTIONS : selected
 ```
 
-This diagram represents conceptual relationships rather than a finalized physical database schema.
+The submission-to-outbox relationship represents
+a logical relationship.
 
-### 11.2 Database Constraints
+The outbox also stores lifecycle events that are
+not associated with participant submissions.
 
-The following constraints are proposed:
+Refer to database migrations for exact physical
+constraints and column definitions.
 
-- Unique user email.
-- Unique session join code.
-- Unique session membership per user.
-- Unique submission reservation per poll and participant.
-- Unique response per poll and participant.
-- Unique processed event identifier.
-- Valid foreign-key relationships.
-- Appropriate NOT NULL and CHECK constraints.
+### 13.4 Database Ownership
 
-### 11.3 Indexing Strategy
+Each service connects using a dedicated
+non-superuser database role.
 
-Initial index candidates include:
+Cross-schema permissions are explicitly granted
+for required references and restricted reads.
 
-- User email.
-- Session join code.
-- Session host identifier.
-- Session status and schedule.
-- Poll session identifier.
-- Response poll identifier.
-- Response participant identifier.
-- Pending outbox events.
+The Session Service and Response Service must
+not retrieve user password hashes or refresh
+token hashes.
 
-Unique constraints already create supporting unique indexes in PostgreSQL. Redundant indexes will be avoided.
+### 13.5 Migration Strategy
 
-Final indexes will be selected using actual query patterns and execution-plan analysis.
+Automatic schema synchronization is disabled.
 
-## 12. Kafka Architecture
+Database changes are managed through TypeORM
+migrations.
 
-The Session Service acts as the primary event producer.
-
-The Response Service consumes response submission events and performs asynchronous processing.
-
-### 12.1 Proposed Topics
-
-| Topic | Purpose |
-|---|---|
-| `poll.response.submitted.v1` | Validated submission events |
-| `poll.response.retry.v1` | Retryable processing failures |
-| `poll.response.dlq.v1` | Permanently failed events |
-| `session.lifecycle.v1` | Session and poll lifecycle events |
-| `poll.response.status.v1` | Submission processing outcomes |
-
-### 12.2 Partition Strategy
-
-The proposed response partition key is:
-
-`pollId:participantId`
-
-This key distributes participant submissions while maintaining partition-level ordering for the same participant and poll under a stable partition configuration.
-
-Global ordering across all partitions is not guaranteed.
-
-Lifecycle events use the session identifier as their proposed partition key.
-
-### 12.3 Consumer Groups
-
-- `response-processing-group`
-- `session-lifecycle-group`
-- `submission-status-group`
-
-Consumer groups will be configured according to service responsibilities.
-
-### 12.4 Initial Kafka Configuration
-
-- Mode: KRaft.
-- Local brokers: 1.
-- Initial partitions: 3 per topic.
-- Local replication factor: 1.
-- Producer acknowledgements: all.
-- Idempotent producer: enabled.
-- Offset management: controlled commits.
-- Delivery semantics: at-least-once.
-
-The local configuration does not provide production-grade high availability.
-
-### 12.5 Event Contract
-
-Each submission event contains:
-
-- Unique event identifier.
-- Event type.
-- Event version.
-- Submission identifier.
-- Session identifier.
-- Poll identifier.
-- Participant identifier.
-- Poll type.
-- Validated answer payload.
-- Server-generated submission timestamp.
-
-Event contracts must be validated and versioned.
-
-## 13. Submission Processing Workflow
-
-```mermaid
-sequenceDiagram
-    participant P as Participant
-    participant S as Session Service
-    participant D as PostgreSQL
-    participant K as Kafka
-    participant R as Response Service
-    participant W as WebSocket Gateway
-
-    P->>S: Submit response
-    S->>S: Validate authentication and answer
-    S->>D: Validate poll and reserve submission atomically
-    S->>D: Persist pending outbox event in same transaction
-    D-->>S: Transaction committed
-    S-->>P: 202 Accepted
-    S->>K: Publish pending event
-    K-->>S: Broker acknowledgement
-    K->>R: Deliver submission event
-    R->>D: Persist response in transaction
-    D-->>R: Transaction committed
-    R->>K: Publish processing status
-    R->>W: Broadcast change notifications
-    W-->>P: Submission status and result invalidation
-    R->>K: Commit consumer offset
-```
-
-The Transactional Outbox Pattern is implemented as a reliability mechanism; mentor approval against the brief remains pending.
-
-The submission API does not write directly to final response or result tables. However, the outbox temporarily stores the validated event payload.
-
-This approach requires mentor confirmation because the project brief specifies Kafka-based submission ingestion.
-
-If the outbox is not approved, an alternative Kafka-first submission design will be documented and evaluated.
-
-## 14. Idempotency and Concurrency
-
-Duplicate prevention is implemented at multiple levels:
-
-1. Frontend repeated-click protection.
-2. Atomic submission reservation.
-3. Unique database constraints.
-4. Idempotent Kafka consumer processing.
-
-The final responses table enforces uniqueness on:
-
-- `event_id`
-- `(poll_id, participant_id)`
-
-The consumer commits its database transaction before committing the corresponding Kafka offset.
-
-Repeated Kafka deliveries must not create additional responses or increment scores multiple times.
-
-The system provides at-least-once event delivery with effectively-once business effects through idempotent database operations.
-
-### Poll Closing Consistency
-
-Submission acceptance and poll closing must use compatible database locking and transaction boundaries.
-
-Responses accepted before poll closure remain eligible for asynchronous processing after the poll closes.
-
-New submissions received after closure are rejected.
-
-## 15. Retry and Dead Letter Queue
-
-Transient event-processing failures use bounded retries with exponential backoff.
-
-Proposed retry delays:
-
-- Retry 1: 1 second.
-- Retry 2: 2 seconds.
-- Retry 3: 4 seconds.
-
-Events that cannot be processed after the configured attempts are routed to the Dead Letter Queue.
-
-Invalid event contracts may be routed directly to the Dead Letter Queue.
-
-Retry and DLQ publishing must be acknowledged before committing the original failed event offset.
-
-System-wide database outages should pause or defer processing rather than unnecessarily exhaust retries for every pending event.
-
-Retry scheduling, failure classification, and recovery procedures will be finalized during implementation.
-
-## 16. Real-Time Communication
-
-The Response Service hosts an implemented NestJS WebSocket Gateway using Socket.IO.
-
-The frontend uses WebSocket transport without continuous HTTP polling loops.
-
-### 16.1 Room Structure
-
-- `session:{sessionId}` — Authorized session members.
-- `host:{sessionId}` — Host-specific information.
-- `user:{userId}` — Individual submission status.
-
-Room subscriptions require authentication and authorization.
-
-### 16.2 Client Events
-
-- `session:join`
-- `session:leave`
-
-### 16.3 Server Events
-
-- `session:updated`
-- `poll:opened`
-- `poll:closed`
-- `results:updated`
-- `leaderboard:updated`
-- `submission:processed`
-- `submission:failed`
-- `session:ended`
-- `auth:expired`
-
-Result change notifications are broadcast after successful database persistence and status publication. Full aggregate payloads are pending.
-
-Result visibility must respect session membership and quiz-answer confidentiality.
-
-### 16.4 Reconnection Strategy
-
-After reconnecting, the client:
-
-1. Revalidates authentication.
-2. Rejoins authorized rooms.
-3. Retrieves the latest authoritative session state.
-4. Retrieves current results and submission status.
-5. Resumes real-time updates.
-
-Versioning and snapshot reconciliation prevent stale updates from overwriting newer state.
-
-### 16.5 Broadcast Optimization
-
-Result broadcasts may be coalesced within an initial 250–500 millisecond window.
-
-The final interval will be selected using measured latency and throughput.
-
-Critical lifecycle and submission status events should not be unnecessarily delayed.
-
-## 17. Backend Module Organization
-
-Each NestJS service follows a modular structure.
-
-```text
-src/
-├── common/
-│   ├── decorators/
-│   ├── filters/
-│   ├── guards/
-│   ├── interceptors/
-│   └── pipes/
-├── config/
-├── modules/
-├── database/
-├── app.module.ts
-└── main.ts
-```
-
-Feature modules contain controllers, services, DTOs, entities, and tests as appropriate.
-
-Controllers handle HTTP request and response concerns.
-
-Services contain business logic.
-
-DTOs validate external input.
-
-Database entities represent persistent data.
-
-Kafka handlers and WebSocket gateways delegate business logic to services.
-
-## 18. REST API Design
-
-All business APIs use the `/api/v1` prefix.
-
-### Auth Service
-
-| Method | Endpoint |
-|---|---|
-| POST | `/api/v1/auth/register` |
-| POST | `/api/v1/auth/login` |
-| GET | `/api/v1/auth/me` |
-
-### Session Service
-
-| Method | Endpoint |
-|---|---|
-| POST | `/api/v1/sessions` |
-| GET | `/api/v1/sessions` |
-| GET | `/api/v1/sessions/:id` |
-| PATCH | `/api/v1/sessions/:id` |
-| DELETE | `/api/v1/sessions/:id` |
-| POST | `/api/v1/sessions/:id/start` |
-| POST | `/api/v1/sessions/:id/end` |
-| GET | `/api/v1/sessions/:id/state` |
-| POST | `/api/v1/sessions/join` |
-| POST | `/api/v1/sessions/:id/polls` |
-| GET | `/api/v1/sessions/:id/polls` |
-| GET | `/api/v1/polls/:id` |
-| PATCH | `/api/v1/polls/:id` |
-| DELETE | `/api/v1/polls/:id` |
-| POST | `/api/v1/polls/:id/open` |
-| POST | `/api/v1/polls/:id/close` |
-| POST | `/api/v1/polls/:id/responses` |
-| GET | `/api/v1/submissions/:id/status` |
-
-### Response Service
-
-| Method | Endpoint |
-|---|---|
-| GET | `/api/v1/polls/:id/results` |
-| GET | `/api/v1/polls/:id/analytics` |
-| GET | `/api/v1/sessions/:id/analytics` |
-| GET | `/api/v1/sessions/:id/leaderboard` |
-| GET | `/api/v1/sessions/:id/export` |
-
-These endpoints represent the initial API inventory. Session start/end operations, administrative operations, request contracts, pagination, and authorization details will be finalized before implementation.
-
-## 19. Error Handling
-
-A global NestJS exception filter provides consistent error responses.
-
-Example:
-
-```json
-{
-  "statusCode": 409,
-  "errorCode": "DUPLICATE_SUBMISSION",
-  "message": "You have already submitted a response for this poll.",
-  "timestamp": "2026-12-07T18:30:00.000Z",
-  "path": "/api/v1/polls/123/responses",
-  "requestId": "request-uuid"
-}
-```
-
-Internal stack traces, credentials, and sensitive information must not be exposed.
-
-Appropriate HTTP status codes are used for validation failures, authentication failures, authorization failures, conflicts, rate limits, and unavailable dependencies.
-
-## 20. Frontend Architecture
-
-The frontend is planned using React and TypeScript.
-
-Proposed directory structure:
-
-```text
-frontend/src/
-├── api/
-├── components/
-├── features/
-├── hooks/
-├── layouts/
-├── pages/
-├── routes/
-├── services/
-├── types/
-├── utils/
-├── App.tsx
-└── main.tsx
-```
-
-Required screens include:
-
-- Registration and login.
-- Host dashboard.
-- Session builder.
-- Poll and quiz builder.
-- Live host session.
-- Participant join screen.
-- Participant polling screen.
-- Live results.
-- Leaderboard.
-- Analytics dashboard.
-
-The frontend maintains typed API contracts, reusable components, protected routes, accessible controls, responsive layouts, and loading, empty, and error states.
-
-Server data and local UI state are managed separately.
-
-Optimistic updates must not incorrectly represent queued submissions as successfully processed responses.
-
-## 21. Analytics and Aggregation
-
-The planned analytics layer will support:
-
-- Total responses per poll.
-- Option-wise vote distribution.
-- Participation rate.
-- Response-time statistics.
-- Quiz scores.
-- Leaderboard rankings.
-- Session-level analytics.
-- Filtered CSV exports.
-
-Initial analytics use PostgreSQL aggregation queries.
-
-Multi-choice percentages must clearly define their denominator because multiple options can be selected by one participant.
-
-Participation rates must use a documented eligible-participant definition.
-
-Caching and pre-aggregation are introduced only when supported by query analysis and performance measurements.
-
-## 22. Security
-
-Security measures include:
-
-- Secure password hashing.
-- JWT authentication.
-- Role-based authorization.
-- Resource ownership validation.
-- Session membership validation.
-- DTO input validation.
-- Parameterized database queries.
-- Restricted database credentials.
-- API rate limiting.
-- Configured CORS policies.
-- Environment-based secret management.
-- WebSocket room authorization.
-- Sensitive log-data redaction.
-- HTTPS and secure WebSocket transport in deployed environments.
-
-Authentication and WebSocket security scenarios have been tested; comprehensive security verification remains pending.
-
-## 23. Failure Handling and Recovery
-
-| Failure | Proposed Recovery |
-|---|---|
-| Kafka unavailable | Retain pending outbox events and retry, subject to design approval |
-| Consumer unavailable | Resume retained events after restart |
-| PostgreSQL unavailable | Controlled failure, pause, and recovery |
-| Duplicate Kafka event | Idempotent database processing |
-| Concurrent submission | Atomic reservation and unique constraints |
-| WebSocket disconnection | Reconnect and retrieve authoritative state |
-| Invalid event | Dead Letter Queue |
-| Service crash | Container restart and durable-state recovery |
-
-Processing status events are published to Kafka and consumed by the Session Service. Status recovery is available through REST. Full outage verification and frontend recovery remain pending.
-
-## 24. Health Checks and Observability
-
-Each service exposes:
-
-- `GET /health/live`
-- `GET /health/ready`
-
-Structured logs include service names, request identifiers, event identifiers, and processing durations where appropriate.
-
-Important metrics:
-
-- API throughput.
-- API error rate.
-- p50, p95, and p99 latency.
-- Kafka consumer lag.
-- Pending outbox events.
-- Retry and DLQ counts.
-- Response processing latency.
-- Active WebSocket connections.
-- Submission-to-result latency.
-
-## 25. Testing Strategy
-
-The project includes:
-
-- Unit tests.
-- API integration tests.
-- End-to-end tests.
-- Duplicate Kafka event tests.
-- Concurrent submission tests.
-- Poll closing race-condition tests.
-- Authentication and authorization tests.
-- Consumer restart tests.
-- Kafka and database failure tests.
-- WebSocket reconnection tests.
-- Load tests with at least 200 concurrent participants.
-
-Test evidence and known issues will be maintained in `docs/testing-performance-report.md`.
-
-## 26. Performance Evaluation
-
-The proposed performance testing tool is k6.
-
-Performance evaluation will measure:
-
-- Request throughput.
-- API latency.
-- p95 response time.
-- Error rate.
-- Kafka consumer lag.
-- End-to-end processing latency.
-- Final response count and duplicate prevention.
-
-**Current status:** Performance tests have not been executed.
-
-No measured throughput, latency, or reliability claims are made at this stage.
-
-## 27. Deployment Architecture
-
-The complete application will run using Docker Compose.
-
-| Component | Proposed Port |
-|---|---:|
-| React Frontend | 5173 |
-| Auth Service | 3001 |
-| Session Service | 3002 |
-| Response Service | 3003 |
-| PostgreSQL | 5432 |
-| Kafka | 9092 |
-
-PostgreSQL and Kafka use persistent volumes.
-
-Services use environment variables for configuration.
-
-The repository provides `.env.example` without actual secrets.
-
-Proposed startup command after implementation:
-
-```bash
-docker compose up --build
-```
-
-Detailed startup, migration, seed, and verification instructions will be added to `README.md`.
-
-## 28. Repository Structure
-
-```text
-real-time-live-polling-platform/
-├── services/
-│   ├── auth-service/
-│   ├── session-service/
-│   └── response-service/
-├── frontend/
-├── docs/
-│   ├── requirements.md
-│   ├── user-stories.md
-│   ├── architecture.md
-│   ├── ai-utilization-report.md
-│   └── testing-performance-report.md
-├── load-tests/
-├── postman/
-├── compose.yaml
-├── .env.example
-├── .gitignore
-├── AI_LOG.md
-└── README.md
-```
-
-This is the planned final repository structure.
-
-## 29. Architectural Trade-offs
-
-| Decision | Benefit | Trade-off |
-|---|---|---|
-| Three independent services | Clear responsibilities | Distributed-system complexity |
-| Single PostgreSQL instance | Simpler local infrastructure | Shared infrastructure dependency |
-| Kafka | Decoupled processing | Eventual consistency |
-| Transactional outbox | Durable submission acceptance | Additional storage and publishing logic |
-| Composite partition key | Improved workload distribution | No global poll ordering |
-| Socket.IO | Rooms and reconnection | Connection-management overhead |
-| Database aggregation | Simpler initial implementation | Potential query cost at scale |
-| No initial Redis | Reduced infrastructure complexity | Limited multi-instance coordination |
-| No initial API Gateway | Simpler implementation | Multiple frontend service endpoints |
-
-## 30. Limitations and Open Decisions
-
-- Transactional Outbox Pattern requires confirmation against the project brief.
-- Administrative permissions require clarification.
-- Final physical database schema and migration strategy remain pending.
-- API request and response contracts require detailed design.
-- Poll deletion and modification policies require finalization.
-- Reliable submission-status propagation requires implementation.
-- Retry and rate-limit values require validation.
-- Production-grade high availability is not included initially.
-- Performance and security characteristics have not yet been verified.
-- The architecture must be updated to reflect actual implementation decisions.
-
-## 31. Future Enhancements
-
-- Multi-broker Kafka deployment.
-- Horizontal service scaling.
-- Redis-backed WebSocket coordination.
-- API Gateway.
-- Advanced monitoring and distributed tracing.
-- Automated CI/CD pipelines.
-- Database replication and backup automation.
-- Evidence-based caching and pre-aggregation.
-
-## 32. Conclusion
-
-The proposed architecture provides a foundation for a reliable, maintainable, event-driven live polling platform.
-
-The design separates authentication, session management, and response processing while using PostgreSQL for relational integrity, Kafka for asynchronous communication, and Socket.IO for real-time updates.
-
-All proposed design decisions will be reviewed, implemented, tested, and updated using actual project evidence.
-
-
-
----
-
-# 33. Database Foundation Implementation Update (Historical)
-
-**Phase:** Part 1 – Database Foundation
-**Status:** Implementation in progress; final verification pending
-
-## 33.1 Updated System Architecture
-
-The database foundation extends the three independently runnable NestJS services with PostgreSQL persistence using TypeORM.
-
-```mermaid
-flowchart TD
-    FE[React Frontend - Planned]
-
-    AUTH[Auth Service - Port 3001]
-    SESSION[Session Service - Port 3002]
-    RESPONSE[Response Service - Port 3003]
-
-    KAFKA[Apache Kafka - Planned]
-    WS[WebSocket Gateway - Planned]
-
-    FE --> AUTH
-    FE --> SESSION
-    FE --> RESPONSE
-
-    SESSION -.-> KAFKA
-    KAFKA -.-> RESPONSE
-    RESPONSE -.-> WS
-    WS -.-> FE
-
-    subgraph PG[PostgreSQL 17]
-        AS[Auth Schema]
-        SS[Session Schema]
-        RS[Response Schema]
-    end
-
-    AUTH --> AS
-    SESSION --> SS
-    RESPONSE --> RS
-```
-
-The database connectivity layer has been introduced across all three services. Authentication, polling business logic, Kafka processing, frontend integration, and WebSocket communication remain subsequent implementation milestones.
-
-## 33.2 Service Infrastructure
-
-| Component | Technology | Port | Status |
-|---|---|---|---|
-| Auth Service | NestJS and TypeORM | 3001 | Foundation implemented |
-| Session Service | NestJS and TypeORM | 3002 | Foundation implemented |
-| Response Service | NestJS and TypeORM | 3003 | Foundation implemented |
-| Development Database | PostgreSQL 17 | 5432 | Connectivity verified |
-| Test Database | PostgreSQL 17 | 5433 | Verification pending |
-| Frontend | React and TypeScript | 5173 | Planned |
-| Event Broker | Apache Kafka | 9092 | Planned |
-| Real-Time Gateway | Socket.IO | 3003 | Planned |
-
-## 33.3 Database Deployment Architecture
-
-PostgreSQL runs inside a Docker container using the PostgreSQL 17 image.
-
-Development container configuration:
-
-- Container name: `live-polling-postgres`
-- Database name: `live_polling_db`
-- Host binding: `127.0.0.1:5432`
-- Persistent storage: Docker named volume
-- Health monitoring: `pg_isready`
-- Restart policy: `unless-stopped`
-- Network: `polling-network`
-
-The localhost port binding prevents direct exposure of PostgreSQL to external network interfaces.
-
-The NestJS services currently run as local Node.js processes. Complete application containerization will be implemented during the deployment milestone.
-
-## 33.4 Database Ownership and Service Boundaries
-
-The current design uses one physical PostgreSQL database with three service-owned schemas.
-
-```mermaid
-flowchart LR
-    A[Auth Service] --> AU[auth_user]
-    S[Session Service] --> SU[session_service_user]
-    R[Response Service] --> RU[response_user]
-
-    subgraph DB[live_polling_db]
-        AS[auth schema]
-        SS[session schema]
-        RS[response schema]
-    end
-
-    AU --> AS
-    SU --> SS
-    RU --> RS
-
-    SU -. Limited references .-> AS
-    RU -. Limited references .-> AS
-    RU -. Restricted access .-> SS
-```
-
-Each service connects using its own database role.
-
-Cross-schema permissions are explicitly granted where required for referential integrity or limited data access.
-
-The session and response services must not have access to user password hashes.
-
-This approach provides logical separation rather than complete physical database independence.
-
-## 33.5 Implemented Database Entities
-
-| Service | Entity | Database table |
-|---|---|---|
-| Auth | User | auth.users |
-| Session | Session | session.sessions |
-| Session | Poll | session.polls |
-| Session | Option | session.options |
-| Session | SessionParticipant | session.session_participants |
-| Response | Response | response.responses |
-| Response | ResponseOption | response.response_options |
-
-Detailed column definitions, relationships, constraints, and indexing decisions are documented in `docs/database-design.md`.
-
-Submission request tracking and transactional outbox entities are not part of the current seven-table foundation. Their implementation remains subject to architecture review.
-
-## 33.6 TypeORM Configuration
-
-Each service contains an independent database configuration module.
-
-```text
-src/
-├── config/
-│   └── database.config.ts
-├── database/
-│   ├── data-source.ts
-│   ├── migrations/
-│   └── seeds/
-└── app.module.ts
-```
-
-The database configuration is loaded through NestJS ConfigService.
-
-Required environment variables:
-
-| Variable | Purpose |
-|---|---|
-| DB_HOST | PostgreSQL hostname |
-| DB_PORT | PostgreSQL port |
-| DB_NAME | Database name |
-| DB_USERNAME | Service database role |
-| DB_PASSWORD | Service database password |
-| DB_SCHEMA | Service-owned schema |
-
-The TypeORM configuration uses:
-
-- PostgreSQL database driver.
-- Automatic entity registration through feature modules.
-- Disabled automatic schema synchronization.
-- Environment-based credentials.
-- Connection retry configuration.
-- Disabled default query logging.
-
-Schema modifications are managed through migrations rather than automatic synchronization.
-
-## 33.7 Database Initialization and Migrations
-
-The database initialization design uses:
-
-```text
-database/init/01-initialize-database.sh
-```
-
-The initialization script is responsible for creating service roles, schemas, and initial schema permissions.
-
-PostgreSQL initialization scripts execute when a new database volume is initialized. They do not automatically re-execute against an existing populated volume.
-
-TypeORM migrations then create the business tables, constraints, indexes, and additional permissions.
-
-Migration dependency order:
+Initialization order:
 
 ```mermaid
 flowchart TD
@@ -1065,139 +869,122 @@ flowchart TD
     B[Auth Migrations]
     C[Session Migrations]
     D[Response Migrations]
-    E[Development Seed Data]
+    E[Optional Development Seed Data]
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
+    A --> B --> C --> D --> E
 ```
 
-Migration rollback must follow the reverse dependency order.
+Database initialization creates service roles
+and schemas.
 
-| Service | Expected migrations |
-|---|---:|
-| Auth Service | 2 |
-| Session Service | 3 |
-| Response Service | 2 |
-| Total | 7 |
+Migration ordering preserves cross-schema
+dependency requirements.
 
-The three initial schema migrations were executed during development. The complete migration inventory and clean-environment reproducibility require final verification.
+Rollback operations must account for dependent
+foreign keys and permissions.
 
-## 33.8 Database Integrity and Concurrency
-
-The database design includes the following expected integrity mechanisms:
-
-| Mechanism | Expected count |
-|---|---:|
-| Primary Keys | 7 |
-| Foreign Keys | 9 |
-| Unique Constraints | 5 |
-| Check Constraints | 7 |
-| Business Indexes | 18 |
-
-Duplicate response persistence is prevented through the composite unique constraint on poll_id and participant_id.
-
-Duplicate event persistence is prevented through a unique event_id constraint.
-
-The future Kafka consumer will use transactional insertion and conflict handling to support idempotent processing.
-
-```mermaid
-flowchart TD
-    A[Kafka Response Event]
-    B[Begin Database Transaction]
-    C[Attempt Response Insert]
-    D{New Response?}
-    E[Persist Selected Options and Score]
-    F[Validate Conflict and Duplicate Identity]
-    G[Commit Transaction]
-    H[Commit Kafka Offset]
-    I[Handle Processing Failure]
-
-    A --> B
-    B --> C
-    C --> D
-    D -->|Yes| E
-    D -->|No| F
-    E --> G
-    F -->|Valid Duplicate| G
-    F -->|Unexpected Conflict| I
-    G --> H
-```
-
-This diagram represents the proposed consumer implementation, not an already implemented Kafka workflow.
-
-## 33.9 Database Health Monitoring
-
-Each service exposes two health endpoints.
-
-| Endpoint | Responsibility |
-|---|---|
-| GET /health/live | Application liveness |
-| GET /health/ready | Database-dependent readiness |
-
-The readiness endpoint uses NestJS Terminus and the TypeORM database health indicator.
-
-Development observations:
-
-- All three services successfully connected to PostgreSQL.
-- Readiness reported a healthy database connection.
-- Stopping PostgreSQL caused readiness endpoints to return HTTP 503.
-- Application liveness remained available.
-- Readiness returned to a healthy state after PostgreSQL restarted.
-
-These observations demonstrate basic dependency health monitoring. Automated outage testing and recovery-time measurements remain pending.
-
-## 33.10 Development and Test Isolation
-
-The testing design uses a separate PostgreSQL container and database.
+### 13.6 Environment Isolation
 
 | Environment | Database | Port |
 |---|---|---:|
 | Development | live_polling_db | 5432 |
 | Testing | live_polling_test_db | 5433 |
 
-Automated database tests must execute against the isolated test environment.
+Synthetic benchmarks and destructive database
+tests must use the isolated test environment.
 
-E2E tests include database configuration guards to reduce the risk of connecting to the development database accidentally.
+### 13.7 Seed Data
 
-The proposed testing workflow includes:
+The original development fixture contains:
 
-- Database constraint verification.
-- Schema permission verification.
-- Transaction rollback tests.
-- Seed integrity verification.
-- Concurrent duplicate insertion tests.
-- Query execution plan analysis.
-- NestJS and TypeORM integration tests.
+| Entity | Records |
+|---|---:|
+| Users | 13 |
+| Sessions | 3 |
+| Polls | 6 |
+| Options | 16 |
+| Memberships | 20 |
+| Responses | 30 |
+| Response options | 24 |
+| Total | 112 |
 
-## 33.11 Database Seed Architecture
+Seed responses are synthetic fixtures.
 
-Seed scripts are organized by service ownership.
+They are not evidence of Kafka processing or
+actual participant traffic.
 
-```mermaid
-flowchart LR
-    A[Auth Seed]
-    B[Session Seed]
-    C[Response Seed]
+## 14. Database Constraints and Indexes
 
-    A --> B
-    B --> C
-```
+### 14.1 Unique Constraints
 
-The expected development dataset contains 112 records across seven business tables.
+Important uniqueness rules include:
 
-Fixed identifiers are used to support repeatable fixture creation and relationship consistency.
+- User email.
+- Session join code.
+- Session and participant membership.
+- Poll and participant submission reservation.
+- Poll and participant final response.
+- Processed response event identifier.
+- Refresh token hash.
 
-Seed responses are synthetic fixtures inserted directly into the database. They are not evidence of Kafka processing or production traffic.
+These constraints provide database-level
+protection against concurrent duplicates.
 
-Seed execution, idempotency, and integrity must be verified before reporting successful results.
+### 14.2 Foreign Keys
 
-## 33.12 Query Performance Strategy
+Foreign-key relationships protect consistency
+between related entities.
 
-The initial performance strategy uses PostgreSQL indexes and relational aggregation queries.
+Response option records are associated with
+their corresponding response and poll option.
 
-Query execution plans are evaluated using:
+Refresh tokens are associated with users.
+
+### 14.3 Check Constraints
+
+Database checks protect supported business rules
+where applicable, including:
+
+- Non-negative quiz points.
+- Valid poll positions.
+- Valid rating configuration.
+- Non-negative response scores.
+- Valid response values.
+
+Application-level validation provides additional
+rules that require multiple records or contextual
+business information.
+
+### 14.4 Indexing Strategy
+
+Indexes support common access patterns such as:
+
+- User email lookup.
+- Session join-code lookup.
+- Host session retrieval.
+- Session poll retrieval.
+- Participant membership lookup.
+- Response lookup by poll.
+- Response lookup by participant.
+- Pending outbox retrieval.
+- Refresh token family lookup.
+- Refresh token expiration lookup.
+
+Unique constraints already create supporting
+unique indexes in PostgreSQL.
+
+Redundant indexes are avoided.
+
+The original database foundation included 18
+business indexes. Additional migrations introduced
+submission, outbox, and refresh token indexes.
+
+The historical index count is not presented as
+the final physical database index count.
+
+### 14.5 Query Analysis
+
+Execution plans are inspected using:
 
 ```sql
 EXPLAIN (ANALYZE, BUFFERS)
@@ -1207,625 +994,107 @@ The analysis considers:
 
 - Estimated and actual row counts.
 - Sequential and index scans.
-- Query planning time.
-- Query execution time.
+- Sorting and aggregation.
 - Buffer usage.
-- Aggregation and sorting operations.
+- Temporary storage.
+- Query execution time.
 
-The initial dataset is too small to establish production-scale query performance.
+## 15. Session Management Architecture
 
-Redis caching, additional indexes, and pre-aggregated analytics tables will only be introduced when justified by realistic measurements.
-
-## 33.13 Security Considerations
-
-The database foundation incorporates the following security design decisions:
-
-- Separate database credentials per service.
-- Restricted schema access.
-- Limited cross-schema permissions.
-- Environment-based configuration.
-- Localhost-bound database ports.
-- Password hashing for seed users.
-- Git exclusion of local credentials.
-- Disabled automatic schema synchronization.
-
-Current database roles also own their service schemas. Separating migration credentials from runtime credentials is a future production security improvement.
-
-## 33.14 Architecture Decision Record
-
-| Decision | Selected approach | Justification |
-|---|---|---|
-| Database | PostgreSQL | Relational integrity and transactional consistency |
-| Database access | TypeORM | NestJS integration and typed entity mapping |
-| Service isolation | Separate schemas | Explicit ownership with reduced development complexity |
-| Identifiers | UUID | Independent identifier generation |
-| Schema management | Migrations | Reproducible and version-controlled changes |
-| Duplicate prevention | Unique constraints | Database-level concurrency protection |
-| Testing isolation | Separate database container | Protect development records |
-| Initial analytics | SQL aggregation | Avoid premature infrastructure complexity |
-| Caching | Deferred | Require performance evidence before introduction |
-
-## 33.15 Current Architecture Limitations
-
-- All service schemas share a single PostgreSQL instance.
-- Physical database high availability is not implemented.
-- Runtime and migration database roles are not separated.
-- Cross-schema analytics access requires further design.
-- Application-level business validation is not yet implemented.
-- Authentication and authorization remain pending.
-- Kafka integration and asynchronous response processing remain pending.
-- Real-time communication and frontend implementation remain pending.
-- Complete migration, seed, and database test verification remains pending.
-- Performance under 200 or more concurrent participants has not been measured.
-
-## 33.16 Next Implementation Milestone
-
-The next implementation milestone is Authentication and Role-Based Access Control.
-
-Planned responsibilities:
-
-- User registration.
-- User login.
-- Secure password hashing.
-- JWT access token generation.
-- JWT verification.
-- Authentication guards.
-- Role-based authorization guards.
-- Protected user profile endpoint.
-- Authentication API documentation.
-- Authentication unit and integration tests.
-
-The authentication implementation will build on the existing Auth Service and PostgreSQL users entity.
-
-## Authentication and Authorization — Implementation Update (Historical)
-
-**Implementation Phase:** Day 4
-**Status:** Implemented — Final Regression Verification Pending
-
-### Authentication Service Overview
-
-The Authentication Service provides centralized identity management, user registration, login, JWT issuance, authenticated profile retrieval, and reusable role-based authorization mechanisms.
-
-The service operates independently on port 3001.
-
-### Updated System Architecture
-
-```mermaid
-flowchart TD
-    F[React Frontend]
-
-    F -->|Registration and Login| A[Auth Service - 3001]
-    F -->|Bearer JWT| S[Session Service - 3002]
-    F -->|Bearer JWT| R[Response Service - 3003]
-
-    A -->|Sign JWT| PK[Private RSA Key]
-    PUB[Public RSA Key] --> S
-    PUB --> R
-
-    A --> AS[(Auth Schema)]
-    S --> SS[(Session Schema)]
-    R --> RS[(Response Schema)]
-
-    S -->|Publish Events| K[Apache Kafka]
-    K -->|Consume Events| R
-    R -->|Real-Time Updates| F
-```
-
-The diagram represents the target integrated architecture. Authentication functionality has been implemented in the Auth Service. Cross-service JWT verification, Kafka processing, frontend integration, and real-time communication remain subsequent implementation tasks.
-
-### Authentication Architecture Decisions
-
-| Decision | Selected Approach | Justification |
-|---|---|---|
-| Authentication | JWT | Supports stateless authentication |
-| Signing algorithm | RS256 | Separates signing and verification capabilities |
-| Password hashing | bcrypt | Adaptive password hashing with random salts |
-| bcrypt cost factor | 12 | Initial security configuration |
-| Access token lifetime | 900 seconds | Limits token exposure duration |
-| Authorization | RBAC | Explicit role-based permissions |
-| Database access | Dedicated auth_user role | Least-privilege database access |
-| Rate limiting | Named in-memory throttlers | Independent endpoint limits |
-| Input validation | Global ValidationPipe | Consistent request validation |
-| API documentation | Swagger/OpenAPI | Explicit API contracts |
-| Static analysis | Oxlint | Uses the existing project tooling |
-
-### Implemented Authentication Endpoints
-
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | /api/v1/auth/register | Public |
-| POST | /api/v1/auth/login | Public |
-| GET | /api/v1/auth/me | Authenticated |
-| GET | /health/live | Public |
-| GET | /health/ready | Public |
-
-### Cross-Service Authentication Contract
-
-The Auth Service issues JWT access tokens containing the following claims:
-
-- sub: User UUID.
-- role: ADMIN, HOST, or PARTICIPANT.
-- iss: live-polling-auth.
-- aud: live-polling-platform.
-- iat: Token issuance timestamp.
-- exp: Token expiration timestamp.
-
-The Session Service and Response Service will validate these tokens using the public RSA key.
-
-The private signing key must remain restricted to the Auth Service.
-
-Each receiving service must verify the token signature, signing algorithm, expiration, issuer, audience, user identity, and supported role.
-
-### Authentication Request Lifecycle
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as Auth Service
-    participant D as PostgreSQL
-    participant S as Session Service
-
-    C->>A: Login credentials
-    A->>D: Retrieve user
-    D-->>A: User and password hash
-    A->>A: Verify password
-    A->>A: Sign JWT using private key
-    A-->>C: Access token
-    C->>S: Protected request with Bearer JWT
-    S->>S: Verify JWT using public key
-    S->>S: Check role and resource ownership
-    S-->>C: Authorized response
-```
-
-The login flow is implemented. Session Service token verification and resource ownership checks represent planned integration.
-
-### Authorization Boundaries
-
-Authentication identifies the requesting user.
-
-Role-based authorization determines whether the user's role is permitted to perform an operation.
-
-Resource-level authorization determines whether the user is permitted to access a particular session, poll, response, or analytics resource.
-
-RBAC alone is insufficient to prevent unauthorized access to resources owned by another user.
-
-The Session Service must enforce session ownership and participant membership independently of JWT verification.
-
-Admin privileges and Host provisioning remain subject to requirement confirmation.
-
-### Database Consistency
-
-The auth.users table uses a unique email constraint to prevent duplicate account creation.
-
-Application-level email checks provide early conflict detection, while PostgreSQL provides the final consistency guarantee under concurrent registration.
-
-Passwords are stored as bcrypt hashes and excluded from normal entity selection.
-
-Public registration always assigns the PARTICIPANT role.
-
-### Security Boundaries
-
-The Auth Service implements:
-
-- Request validation and normalization.
-- Password hashing.
-- UTF-8 password byte-length validation.
-- JWT signature verification.
-- Role-based authorization mechanisms.
-- Configurable CORS.
-- Helmet security headers.
-- Named rate limiting policies.
-- Explicit safe response mapping.
-- Standardized exception handling.
-
-The current rate limiting implementation is designed for a single application instance.
-
-Distributed rate limiting, key rotation, immediate token revocation, and refresh tokens are not implemented.
-
-### Failure Handling
-
-| Failure | Expected Behavior |
-|---|---|
-| Invalid credentials | HTTP 401 |
-| Invalid or expired JWT | HTTP 401 |
-| Insufficient role permissions | HTTP 403 |
-| Duplicate registration | HTTP 409 |
-| Excessive requests | HTTP 429 |
-| Database connectivity failure | Readiness check fails |
-| Invalid signing key configuration | Application startup fails |
-| Unexpected internal error | Generic HTTP 500 response |
-
-### Architecture Verification Evidence
-
-| Verification | Latest Confirmed Result |
-|---|---|
-| Auth Service unit tests | 83/83 passed |
-| Auth Service E2E tests | 120/120 passed |
-| Combined automated tests | 203 passed |
-| Static analysis | 0 errors and 0 warnings |
-| Files analyzed | 57 |
-| Static analysis duration | 14 milliseconds |
-
-The additional 15 RBAC unit tests and final regression checks remain pending verification.
-
-These results establish correctness under the tested conditions. They do not establish production-scale throughput, distributed security guarantees, or integrated platform readiness.
-
-### Architecture Implementation Status
-
-| Component | Status |
-|---|---|
-| Backend service foundation | Implemented |
-| PostgreSQL database foundation | Implemented |
-| User registration | Implemented |
-| User login | Implemented |
-| JWT issuance and verification in Auth Service | Implemented |
-| Reusable RBAC mechanisms | Implemented |
-| Authenticated profile retrieval | Implemented |
-| Authentication rate limiting | Implemented |
-| Session Service authentication integration | Pending |
-| Session lifecycle management | Pending |
-| Poll management | Pending |
-| Kafka producer and consumer | Pending |
-| Response processing | Pending |
-| Real-time communication | Pending |
-| Analytics and leaderboard | Pending |
-| React frontend | Pending |
-| Integrated Docker Compose deployment | Pending |
-| Production-scale load testing | Pending |
-
-### Detailed Documentation References
-
-- [Authentication and Authorization Design](authentication-design.md)
-- [Database Design](database-design.md)
-- [Testing and Performance Report](testing-performance-report.md)
-- [AI Utilization Report](ai-utilization-report.md)
-- [AI Utilization Log](../AI_LOG.md)
-
-### Next Implementation Phase
-
-The next phase will implement Session Service authentication integration, Host authorization, session ownership checks, session lifecycle management, join-code generation, and session management APIs.
-
-The existing authentication contract will be reused rather than introducing a separate authentication mechanism.
----
-
-# Day 5 — Session Management Architecture (Historical)
-
-**Date:** 11 December 2026
-
-**Implementation Branch:** `feat/session-management`
-
-## Session Service Implementation
-
-The Session Service provides the session management foundation for the Real-Time Live Polling & Feedback Platform.
-
-The implemented architecture supports authenticated host operations, controlled session lifecycle transitions, concurrent participant joining, and participant state recovery.
-
-## Updated Service Interaction
-
-```mermaid
-flowchart LR
-    Client[Client Application]
-    Auth[Auth Service - Port 3001]
-    Session[Session Service - Port 3002]
-    Response[Response Service - Port 3003]
-    DB[(PostgreSQL)]
-    Kafka[Kafka - Planned]
-
-    Client -->|Login and Registration| Auth
-    Auth -->|RS256 Access Token| Client
-    Client -->|JWT and Session Requests| Session
-    Auth -->|Public Verification Key| Session
-    Auth -->|Auth Schema| DB
-    Session -->|Session Schema| DB
-    Session -.->|Future Lifecycle Events| Kafka
-    Kafka -.->|Future Event Consumption| Response
-    Response -.->|Future Real-Time Updates| Client
-```
-
-Solid connections represent implemented interactions. Dashed connections represent planned integrations.
-
-The public verification key is provisioned locally. The Session Service does not request the key from the Auth Service for every API call.
-
-## Internal Component Responsibilities
-
-| Component | Responsibility |
-|---|---|
-| SessionsController | HTTP request handling and API documentation |
-| SessionsService | Host operations and lifecycle management |
-| SessionJoiningService | Participant joining and state recovery |
-| JwtStrategy | Access token verification |
-| JwtAuthGuard | Authentication enforcement |
-| RolesGuard | Role-based authorization |
-| UserThrottlerGuard | User-based request rate limiting |
-| HttpExceptionFilter | Structured error responses |
-| TypeORM | Database access and transaction management |
-
-## Request Processing Pipeline
-
-```mermaid
-flowchart TD
-    Request[Incoming HTTP Request]
-    Middleware[Security Middleware]
-    JWT[JWT Authentication Guard]
-    Role[Roles Guard]
-    Rate[User Throttler Guard]
-    Validation[DTO Validation]
-    Controller[Controller]
-    Service[Business Logic]
-    Database[(PostgreSQL)]
-    Response[HTTP Response]
-
-    Request --> Middleware
-    Middleware --> JWT
-    JWT --> Role
-    Role --> Rate
-    Rate --> Validation
-    Validation --> Controller
-    Controller --> Service
-    Service --> Database
-    Database --> Service
-    Service --> Response
-```
-
-Authentication and authorization guards execute before protected business operations.
-
-Request validation prevents unsupported or unauthorized fields from being accepted by the controller.
-
-## Authentication Architecture
-
-The Session Service verifies RS256 access tokens using the Auth Service public key.
-
-The following configuration values are shared between services:
-
-- JWT algorithm: RS256.
-- JWT issuer: `live-polling-auth`.
-- JWT audience: `live-polling-platform`.
-
-The Auth Service retains exclusive access to the private signing key.
-
-The Session Service extracts the authenticated user identifier and role from verified token claims.
-
-No remote authentication request is required during normal session API processing.
-
-## Session Lifecycle Architecture
+### 15.1 Session Lifecycle
 
 ```mermaid
 stateDiagram-v2
     [*] --> DRAFT
-    DRAFT --> LIVE: Start
-    LIVE --> ENDED: End
+    DRAFT --> LIVE: Host starts session
+    LIVE --> ENDED: Host ends session
+    ENDED --> [*]
 ```
 
-Lifecycle transitions are protected by database transactions and pessimistic write locks.
+Session lifecycle transitions are unidirectional.
 
-The implemented transitions are:
+Session metadata updates and deletion are
+restricted to DRAFT sessions.
 
-- DRAFT to LIVE.
-- LIVE to ENDED.
+Ending a session closes associated open polls
+within the lifecycle transaction.
 
-Reverse transitions are not supported.
+### 15.2 Join-Code Strategy
 
-Session metadata updates and deletion are restricted to DRAFT sessions.
+Sessions use unique six-character join codes.
 
-Ending a session closes its open polls within the same transaction.
+Codes are generated using cryptographically
+secure randomness.
 
-## Concurrent Participant Joining
+Ambiguous characters are excluded.
 
-Participant joining uses the following consistency mechanisms:
+The database unique constraint provides final
+collision protection.
 
-1. Validate the authenticated participant role.
-2. Normalize and validate the join code.
-3. Start a PostgreSQL transaction.
-4. Acquire a shared lock on the session.
-5. Verify that the session is LIVE.
-6. Insert participant membership using `ON CONFLICT DO NOTHING`.
-7. Retrieve the existing or newly created membership.
-8. Retrieve participant-safe active polls.
-9. Commit the transaction.
-
-The composite unique constraint on `session_id` and `participant_id` prevents duplicate membership records.
-
-Repeated joining requests are idempotent.
-
-## Database Locking Strategy
-
-| Operation | Locking Strategy |
-|---|---|
-| Session update | Pessimistic write lock |
-| Session deletion | Pessimistic write lock |
-| Session start | Pessimistic write lock |
-| Session end | Pessimistic write lock |
-| Participant joining | Shared session lock |
-| Participant state recovery | Shared session lock |
-
-Session lifecycle changes and participant joining use compatible transaction boundaries to prevent conflicting state transitions.
-
-Future poll lifecycle operations should acquire the session lock before acquiring poll locks to maintain consistent lock ordering.
-
-## Participant State Recovery
-
-The following endpoint provides a participant-specific session snapshot:
-
-`GET /api/v1/sessions/:id/state`
-
-The response contains:
-
-- Participant identifier.
-- Membership timestamp.
-- Session information.
-- Currently active polls.
-- Participant-safe poll options.
-
-Only existing session members can access the snapshot.
-
-Correct answer indicators are excluded from participant-facing responses.
-
-This endpoint will support initial frontend loading and future WebSocket reconnection recovery.
-
-WebSocket reconnection itself has not yet been implemented.
-
-## Security Architecture
-
-The Session Service implements:
-
-- Local RS256 JWT verification.
-- Role-based authorization.
-- Host ownership enforcement.
-- DTO validation.
-- Parameterized database queries.
-- CORS origin restrictions.
-- Helmet HTTP security headers.
-- User-based request throttling.
-- Structured exception handling.
-
-### Default Local Rate Limits
-
-| Configuration | Value |
-|---|---|
-| `RATE_LIMIT_TTL` | 60000 milliseconds |
-| `RATE_LIMIT_MAX` | 100 |
-| `SESSION_JOIN_RATE_LIMIT` | 10 |
-
-Rate limiting is applied to protected session endpoints.
-
-The participant joining endpoint uses a dedicated rate limit.
-
-Current throttling storage is in-memory and is not shared across service instances.
-
-## API Documentation
-
-The Session Service exposes Swagger documentation at:
-
-- Swagger UI: `http://localhost:3002/docs`
-- OpenAPI JSON: `http://localhost:3002/docs-json`
-
-The documented API includes nine session endpoints with JWT authentication requirements, request and response DTOs, and relevant HTTP status codes.
-
-## Regression Testing Considerations
-
-Functional regression scripts initially encountered HTTP 429 responses because multiple test requests exceeded configured rate limits.
-
-Temporary process-level environment overrides were introduced for functional testing.
-
-The participant joining regression subsequently passed all 18 test cases.
-
-Security regression testing must be performed separately using the original configured rate limits.
-
-Temporary debugging statements and testing overrides must not remain enabled in the final runtime configuration.
-
-## Architecture Decisions and Trade-offs
-
-| Decision | Benefit | Trade-off |
-|---|---|---|
-| Local JWT verification | Reduced service dependency and network overhead | Existing tokens may retain stale roles until expiration |
-| Pessimistic locking | Consistent lifecycle transitions | Lock contention under concurrent workloads |
-| Composite unique constraint | Reliable duplicate prevention | Additional index maintenance |
-| Separate joining service | Clear separation of responsibilities | Additional service-layer components |
-| REST state recovery | Simple and reliable snapshot retrieval | Real-time synchronization requires additional integration |
-| In-memory throttling | Simple local configuration | Not suitable for coordinated distributed rate limiting |
-
-## Outstanding Architecture Work
-
-- Poll and quiz management.
-- Kafka lifecycle event publishing.
-- Kafka-based response submission and processing.
-- Response processing idempotency.
-- Retry and dead-letter queue handling.
-- Real-time WebSocket communication.
-- Live analytics and leaderboard.
-- Frontend integration.
-- Distributed rate limiting evaluation.
-- High-concurrency performance testing.
-- Administrative permission clarification.
-- Final database fixture cleanup.
-
-The detailed Session Service design is maintained in `docs/session-management-design.md`.
-
-
----
-
-## Poll and Quiz Management Architecture — Day 6 (Historical)
-
-### Implementation Overview
-
-The Poll and Quiz Management module is implemented
-within the Session Service.
-
-It extends the existing session management architecture
-with poll configuration, quiz management, lifecycle
-operations, and optimized poll retrieval.
-
-The module reuses the existing PostgreSQL database
-schema, authentication mechanism, authorization guards,
-and shared exception handling infrastructure.
-
-### Component Architecture
-
-```mermaid
-flowchart TD
-    A[Host Client] --> B[Session Service API]
-    B --> C[JWT Authentication Guard]
-    C --> D[Roles Guard]
-    D --> E[User Throttler Guard]
-    E --> F[Polls Controller]
-    F --> G[Polls Service]
-    G --> H[Poll Configuration Validator]
-    G --> I[TypeORM Transaction Manager]
-    I --> J[Sessions Repository]
-    I --> K[Polls Repository]
-    I --> L[Options Repository]
-    J --> M[(PostgreSQL)]
-    K --> M
-    L --> M
-```
-
-### Component Responsibilities
-
-| Component | Responsibility |
-|---|---|
-| PollsModule | Module dependency registration |
-| PollsController | HTTP request handling |
-| PollsService | Business logic and transactions |
-| Poll DTOs | Input validation and response contracts |
-| Poll Validation Utility | Poll-specific business rules |
-| Poll Entity | Poll persistence mapping |
-| Option Entity | Option persistence mapping |
-| JWT Guard | Authentication |
-| Roles Guard | Role authorization |
-| User Throttler Guard | User-based rate limiting |
-
-### Poll Creation Sequence
+### 15.3 Participant Joining
 
 ```mermaid
 sequenceDiagram
-    participant H as Host
-    participant C as Polls Controller
-    participant S as Polls Service
-    participant V as Configuration Validator
+    participant P as Participant
+    participant S as Session Service
     participant D as PostgreSQL
 
-    H->>C: POST /sessions/:id/polls
-    C->>S: Validated DTO and host ID
-    S->>V: Validate poll configuration
-    V-->>S: Valid configuration
-    S->>D: Begin transaction
-    S->>D: Lock owned session
-    D-->>S: Session details
-    S->>S: Validate session status
-    S->>D: Retrieve maximum poll position
-    S->>D: Insert poll
-    S->>D: Insert options when applicable
-    S->>D: Commit transaction
-    S-->>C: Poll response DTO
-    C-->>H: HTTP 201 Created
+    P->>S: Submit join code
+    S->>S: Verify JWT and participant role
+    S->>D: Lock session and validate LIVE status
+    S->>D: Insert membership if absent
+    S->>D: Retrieve participant-safe poll state
+    D-->>S: Commit transaction
+    S-->>P: Session state
 ```
 
-Poll creation and option insertion are atomic.
+Repeated join requests do not create duplicate
+membership records.
 
-If an operation fails before the transaction commits,
-all changes made within that transaction are rolled back.
+### 15.4 Late Joining and State Recovery
 
-### Poll Lifecycle Architecture
+The participant state endpoint returns:
+
+- Session information.
+- Participant identifier.
+- Membership timestamp.
+- Active polls.
+- Closed poll summaries.
+- Participant-safe option information.
+
+Existing members can retrieve eligible ended
+session state for results access.
+
+Correct-answer indicators are excluded from
+participant-facing poll configuration.
+
+### 15.5 Search and Pagination
+
+Host session listing supports:
+
+- Search.
+- Lifecycle filtering.
+- Pagination.
+- Stable ordering.
+
+Database-level pagination avoids loading every
+session into application memory.
+
+## 16. Poll and Quiz Management Architecture
+
+### 16.1 Supported Poll Types
+
+| Poll Type | Answer Format |
+|---|---|
+| SINGLE_CHOICE | One option |
+| MULTIPLE_CHOICE | Multiple unique options |
+| RATING | Numeric rating |
+| SHORT_TEXT | Text response |
+
+Quiz behavior is represented using the isQuiz
+configuration and associated scoring rules.
+
+### 16.2 Poll Lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -1836,104 +1105,698 @@ stateDiagram-v2
     CLOSED --> [*]
 ```
 
-The lifecycle is intentionally unidirectional.
-
 Draft polls can be modified or deleted.
 
-Open and closed polls are immutable to preserve
-configuration consistency for response processing.
+Open and closed polls cannot be modified.
 
-Poll opening requires a live session.
+Opening a poll requires a live session.
 
-Ending a session closes all associated open polls
-within the session lifecycle transaction.
+### 16.3 Poll Configuration Validation
 
-### Concurrency Control
+Validation includes:
 
-Conflicting write operations use pessimistic
-database locking.
+- Supported poll type.
+- Valid question length.
+- Required option count.
+- Unique option text.
+- Valid quiz configuration.
+- Correct-answer rules.
+- Valid quiz points.
+- Valid rating range.
+- Appropriate answer format.
 
-The consistent locking order is:
+Single-choice quizzes require exactly one
+correct option.
 
-1. Session row.
-2. Poll row, when applicable.
-3. Dependent option operations.
-4. Transaction commit.
+Multiple-choice quizzes require at least one
+correct option.
 
-Session-level locking coordinates poll operations
-with session lifecycle operations.
+### 16.4 Poll Retrieval Optimization
 
-This protects against conflicting poll creation,
-opening, closing, modification, and session ending.
-
-The approach introduces serialization for writes
-within the same session.
-
-Its impact on throughput must be evaluated during
-load testing.
-
-### Transaction Isolation Strategy
-
-| Operation | Isolation Level |
-|---|---|
-| Create poll | READ COMMITTED |
-| Update poll | READ COMMITTED |
-| Delete poll | READ COMMITTED |
-| Open poll | READ COMMITTED |
-| Close poll | READ COMMITTED |
-| List polls | REPEATABLE READ |
-| Retrieve poll | REPEATABLE READ |
-
-Write operations combine transactions with explicit
-row-level locking.
-
-Read operations use REPEATABLE READ to maintain
-a consistent database snapshot across related queries.
-
-### Poll Retrieval Architecture
-
-```mermaid
-flowchart TD
-    A[Host Listing Request] --> B[Validate Query DTO]
-    B --> C[Verify Session Ownership]
-    C --> D[Build Parameterized Query]
-    D --> E[Apply Search and Filters]
-    E --> F[Apply Ordering and Pagination]
-    F --> G[Retrieve Polls and Total Count]
-    G --> H{Polls Available?}
-    H -->|Yes| I[Batch Fetch Options]
-    I --> J[Group Options by Poll ID]
-    J --> K[Map Response DTOs]
-    H -->|No| L[Empty Data Array]
-    K --> M[Return Data and Metadata]
-    L --> M
-```
-
-### Query Optimization
-
-The poll listing endpoint supports:
+Poll listing supports:
 
 - Case-insensitive question search.
 - Poll type filtering.
 - Lifecycle status filtering.
 - Quiz filtering.
-- Database-level pagination.
-- Stable ordering by position and ID.
+- Pagination.
+- Stable ordering.
 
-Options are retrieved using a batch query for the
-poll IDs available on the current page.
+Options are retrieved in a batch for the polls
+on the current page.
 
-This avoids issuing a separate option query for
-every poll.
+This avoids a separate option query for every
+poll and reduces N+1 query behavior.
 
-No additional caching layer is introduced at this stage.
+### 16.5 Quiz Confidentiality
 
-Caching and additional indexes will be considered
-when supported by performance measurements.
+Host responses include correct-answer
+configuration.
 
-### API Contract
+Participant-facing responses exclude the
+isCorrect property.
 
-The poll management API exposes seven operations.
+Participant access to open quiz results is
+restricted to protect answer confidentiality.
+
+## 17. Kafka Architecture
+
+### 17.1 Kafka Responsibilities
+
+Kafka provides asynchronous communication
+between Session Service and Response Service.
+
+The Session Service publishes validated
+submission and lifecycle events.
+
+The Response Service processes submissions and
+publishes processing outcomes.
+
+### 17.2 Kafka Topics
+
+| Topic | Purpose |
+|---|---|
+| poll.response.submitted.v1 | Validated submissions |
+| poll.response.retry.v1 | Retryable processing failures |
+| poll.response.dlq.v1 | Invalid or permanent failures |
+| session.lifecycle.v1 | Session and poll lifecycle events |
+| poll.response.status.v1 | Submission processing outcomes |
+
+### 17.3 Partition Strategy
+
+Submission partition key:
+
+    pollId:participantId
+
+This distributes submissions across partitions
+while preserving ordering for the same key
+under a stable partition configuration.
+
+Lifecycle partition key:
+
+    sessionId
+
+This preserves session-specific lifecycle event
+ordering within a partition.
+
+Global ordering across all Kafka partitions
+is not guaranteed.
+
+### 17.4 Consumer Groups
+
+| Consumer Group | Responsibility |
+|---|---|
+| response-processing-group | Submission and retry processing |
+| session-lifecycle-group | Lifecycle event processing |
+| submission-status-group | Submission tracking updates |
+
+### 17.5 Local Kafka Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Kafka version | 4.1.1 |
+| Mode | KRaft |
+| Brokers | 1 |
+| Partitions per business topic | 3 |
+| Replication factor | 1 |
+| Producer acknowledgements | All |
+| Producer idempotence | Enabled |
+| Offset management | Controlled commits |
+| Delivery semantics | At-least-once |
+| Automatic topic creation | Disabled |
+
+The local single-broker configuration does not
+provide production-grade high availability.
+
+### 17.6 Event Contract
+
+Illustrative submission event:
+
+```json
+{
+  "eventId": "event-uuid",
+  "eventType": "poll.response.submitted",
+  "eventVersion": 1,
+  "sessionId": "session-uuid",
+  "pollId": "poll-uuid",
+  "participantId": "participant-uuid",
+  "pollType": "SINGLE_CHOICE",
+  "answer": {
+    "optionIds": ["option-uuid"]
+  },
+  "submittedAt": "2026-12-17T08:00:00.000Z"
+}
+```
+
+Identifiers in this example are placeholders.
+
+The implemented TypeScript and runtime validation
+schemas define the authoritative event contracts.
+
+### 17.7 Event Validation
+
+The consumer validates event structure and
+supported event versions before processing.
+
+Business validation checks the relevant poll,
+answer format, and submission context.
+
+Invalid events must not create final response
+records.
+
+## 18. Transactional Outbox Pattern
+
+### 18.1 Problem
+
+Publishing a Kafka event and writing database
+submission tracking records as separate operations
+can create inconsistent state.
+
+Examples include:
+
+- Database commit succeeds but Kafka publication fails.
+- Kafka publication succeeds but tracking persistence fails.
+
+### 18.2 Selected Approach
+
+The Session Service writes:
+
+- A submission reservation.
+- A pending outbox event.
+
+Both records are written within the same
+PostgreSQL transaction.
+
+A background publisher retrieves pending events
+and publishes them to Kafka.
+
+```mermaid
+flowchart TD
+    A[Validated Submission]
+    B[Begin Database Transaction]
+    C[Reserve Submission]
+    D[Insert Outbox Event]
+    E[Commit Transaction]
+    F[Return HTTP 202]
+    G[Background Publisher]
+    H[Kafka Acknowledgement]
+    I[Mark Event Published]
+
+    A --> B --> C --> D --> E
+    E --> F
+    E --> G --> H --> I
+```
+
+### 18.3 Publisher Behavior
+
+The publisher uses:
+
+- Periodic pending-event retrieval.
+- Bounded batches.
+- Row-level locking.
+- SKIP LOCKED.
+- Acknowledged Kafka publication.
+- Retry scheduling.
+- Published-state tracking.
+
+Pending lifecycle event ordering is preserved
+for the same topic and key.
+
+### 18.4 Delivery Guarantees
+
+A publisher crash after Kafka acknowledgement
+but before updating the outbox record may
+cause repeated publication.
+
+The Response Service must therefore remain
+idempotent.
+
+### 18.5 Requirement Alignment
+
+The submission API does not write directly to
+final response or result tables.
+
+The outbox temporarily stores validated
+submission event payloads.
+
+HTTP 202 indicates durable outbox acceptance,
+not confirmed Kafka processing.
+
+Because the project brief specifies Kafka-based
+submission ingestion, this interpretation remains
+subject to mentor approval.
+
+## 19. Response Processing Workflow
+
+```mermaid
+sequenceDiagram
+    participant P as Participant
+    participant S as Session Service
+    participant D as PostgreSQL
+    participant K as Kafka
+    participant R as Response Service
+    participant W as WebSocket Gateway
+
+    P->>S: Submit answer
+    S->>S: Authenticate and validate
+    S->>D: Check membership and poll state
+    S->>D: Reserve submission and write outbox
+    D-->>S: Commit transaction
+    S-->>P: HTTP 202 QUEUED
+
+    S->>K: Publish submission event
+    K-->>S: Broker acknowledgement
+
+    K->>R: Deliver event
+    R->>R: Validate event and calculate score
+    R->>D: Persist response transactionally
+    D-->>R: Commit transaction
+
+    R->>K: Publish processing status
+    R->>W: Broadcast change notifications
+    R->>K: Commit consumer offset
+
+    K->>S: Deliver processing status
+    S->>D: Update submission tracking
+
+    W-->>P: Submission processed notification
+```
+
+### 19.1 Submission Status
+
+```mermaid
+stateDiagram-v2
+    [*] --> QUEUED
+    QUEUED --> PUBLISHED
+    QUEUED --> PROCESSED
+    PUBLISHED --> PROCESSED
+    QUEUED --> FAILED
+    PUBLISHED --> FAILED
+```
+
+Status propagation is asynchronous.
+
+A processed status must not be overwritten by
+a delayed published status.
+
+### 19.2 Quiz Scoring
+
+Choice-based quiz scoring uses exact answer-set
+matching.
+
+For multiple-choice quizzes, the selected set
+must match the configured correct-answer set
+to receive full points.
+
+Response persistence and selected-option
+persistence occur within the same transaction.
+
+## 20. Idempotency and Concurrency
+
+### 20.1 Duplicate Prevention Layers
+
+Duplicate prevention is implemented through:
+
+1. Frontend submission action locking.
+2. Atomic submission reservation.
+3. Unique submission constraints.
+4. Unique final response constraints.
+5. Idempotent Kafka consumer processing.
+
+Frontend protection improves usability but is
+not the final consistency guarantee.
+
+### 20.2 Submission Reservation
+
+The Session Service enforces uniqueness on:
+
+    poll_id, participant_id
+
+Concurrent requests cannot create multiple
+accepted reservations for the same participant
+and poll.
+
+Duplicate submission attempts receive an
+appropriate conflict response.
+
+### 20.3 Consumer Idempotency
+
+The final responses table enforces:
+
+- Unique event_id.
+- Unique poll_id and participant_id combination.
+
+The consumer attempts insertion using conflict
+handling.
+
+If a matching response already exists, the
+consumer verifies duplicate identity rather
+than creating another response.
+
+### 20.4 Consumer Processing Flow
+
+```mermaid
+flowchart TD
+    A[Receive Kafka Event]
+    B[Validate Event]
+    C[Begin Transaction]
+    D[Attempt Response Insert]
+    E{New Response?}
+    F[Persist Options and Score]
+    G[Validate Existing Response Identity]
+    H[Commit Database Transaction]
+    I[Publish Processing Status]
+    J[Broadcast Notifications]
+    K[Commit Kafka Offset]
+    L[Permanent Failure Handling]
+
+    A --> B --> C --> D --> E
+    E -->|Yes| F --> H
+    E -->|No| G
+    G -->|Valid Duplicate| H
+    G -->|Unexpected Conflict| L
+    H --> I --> J --> K
+```
+
+The system provides at-least-once event delivery
+with effectively-once response persistence
+under the implemented database constraints.
+
+It does not claim globally exactly-once delivery.
+
+### 20.5 Locking Strategy
+
+The consistent locking order is:
+
+1. Session row.
+2. Poll row.
+3. Dependent operations.
+4. Transaction commit.
+
+Submission validation uses shared locks where
+appropriate.
+
+Lifecycle changes use conflicting write locks.
+
+This coordinates submission acceptance with
+poll closing and session ending.
+
+### 20.6 Poll Closing Consistency
+
+Responses accepted before poll closure remain
+eligible for asynchronous processing.
+
+New submissions after closure are rejected.
+
+The final consumer does not reject a previously
+accepted submission solely because the poll
+closed before processing completed.
+
+## 21. Retry and Dead Letter Queue
+
+### 21.1 Failure Classification
+
+| Failure Type | Handling |
+|---|---|
+| Invalid event contract | DLQ handling |
+| Permanent business failure | DLQ and failure status |
+| Temporary database failure | Retry handling |
+| Temporary processing failure | Retry handling |
+| Duplicate valid event | Idempotent processing |
+
+### 21.2 Retry Configuration
+
+Transient processing retry delays:
+
+- First retry: 1 second.
+- Second retry: 2 seconds.
+- Third retry: 4 seconds.
+
+Retry publication and offset management are
+coordinated to reduce event loss.
+
+### 21.3 Retry Exhaustion Limitation
+
+The current exhausted transient-retry path
+throws without committing the failed offset.
+
+Automatic DLQ routing for all exhausted
+transient failures is not established.
+
+This limitation is retained explicitly rather
+than claiming complete retry exhaustion handling.
+
+### 21.4 Dead Letter Queue
+
+Topic:
+
+    poll.response.dlq.v1
+
+The DLQ supports diagnostic handling of invalid
+and permanently failed events.
+
+A dedicated operational DLQ replay interface
+is not implemented.
+
+### 21.5 Offset Management
+
+The consumer commits offsets only after the
+required durable processing operations.
+
+If processing fails before offset commitment,
+Kafka may deliver the event again.
+
+Idempotent database processing protects against
+duplicate final responses.
+
+## 22. Real-Time WebSocket Architecture
+
+### 22.1 Gateway
+
+The Response Service hosts the Socket.IO gateway.
+
+The gateway uses WebSocket-only transport.
+
+### 22.2 Components
+
+| Component | Responsibility |
+|---|---|
+| SecureIoAdapter | Origin and transport restrictions |
+| SocketAuthService | JWT verification |
+| RoomAuthorizationService | Resource authorization |
+| RealtimeGateway | Connection and room management |
+| RealtimeBroadcastService | Targeted notifications |
+| LifecycleConsumerService | Lifecycle event broadcasting |
+| ResponseConsumerService | Response processing notifications |
+
+### 22.3 Connection Authentication
+
+The client supplies a JWT through Socket.IO
+handshake authentication.
+
+The gateway validates:
+
+- RS256 signature.
+- Token expiration.
+- Issuer.
+- Audience.
+- User identifier.
+- Supported role.
+
+### 22.4 Room Architecture
+
+| Room | Access |
+|---|---|
+| session:{sessionId} | Authorized session members |
+| host:{sessionId} | Authorized session owner |
+| user:{userId} | Authenticated individual user |
+
+Hosts may join owned sessions.
+
+Participants may join live sessions in which
+they have existing membership.
+
+ADMIN room access is not enabled.
+
+### 22.5 Client Events
+
+- session:join
+- session:leave
+
+### 22.6 Server Events
+
+| Event | Purpose |
+|---|---|
+| session:updated | Session state changed |
+| session:ended | Session ended |
+| poll:opened | Poll opened |
+| poll:closed | Poll closed |
+| results:updated | Result data changed |
+| leaderboard:updated | Leaderboard data changed |
+| submission:processed | Private successful processing |
+| submission:failed | Private processing failure |
+| auth:expired | Connection authentication expired |
+
+### 22.7 Notification Strategy
+
+Result and leaderboard events are invalidation
+notifications rather than full aggregate payloads.
+
+The frontend retrieves authoritative data through
+the corresponding REST APIs.
+
+This avoids sending large result payloads with
+every individual submission event.
+
+It does not eliminate the possibility of frequent
+API refetches during high event rates.
+
+### 22.8 Reconnection Workflow
+
+```mermaid
+flowchart TD
+    A[Connection Lost]
+    B[Obtain Valid Access Token]
+    C[Reconnect WebSocket]
+    D[Rejoin Authorized Room]
+    E[Refresh Session Snapshot]
+    F[Refresh Results and Leaderboard]
+    G[Recover Submission Status]
+    H[Resume Live Updates]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+```
+
+The frontend displays connection status and
+supports reconnection.
+
+Lifecycle notifications use a short debounce
+window.
+
+Recent event identifiers are retained for
+client-side duplicate notification suppression.
+
+Full version-based snapshot reconciliation
+remains a potential improvement.
+
+### 22.9 WebSocket Configuration
+
+| Parameter | Value |
+|---|---|
+| Transport | WebSocket |
+| Ping interval | 25000 ms |
+| Ping timeout | 20000 ms |
+| Maximum HTTP buffer size | 100000 bytes |
+| Origin policy | Configured allowlist |
+
+### 22.10 Delivery Limitations
+
+WebSocket notifications are not durable messages.
+
+A disconnected client may miss notifications.
+
+PostgreSQL remains the authoritative source of
+application state.
+
+REST snapshot recovery compensates for missed
+notifications.
+
+## 23. Backend Module Organization
+
+Each NestJS service uses modular organization.
+
+Representative structure:
+
+```text
+src/
+  common/
+    decorators/
+    filters/
+    guards/
+  config/
+  database/
+    migrations/
+    seeds/
+  feature-modules/
+  app.module.ts
+  main.ts
+```
+
+Feature directory names differ according to
+service responsibilities.
+
+### 23.1 Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Module | Dependency registration |
+| Controller | HTTP request handling |
+| Service | Business logic |
+| DTO | Input and output contracts |
+| Entity | Persistent data mapping |
+| Guard | Authentication and authorization |
+| Filter | Consistent exception handling |
+| Producer | Kafka publication |
+| Consumer | Asynchronous event processing |
+| Gateway | WebSocket communication |
+
+Controllers delegate business operations to
+services.
+
+Business validation and transaction management
+are kept outside HTTP controllers.
+
+### 23.2 Request Processing
+
+```mermaid
+flowchart TD
+    A[HTTP Request]
+    B[Security Middleware]
+    C[Authentication Guard]
+    D[Authorization and Rate Limiting]
+    E[DTO Validation]
+    F[Controller]
+    G[Business Service]
+    H[Database or Kafka Operation]
+    I[HTTP Response]
+
+    A --> B --> C --> D --> E --> F --> G --> H --> I
+```
+
+The exact guard sequence depends on endpoint
+configuration.
+
+## 24. REST API Design
+
+Business APIs use the following prefix:
+
+    /api/v1
+
+### 24.1 Auth Service
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/v1/auth/register |
+| POST | /api/v1/auth/login |
+| GET | /api/v1/auth/me |
+| POST | /api/v1/auth/refresh |
+| POST | /api/v1/auth/logout |
+
+### 24.2 Session Service
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/v1/sessions |
+| GET | /api/v1/sessions |
+| GET | /api/v1/sessions/:id |
+| PATCH | /api/v1/sessions/:id |
+| DELETE | /api/v1/sessions/:id |
+| POST | /api/v1/sessions/:id/start |
+| POST | /api/v1/sessions/:id/end |
+| POST | /api/v1/sessions/join |
+| GET | /api/v1/sessions/:id/state |
+
+### 24.3 Poll Management
 
 | Method | Endpoint |
 |---|---|
@@ -1945,317 +1808,1296 @@ The poll management API exposes seven operations.
 | POST | /api/v1/polls/:id/open |
 | POST | /api/v1/polls/:id/close |
 
-The listing endpoint returns a paginated object
-containing data and meta properties.
+### 24.4 Submission Management
 
-Single-resource responses remain unchanged.
+| Method | Endpoint |
+|---|---|
+| POST | /api/v1/polls/:id/responses |
+| GET | /api/v1/submissions/:id/status |
 
-Frontend integration must follow the updated
-paginated response contract.
+### 24.5 Response Service
 
-### Host and Participant Data Separation
+| Method | Endpoint |
+|---|---|
+| GET | /api/v1/polls/:id/results |
+| GET | /api/v1/polls/:id/analytics |
+| GET | /api/v1/sessions/:id/analytics |
+| GET | /api/v1/sessions/:id/leaderboard |
 
-Host management responses include poll configuration
-and correct-answer information.
+CSV generation is implemented in the frontend
+using authorized analytics data.
 
-Participant-facing session responses include only
-the information required to participate in active polls.
+The previously proposed dedicated export
+endpoint is not assumed to be implemented.
 
-The isCorrect property is excluded from participant
-option responses.
+### 24.6 API Documentation
+
+| Service | Swagger URL |
+|---|---|
+| Auth | http://localhost:3001/docs |
+| Session | http://localhost:3002/docs |
+| Response | http://localhost:3003/docs |
+
+Each service also exposes its OpenAPI JSON
+through /docs-json.
+
+The final exported OpenAPI specifications are
+the authoritative endpoint inventory.
+
+## 25. Error Handling
+
+A global NestJS exception filter provides
+consistent HTTP error responses.
+
+Illustrative response:
+
+```json
+{
+  "statusCode": 409,
+  "errorCode": "DUPLICATE_SUBMISSION",
+  "message": "A response has already been submitted.",
+  "timestamp": "2026-12-17T08:00:00.000Z",
+  "path": "/api/v1/polls/poll-id/responses",
+  "requestId": "request-id"
+}
+```
+
+Exact error codes and messages are defined
+by the implemented endpoint contracts.
+
+### 25.1 HTTP Status Codes
+
+| Status | Meaning |
+|---|---|
+| 200 | Successful operation |
+| 201 | Resource created |
+| 202 | Submission accepted for processing |
+| 204 | Successful operation without response body |
+| 400 | Invalid request |
+| 401 | Authentication failure |
+| 403 | Authorization failure |
+| 404 | Resource not found |
+| 409 | Conflict or duplicate |
+| 429 | Rate limit exceeded |
+| 500 | Unexpected internal failure |
+| 503 | Dependency unavailable or not ready |
+
+Internal stack traces, credentials, and
+sensitive authentication information must not
+be exposed through public error responses.
+
+## 26. Frontend Architecture
+
+### 26.1 Technology
+
+The frontend uses:
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- TanStack Query.
+- Axios.
+- React Hook Form.
+- Zod.
+- Socket.IO Client.
+- Recharts.
+
+### 26.2 Logical Organization
+
+```text
+frontend/src/
+  api/
+  components/
+  config/
+  constants/
+  features/
+  hooks/
+  layouts/
+  lib/
+  pages/
+  routes/
+  types/
+  utils/
+  App.tsx
+  main.tsx
+```
+
+This represents the logical organization rather
+than an exhaustive physical directory inventory.
+
+### 26.3 Frontend Data Flow
 
 ```mermaid
 flowchart TD
-    A[Poll and Option Entities] --> B{Response Context}
-    B -->|Authorized Host| C[Host Response DTO]
-    B -->|Eligible Participant| D[Participant Response DTO]
-    C --> E[Includes Correct Answers]
-    D --> F[Excludes Correct Answers]
+    A[React UI]
+    B[Feature Hooks]
+    C[TanStack Query]
+    D[Typed API Functions]
+    E[Axios API Client]
+    F[Backend Services]
+    G[WebSocket Events]
+    H[Query Invalidation]
+
+    A --> B --> C --> D --> E --> F
+    F --> G --> H --> C
+    C --> A
 ```
 
-This separation must also be maintained when
-implementing WebSocket events and analytics APIs.
+### 26.4 State Management
 
-### Integration with Event-Driven Architecture
+Authentication state is maintained through the
+authentication context.
 
-The Poll Management module currently manages
-poll configuration and lifecycle state.
+Server state is maintained using TanStack Query.
 
-Participant response submission and asynchronous
-response processing belong to the upcoming
-Kafka integration phase.
+Local component state manages:
 
-Planned event-driven architecture:
+- Form interactions.
+- Dialog visibility.
+- Selected polls.
+- Active tabs.
+- Temporary UI state.
+
+This separation avoids unnecessarily duplicating
+server data in global client state.
+
+### 26.5 Host Features
+
+- Host dashboard.
+- Session creation.
+- Session editing.
+- Session lifecycle controls.
+- Poll and quiz builder.
+- Poll management.
+- Live result visualization.
+- Leaderboard.
+- Poll analytics.
+- Session analytics.
+- CSV export.
+
+### 26.6 Participant Features
+
+- Registration and login.
+- Join-code entry.
+- Live session arena.
+- Single-choice submission.
+- Multiple-choice submission.
+- Rating submission.
+- Short-text submission.
+- Submission processing status.
+- Eligible results.
+- Leaderboard.
+- Connection status.
+
+### 26.7 Responsive Design
+
+The frontend uses the LivePoll visual identity.
+
+Design characteristics include:
+
+- Responsive layouts.
+- Mobile-friendly navigation.
+- Reusable UI components.
+- Clear action hierarchy.
+- Loading states.
+- Empty states.
+- Error states.
+- Connection indicators.
+
+Full accessibility compliance and exhaustive
+device coverage have not been independently
+verified.
+
+### 26.8 API Request Optimization
+
+Frontend request management includes:
+
+- Query caching.
+- Query-key-based invalidation.
+- Shared server-state queries.
+- Controlled retries.
+- No continuous polling intervals.
+- Mutation action locking.
+- WebSocket-triggered updates.
+
+High-frequency result invalidation remains
+an optimization opportunity.
+
+### 26.9 Submission State
+
+The frontend distinguishes:
+
+- QUEUED.
+- PUBLISHED.
+- PROCESSED.
+- FAILED.
+
+An accepted submission is not immediately
+represented as a processed response.
+
+Submission identifiers are retained locally
+to support status recovery.
+
+Cross-device submission status recovery remains
+limited.
+
+## 27. Analytics and Aggregation
+
+### 27.1 Poll Results
+
+Poll results include:
+
+- Total responses.
+- Eligible participants.
+- Participation rate.
+- Option vote counts.
+- Option percentages.
+- Rating distribution.
+- Average rating where applicable.
+
+### 27.2 Participation Rate
+
+Poll participation rate:
+
+    total responses / eligible participants * 100
+
+For closed polls, eligibility uses the relevant
+poll closure cutoff.
+
+Participants joining after closure must not
+incorrectly reduce the historical participation
+rate.
+
+Zero eligible participants are handled without
+division-by-zero errors.
+
+### 27.3 Multiple-Choice Percentages
+
+Each option percentage uses the total number
+of responding participants as its denominator.
+
+Because one participant may select multiple
+options, the sum of option percentages may
+exceed 100 percent.
+
+### 27.4 Leaderboard
+
+Leaderboard calculations include:
+
+- Total score.
+- Attempted questions.
+- Correct answers.
+- Average response time.
+- Participant rank.
+
+DENSE_RANK is used for score-based ranking.
+
+Additional ordering provides stable presentation
+when participants have equal scores.
+
+Participants cannot use the leaderboard to
+retrieve open quiz answer information.
+
+### 27.5 Poll Analytics
+
+Detailed host analytics include:
+
+- Response totals.
+- Participation statistics.
+- Unanswered participant counts.
+- Response-time statistics.
+- Quiz accuracy.
+- Score statistics.
+- Short-text length statistics.
+
+### 27.6 Session Analytics
+
+Session analytics include:
+
+- Total participants.
+- Poll statistics.
+- Weighted participation.
+- Quiz statistics.
+- Top scorers.
+- Filtered and paginated poll analytics.
+
+Session participation uses total responses
+relative to total eligible response opportunities.
+
+### 27.7 Analytics Filters
+
+Supported filters include:
+
+- Poll type.
+- Poll status.
+- Date range.
+- Pagination.
+- Top scorer limit.
+
+### 27.8 Consistent Snapshots
+
+Related analytics queries use REPEATABLE READ
+transactions where appropriate.
+
+This provides a consistent database snapshot
+across multiple queries within one API request.
+
+### 27.9 CSV Export
+
+The frontend retrieves authorized analytics
+data and generates downloadable CSV files.
+
+CSV generation includes:
+
+- Header mapping.
+- Proper field escaping.
+- Formula-injection protection.
+- UTF-8 encoding.
+- Filtered data retrieval.
+- Paginated data collection where required.
+
+CSV export does not require direct database
+access from the browser.
+
+### 27.10 Aggregation Strategy
+
+Analytics are calculated using PostgreSQL
+aggregation queries.
+
+Results are not recalculated within the
+participant submission API.
+
+A dedicated pre-aggregation store is not
+implemented.
+
+Frequent analytics reads still incur SQL
+aggregation costs.
+
+## 28. Performance Optimization
+
+### 28.1 Optimization Approach
+
+Performance changes are selected using measured
+bottlenecks rather than introducing additional
+infrastructure without evidence.
+
+### 28.2 SQL Benchmark Dataset
+
+| Parameter | Value |
+|---|---:|
+| Participants | 2000 |
+| Polls | 50 |
+| Responses | 100000 |
+| Response options | 20000 |
+| Measured SQL executions | 240 |
+
+The benchmark used synthetic data in an
+isolated PostgreSQL test environment.
+
+### 28.3 Implemented SQL Optimizations
+
+- Native enum comparisons.
+- Reuse of participant eligibility cutoffs.
+- Participant-level aggregation.
+- Reduced intermediate joins.
+- Pagination-aware calculations.
+- Reduced temporary storage usage.
+
+### 28.4 Average Execution Latency
+
+| Query | Before ms | After ms | Reduction |
+|---|---:|---:|---:|
+| Session summary | 424.036 | 310.007 | 26.89% |
+| Rating analytics | 244.340 | 139.044 | 43.09% |
+| Quiz analytics | 58.606 | 49.608 | 15.35% |
+| Poll analytics | 37.204 | 30.173 | 18.90% |
+| Poll analytics page 2 | 39.449 | 32.145 | 18.52% |
+| Top scorers | 38.004 | 39.406 | -3.69% |
+
+### 28.5 P95 Execution Latency
+
+| Query | Before ms | After ms |
+|---|---:|---:|
+| Session summary | 632.168 | 471.720 |
+| Rating analytics | 334.414 | 165.705 |
+| Quiz analytics | 71.022 | 56.638 |
+| Poll analytics | 42.874 | 32.739 |
+| Poll analytics page 2 | 49.969 | 40.225 |
+| Top scorers | 45.688 | 49.035 |
+
+### 28.6 Benchmark Findings
+
+Five of six measured scenarios improved.
+
+The maximum observed average latency reduction
+was 43.09 percent.
+
+The maximum observed P95 latency reduction
+was approximately 50.45 percent.
+
+Top scorer query performance regressed slightly.
+
+This regression is explicitly retained in
+the performance report.
+
+### 28.7 Optimization Boundaries
+
+The SQL optimization did not introduce:
+
+- Additional indexes.
+- Redis.
+- Global database memory configuration changes.
+- Dedicated pre-aggregation infrastructure.
+
+These measurements represent SQL execution
+latency rather than complete HTTP request
+latency.
+
+See analytics-performance-report.md for details.
+
+## 29. Load Testing
+
+### 29.1 Tool
+
+k6 is used for concurrent submission testing.
+
+### 29.2 Test Scenario
+
+The workload uses:
+
+- 250 virtual participants.
+- Authenticated participant accounts.
+- Existing session membership.
+- A live poll.
+- Synchronized submission attempts.
+- One response attempt per participant.
+
+### 29.3 Configured Thresholds
+
+- P95 HTTP latency below 500 milliseconds.
+- HTTP request failure rate below 1 percent.
+
+These are project benchmark thresholds, not
+explicitly specified numerical latency targets
+from the original brief.
+
+### 29.4 Observed Results
+
+| Metric | First Run | Second Run |
+|---|---:|---:|
+| Participants | 250 | 250 |
+| Accepted submissions | 0 | 250 |
+| Rejected submissions | 250 | 0 |
+| Average HTTP latency | 633.82 ms | 816.67 ms |
+| P95 HTTP latency | 1056.40 ms | 1442.66 ms |
+| P99 HTTP latency | 1095.09 ms | 1501.51 ms |
+| HTTP failure rate | 100% | 0% |
+| Overall request rate | 22.31/s | 21.55/s |
+
+Overall request rate includes the synchronized
+waiting period and is not peak submission
+throughput.
+
+### 29.5 Persistence Verification
+
+Following the second workload:
+
+| Metric | Observed |
+|---|---:|
+| Persisted responses | 250 |
+| Unique participants | 250 |
+| Unique events | 250 |
+| Duplicate responses | 0 |
+| Processed submission records | 250 |
+
+This demonstrates successful response processing
+for the measured second-run workload.
+
+It does not establish performance for every
+possible concurrency scenario.
+
+### 29.6 Optimization Experiment
+
+The second workload included experimental
+connection-pool and submission SQL changes.
+
+The latency target was not achieved.
+
+Because the first and second runs had different
+acceptance outcomes, they are not a controlled
+before-and-after latency comparison.
+
+The experimental changes were reverted.
+
+A new successful 250-participant benchmark on
+the reverted final implementation has not
+been recorded.
+
+### 29.7 Load Test Conclusion
+
+A 250-participant workload was successfully
+accepted and persisted during the second run.
+
+However:
+
+- The P95 latency target was not achieved.
+- The final reverted implementation has not
+  been benchmarked successfully at this scale.
+- Duplicate replay and consumer recovery
+  evidence remains incomplete.
+- Production-scale capacity is not established.
+
+These limitations are documented rather than
+reporting the entire load test as passed.
+
+## 30. Security Architecture
+
+### 30.1 Authentication Security
+
+- bcrypt password hashing.
+- RS256 access tokens.
+- Restricted private signing key.
+- Short-lived JWT access tokens.
+- Hashed refresh token storage.
+- Refresh token rotation.
+- Refresh token family revocation.
+- HttpOnly refresh cookies.
+- Trusted-origin checks for refresh and logout.
+
+### 30.2 Authorization Security
+
+- Role-based guards.
+- Host ownership checks.
+- Participant membership checks.
+- Poll lifecycle validation.
+- Restricted analytics access.
+- WebSocket room authorization.
+- Participant-safe response DTOs.
+
+### 30.3 Input Security
+
+- DTO validation.
+- Runtime event validation.
+- Unknown-field rejection.
+- Parameterized SQL queries.
+- Answer configuration validation.
+- UUID validation.
+- Pagination bounds.
+
+### 30.4 Infrastructure Security
+
+- Environment-based configuration.
+- Separate database roles.
+- Restricted schema permissions.
+- Localhost-bound development ports.
+- Git exclusion of sensitive configuration.
+- Non-root backend runtime containers.
+- Configured CORS policies.
+- Helmet security headers.
+
+### 30.5 Rate Limiting
+
+Rate limiting protects authentication and
+business endpoints.
+
+Representative local defaults:
+
+| Configuration | Value |
+|---|---:|
+| General rate-limit window | 60000 ms |
+| General request limit | 100 |
+| Login request limit | 5 |
+| Registration request limit | 5 |
+| Session join request limit | 10 |
+
+Limits are configurable.
+
+Temporary load-test overrides must not remain
+enabled in normal runtime configuration.
+
+The current throttling storage is in-memory.
+
+### 30.6 Secret Management
+
+The following must not be committed:
+
+- Actual .env files containing secrets.
+- Private RSA signing keys.
+- Database passwords.
+- Access tokens.
+- Refresh tokens.
+- Load-test participant credentials.
+- Token-containing test data.
+
+Environment example files contain placeholders
+and non-sensitive configuration.
+
+### 30.7 Security Limitations
+
+- Production HTTPS is not verified.
+- Immediate JWT access token revocation is absent.
+- Distributed rate limiting is not implemented.
+- Automated refresh token security coverage
+  remains incomplete.
+- Reverse-proxy-aware rate limiting requires review.
+- Full penetration testing has not been performed.
+
+## 31. Failure Handling and Recovery
+
+| Failure | Implemented or Intended Handling |
+|---|---|
+| Kafka unavailable | Retain pending outbox events |
+| Outbox publication failure | Retry publication |
+| Consumer unavailable | Resume retained Kafka events |
+| Duplicate Kafka event | Idempotent persistence |
+| Concurrent duplicate submission | Unique reservation constraint |
+| PostgreSQL unavailable | Dependency readiness failure |
+| Invalid event | DLQ handling |
+| Permanent processing failure | DLQ and failure status |
+| Transient processing failure | Retry handling |
+| WebSocket disconnected | Reconnect and recover snapshots |
+| Access token expires | Automatic renewal |
+| Refresh token invalid | Require authentication |
+| Service restart | Recover durable database and Kafka state |
+
+These describe the implemented recovery mechanisms
+or intended behavior under the relevant failure.
+
+Complete end-to-end outage verification is not
+established for every scenario.
+
+### 31.1 Kafka Unavailability
+
+Pending outbox events remain in PostgreSQL until
+publication succeeds.
+
+A queued submission is not represented as a
+processed response.
+
+### 31.2 Consumer Unavailability
+
+Kafka retains published events according to its
+configured retention policy.
+
+The consumer can resume processing from its
+committed offsets after restart.
+
+Retained consumer restart verification evidence
+remains incomplete.
+
+### 31.3 WebSocket Unavailability
+
+Durable response processing does not depend
+on successful client notification delivery.
+
+Clients recover current state through REST
+after reconnecting.
+
+## 32. Health Checks and Observability
+
+### 32.1 Health Endpoints
+
+Each backend service exposes:
+
+| Endpoint | Purpose |
+|---|---|
+| GET /health/live | Application liveness |
+| GET /health/ready | Dependency readiness |
+
+Database readiness uses NestJS Terminus and
+database connectivity checks.
+
+Historical testing confirmed HTTP 503 readiness
+responses during PostgreSQL unavailability.
+
+### 32.2 Structured Error Information
+
+Error handling includes relevant information
+such as:
+
+- Request identifier.
+- Timestamp.
+- HTTP status.
+- Request path.
+- Error classification.
+
+Sensitive credentials and token values must
+not be included in logs.
+
+### 32.3 Operational Metrics
+
+Important metrics include:
+
+- HTTP request rate.
+- HTTP error rate.
+- P95 and P99 latency.
+- Kafka consumer lag.
+- Pending outbox count.
+- Retry count.
+- DLQ count.
+- Submission processing latency.
+- Active WebSocket connections.
+- Submission-to-result latency.
+
+Not all metrics are currently exported to a
+dedicated monitoring platform.
+
+## 33. Testing Strategy
+
+The project uses a combination of:
+
+- Unit testing.
+- API integration testing.
+- End-to-end testing.
+- Database constraint testing.
+- Authorization testing.
+- Concurrent submission testing.
+- Kafka integration testing.
+- WebSocket integration testing.
+- Manual frontend testing.
+- SQL benchmarking.
+- k6 load testing.
+
+### 33.1 Historical Verification Evidence
+
+| Category | Recorded Result |
+|---|---|
+| Auth unit tests | 83 passed |
+| Auth E2E tests | 120 passed |
+| Kafka smoke tests | 5 passed |
+| Submission integration | 22 passed |
+| WebSocket script checks | 32 passed |
+| Analytics checks | 150 passed |
+| SQL benchmark executions | 240 |
+| Successful second-run load persistence | 250 responses |
+
+These are historical results from different
+implementation phases.
+
+They must not be added together and presented
+as a single final regression execution.
+
+### 33.2 Critical Verification Gaps
+
+- Dedicated refresh token security tests.
+- Final duplicate Kafka replay evidence.
+- Consumer restart recovery evidence.
+- Transient retry exhaustion behavior.
+- Final reverted-code concurrency benchmark.
+- Clean-environment deployment verification.
+- Final integrated regression coverage.
+
+Detailed expected and actual outcomes are
+maintained in testing-performance-report.md.
+
+## 34. Docker Deployment Architecture
+
+### 34.1 Deployment Overview
+
+Docker Compose orchestrates the application
+services and infrastructure.
 
 ```mermaid
-flowchart LR
-    A[Participant Client] --> B[Session Service]
-    B --> C[Submission Validation]
-    C --> D[Kafka Producer]
-    D --> E[Kafka Topic]
-    E --> F[Response Service Consumer]
-    F --> G[(Response Database Schema)]
-    F --> H[Analytics Processing]
-    H --> I[WebSocket Gateway]
-    I --> J[Host Client]
-    I --> K[Participant Client]
+flowchart TD
+    B[Browser localhost 8080]
+    F[Frontend Nginx]
+
+    A[Auth Service]
+    S[Session Service]
+    R[Response Service]
+
+    P[(PostgreSQL)]
+    K[Kafka]
+
+    AM[Auth Migration]
+    SM[Session Migration]
+    RM[Response Migration]
+    KI[Kafka Initialization]
+
+    B --> F
+    F --> A
+    F --> S
+    F --> R
+
+    A --> P
+    S --> P
+    R --> P
+
+    S --> K
+    K --> R
+    R --> K
+
+    P --> AM --> SM --> RM
+    K --> KI
 ```
 
-The final response records will be persisted by
-the Response Service consumer rather than directly
-by the participant submission API.
+### 34.2 Long-Running Containers
 
-Planned Kafka topics include:
+| Component | Host Port |
+|---|---:|
+| Frontend Nginx | 8080 |
+| Auth Service | 3001 |
+| Session Service | 3002 |
+| Response Service | 3003 |
+| PostgreSQL | 5432 |
+| Kafka | 9092 |
 
-- poll.response.submitted.v1
-- poll.response.retry.v1
-- poll.response.dlq.v1
-- session.lifecycle.v1
-- poll.response.status.v1
+The local Vite development server uses port 5173.
 
-The transactional outbox approach remains a proposed
-design decision requiring review against the project
-requirements.
+### 34.3 Initialization Services
 
-### Architecture Decisions
+- auth-migrate.
+- session-migrate.
+- response-migrate.
+- kafka-init.
 
-| Decision | Rationale | Trade-off |
-|---|---|---|
-| Polls inside Session Service | Shared lifecycle ownership | Service responsibility increases |
-| Quiz represented by isQuiz | Reuse existing poll types | Quiz rules require additional validation |
-| Pessimistic locking | Coordinate conflicting writes | Reduced same-session write concurrency |
-| Transactional option updates | Preserve atomicity | Longer transactions |
-| REPEATABLE READ retrieval | Consistent read snapshot | Additional transaction overhead |
-| Offset pagination | Simple frontend integration | Large offsets can be expensive |
-| Batch option retrieval | Avoid N+1 queries | Additional grouping in application code |
-| Separate response DTOs | Protect correct answers | Additional mapping logic |
-| No immediate caching | Avoid premature complexity | Repeated database reads |
+Migration services execute database migrations
+in dependency order.
 
-### Current Implementation Boundary
+Kafka initialization creates required business
+topics.
 
-Implemented or introduced during Day 6:
+These containers are expected to exit after
+successful initialization.
 
-- Poll and quiz configuration.
-- Host-only poll management APIs.
-- Poll lifecycle management.
-- Transaction-based concurrency protection.
-- Participant-safe response mapping.
-- Search, filtering, and pagination.
-- Automated functional test scripts.
-- Swagger documentation definitions.
+### 34.4 Persistent Storage
 
-Pending implementation:
+Docker named volumes retain:
 
-- Kafka producer and consumer integration.
-- Participant response submission.
-- Duplicate submission prevention.
-- Consumer idempotency.
-- Retry and dead-letter processing.
-- Real-time event broadcasting.
-- Quiz scoring.
-- Live leaderboard.
-- Analytics and CSV export.
-- End-to-end load and failure testing.
+- PostgreSQL database data.
+- Kafka broker data.
 
-Final regression results are recorded separately
-in the testing and performance report.
+Removing these volumes deletes persisted
+development data.
 
-### Related Documentation
+The command docker compose down -v must not
+be used unless data deletion is intentional.
 
-- docs/requirements.md
-- docs/user-stories.md
-- docs/database-design.md
-- docs/authentication-design.md
-- docs/session-management-design.md
-- docs/poll-management-design.md
-- docs/testing-performance-report.md
-- docs/ai-utilization-report.md
-- docs/openapi/session-service.openapi.json
-- AI_LOG.md
+### 34.5 Nginx Reverse Proxy
 
+Nginx serves the built React application and
+routes backend requests.
+
+| Frontend Path | Destination |
+|---|---|
+| /gateway/auth/ | Auth Service |
+| /gateway/session/ | Session Service |
+| /gateway/response/ | Response Service |
+| /socket.io/ | Response Service WebSocket |
+
+The proxy supports WebSocket upgrade requests.
+
+React client-side routes use SPA fallback.
+
+### 34.6 Startup
+
+After configuring required environment files,
+database credentials, and RSA keys:
+
+```bash
+docker compose up -d --build
+```
+
+Inspect container status:
+
+```bash
+docker compose ps -a
+```
+
+Application URL:
+
+    http://localhost:8080
+
+### 34.7 Latest Verified Deployment
+
+The integrated deployment on December 17, 2026
+reported:
+
+- Six healthy long-running containers.
+- Four initialization containers exited with code 0.
+- Successful backend and frontend image builds.
+- Successful refresh token migration verification.
+
+This verification used an existing development
+environment.
+
+A fully clean deployment from a fresh clone and
+empty database volume remains to be verified.
+
+## 35. Environment Configuration
+
+### 35.1 Database Variables
+
+- DB_HOST
+- DB_PORT
+- DB_NAME
+- DB_USERNAME
+- DB_PASSWORD
+- DB_SCHEMA
+
+### 35.2 Authentication Variables
+
+- JWT_PRIVATE_KEY_PATH
+- JWT_PUBLIC_KEY_PATH
+- JWT_ACCESS_TOKEN_TTL
+- JWT_ISSUER
+- JWT_AUDIENCE
+
+Refresh token lifetime and cookie settings are
+defined in the Auth Service refresh configuration.
+
+Exact variable names are maintained in the
+corresponding environment example files.
+
+### 35.3 Kafka Variables
+
+- KAFKA_BROKERS
+- KAFKA_CLIENT_ID
+- KAFKA_CONSUMER_GROUP_ID
+
+Additional consumer group and timeout settings
+are defined in service configuration.
+
+### 35.4 WebSocket Variables
+
+- WS_ALLOWED_ORIGINS
+- WS_PING_INTERVAL
+- WS_PING_TIMEOUT
+- WS_MAX_HTTP_BUFFER_SIZE
+
+### 35.5 Frontend Variables
+
+- VITE_APP_NAME
+- VITE_AUTH_API_URL
+- VITE_SESSION_API_URL
+- VITE_RESPONSE_API_URL
+- VITE_SOCKET_URL
+- VITE_API_TIMEOUT
+
+The Docker frontend uses reverse proxy paths
+for API access.
+
+The development frontend can use direct local
+service URLs.
+
+No actual credentials are included in this
+architecture document.
+
+## 36. Repository Structure
+
+```text
+real-time-live-polling-platform/
+  services/
+    auth-service/
+    session-service/
+    response-service/
+  frontend/
+  database/
+    init/
+  docs/
+    openapi/
+    architecture.md
+    requirements.md
+    user-stories.md
+    database-design.md
+    authentication-design.md
+    auth-session-persistence.md
+    session-management-design.md
+    poll-management-design.md
+    kafka-integration-design.md
+    realtime-websocket-design.md
+    analytics-design.md
+    analytics-performance-report.md
+    frontend-design.md
+    load-testing-report.md
+    deployment-guide.md
+    testing-performance-report.md
+    ai-utilization-report.md
+  scripts/
+  load-tests/
+  postman/
+  compose.yaml
+  .env.example
+  .gitignore
+  AI_LOG.md
+  README.md
+```
+
+This is the intended final repository organization.
+
+The final deliverables audit verifies the
+presence and correctness of required files.
+
+## 37. Architecture Decision Records
+
+| ID | Decision | Benefit | Trade-off |
+|---|---|---|---|
+| ADR-01 | Three backend services | Clear responsibilities | Distributed complexity |
+| ADR-02 | PostgreSQL | Relational integrity | Shared database dependency |
+| ADR-03 | Separate schemas | Logical ownership | Cross-schema coupling |
+| ADR-04 | Kafka | Asynchronous processing | Eventual consistency |
+| ADR-05 | Transactional outbox | Durable acceptance | Additional storage and publisher |
+| ADR-06 | Composite partition key | Workload distribution | No global ordering |
+| ADR-07 | Unique constraints | Duplicate prevention | Index maintenance cost |
+| ADR-08 | Pessimistic locking | Lifecycle consistency | Lock contention |
+| ADR-09 | RS256 | Separate signing authority | Key management |
+| ADR-10 | Refresh token rotation | Session continuity | Rotation complexity |
+| ADR-11 | Socket.IO | Real-time communication | Connection management |
+| ADR-12 | REST snapshot recovery | Authoritative state | Additional recovery requests |
+| ADR-13 | SQL aggregation | Reduced infrastructure | Query execution cost |
+| ADR-14 | No initial Redis | Simpler deployment | Limited distributed coordination |
+| ADR-15 | TanStack Query | Server-state management | Invalidation complexity |
+| ADR-16 | Nginx reverse proxy | Unified frontend access | Proxy configuration |
+| ADR-17 | Docker Compose | Reproducible local environment | Limited production orchestration |
+
+### 37.1 Rejected or Deferred Alternatives
+
+Direct synchronous response persistence:
+
+Rejected because it couples submission
+acceptance with final response processing.
+
+Long-lived JWT access tokens:
+
+Rejected as the primary session persistence
+solution because they increase the access
+token exposure window.
+
+Continuous frontend polling:
+
+Rejected because it generates repeated requests
+even when no relevant state changes occur.
+
+Immediate Redis introduction:
+
+Deferred because measured SQL optimization
+provided improvements without another service.
+
+Production Kafka clustering:
+
+Deferred because the internship evaluation
+environment uses a local single-broker setup.
+
+## 38. Known Limitations
+
+### 38.1 Performance
+
+- The P95 load-test threshold was not achieved.
+- The reverted final submission implementation
+  has no retained successful 250-user benchmark.
+- High-frequency result invalidations may
+  generate excessive analytics requests.
+- Top scorer SQL performance showed a regression.
+
+### 38.2 Infrastructure
+
+- Single PostgreSQL instance.
+- Single Kafka broker.
+- Replication factor one.
+- Single-instance WebSocket coordination.
+- No production disaster recovery setup.
+- Clean-clone deployment verification pending.
+
+### 38.3 Reliability
+
+- Complete consumer restart evidence is pending.
+- Kafka replay consumption evidence is incomplete.
+- Transient retry exhaustion handling is incomplete.
+- WebSocket notifications are not durable.
+- Full snapshot version reconciliation is absent.
+
+### 38.4 Security
+
+- Production HTTPS verification is pending.
+- Dedicated refresh token security tests are pending.
+- Strict refresh reuse detection may affect
+  overlapping legitimate requests.
+- Cross-tab authentication coordination depends
+  partly on browser capabilities.
+- Immediate access token revocation is absent.
+- Distributed rate limiting is not implemented.
+
+### 38.5 Functional and Requirement Boundaries
+
+- Administrative permissions require clarification.
+- Host provisioning policy requires clarification.
+- Transactional outbox interpretation requires
+  mentor confirmation.
+- Cross-device submission recovery is limited.
+- Complete accessibility verification is pending.
+
+These limitations must remain visible during
+technical evaluation.
+
+## 39. Future Enhancements
+
+Potential improvements include:
+
+- Multi-broker Kafka deployment.
+- Horizontal service scaling.
+- Redis-backed Socket.IO coordination.
+- Distributed rate limiting.
+- Evidence-based analytics caching.
+- Incremental result aggregation.
+- Coalesced result invalidations.
+- Improved outbox monitoring.
+- Dedicated DLQ inspection and replay tools.
+- Stronger snapshot version reconciliation.
+- Database backup and recovery automation.
+- Separate migration and runtime database roles.
+- Production TLS configuration.
+- Automated CI/CD.
+- Centralized metrics and distributed tracing.
+- Additional controlled performance experiments.
+
+Future improvements should be selected according
+to measured workload requirements rather than
+feature count.
+
+## 40. Part 2 Boundary
+
+Part 2 concerns API optimization of the
+production application provided by Tekdi.
+
+It is separate from the LivePoll implementation.
+
+Part 2 requires:
+
+- Production application access.
+- Existing API call inventory.
+- Duplicate and redundant request identification.
+- Payload and latency measurements.
+- Evidence-based optimization.
+- Before-and-after comparison.
+- Regression verification.
+- Separate optimization documentation.
+
+Part 2 implementation remains dependent on
+Part 1 review, acceptance, and repository access.
+
+The LivePoll SQL optimization experiments are
+Part 1 engineering work and must not be
+presented as completed Part 2 deliverables.
+
+## 41. Implementation Status
+
+| Area | Status |
+|---|---|
+| Requirements and architecture | Documented |
+| NestJS backend foundation | Implemented |
+| PostgreSQL persistence | Implemented |
+| JWT authentication | Implemented |
+| Refresh token persistence | Implemented |
+| Session management | Implemented |
+| Poll and quiz management | Implemented |
+| Kafka integration | Implemented |
+| Transactional outbox | Implemented; approval pending |
+| Consumer idempotency | Implemented |
+| Retry and DLQ | Implemented with limitations |
+| WebSocket communication | Implemented |
+| Poll results | Implemented |
+| Leaderboard | Implemented |
+| Analytics | Implemented |
+| CSV export | Implemented in frontend |
+| React frontend | Implemented |
+| Docker deployment | Verified in existing environment |
+| SQL performance optimization | Benchmarked |
+| 250-participant load test | Executed; latency threshold unmet |
+| Final regression verification | Incomplete |
+| Final OpenAPI export | Pending final audit |
+| Mentor acceptance | Pending |
+| Part 2 | Awaiting repository access |
+
+## 42. Documentation References
+
+### Requirements
+
+- [Requirements](requirements.md)
+- [User Stories](user-stories.md)
+
+### Backend and Database
+
+- [Database Design](database-design.md)
+- [Authentication Design](authentication-design.md)
+- [Authentication Session Persistence](auth-session-persistence.md)
+- [Session Management Design](session-management-design.md)
+- [Poll Management Design](poll-management-design.md)
+- [Kafka Integration Design](kafka-integration-design.md)
+- [Realtime WebSocket Design](realtime-websocket-design.md)
+
+### Frontend and Analytics
+
+- [Frontend Design](frontend-design.md)
+- [Analytics Design](analytics-design.md)
+- [Analytics Performance Report](analytics-performance-report.md)
+
+### Testing and Deployment
+
+- [Testing and Performance Report](testing-performance-report.md)
+- [Load Testing Report](load-testing-report.md)
+- [Deployment Guide](deployment-guide.md)
+
+### Responsible AI Usage
+
+- [AI Utilization Report](ai-utilization-report.md)
+- [AI Utilization Log](../AI_LOG.md)
+
+### Repository Documentation
+
+- [README](../README.md)
+
+## 43. Conclusion
+
+The Real-Time Live Polling & Feedback Platform
+implements a service-oriented and event-driven
+architecture using NestJS, PostgreSQL, Kafka,
+React, and Socket.IO.
+
+The architecture separates authentication,
+session management, and asynchronous response
+processing into independently runnable services.
+
+Database transactions and unique constraints
+provide consistency and duplicate protection.
+
+Kafka decouples submission acceptance from
+final response processing.
+
+WebSocket notifications and REST snapshot
+recovery support interactive client experiences.
+
+The refresh token mechanism addresses a practical
+authentication continuity issue identified during
+manual testing.
+
+Measured SQL optimization improved five of six
+benchmark scenarios.
+
+A 250-participant workload was successfully
+persisted during the second load-test run,
+although the latency target was not achieved.
+
+The implementation demonstrates practical
+full-stack engineering, event-driven design,
+database consistency, performance analysis,
+and documented architectural trade-offs.
+
+Remaining verification gaps and production
+limitations are explicitly documented.
+
+Final acceptance remains subject to mentor
+review and evaluation.
 
 ---
 
-## 34. Kafka Response Processing — Day 7
+Prepared by Aniket Gosavi
 
-**Status:** Implemented; recovery verification incomplete.
+Full-Stack Engineer Intern
 
-The Session Service validates participant membership, session and poll state, and answer configuration. It reserves one submission per participant and poll and writes an outbox event in the same transaction. HTTP 202 indicates durable acceptance, not completed processing. The outbox publisher sends events to Kafka using acknowledged, idempotent publishing.
+Tekdi Technologies
 
-The Response Service validates versioned events, persists responses and selected options transactionally, and calculates quiz scores. Exact option-set matching is used for choice-based quiz scoring. Unique event and participant/poll constraints protect against duplicate persistence. The consumer publishes processing status before committing the Kafka offset. The Session Service consumes status events to update submission tracking.
+Document Version: 2.0
 
-| Topic | Partition key | Consumer group |
-|---|---|---|
-| poll.response.submitted.v1 | pollId:participantId | response-processing-group |
-| poll.response.retry.v1 | pollId:participantId | response-processing-group |
-| poll.response.dlq.v1 | Response key where available | Diagnostic handling |
-| session.lifecycle.v1 | sessionId | session-lifecycle-group |
-| poll.response.status.v1 | pollId:participantId | submission-status-group |
-
-Local Kafka uses one KRaft broker, three partitions per business topic and replication factor one. This is not a highly available deployment.
-
-The outbox publisher preserves pending lifecycle event order for a topic and key. Submission acceptance uses shared locks; lifecycle changes use conflicting write locks. Accepted submissions can finish processing after poll closure.
-
-Transient response processing retries use delays of 1, 2 and 4 seconds. The current exhausted-retry path throws without committing the failed offset; automatic DLQ routing for exhausted transient retries is not established. Invalid and permanent failures have DLQ handling. Recovery, replay consumption, and failure-path evidence must be completed before final submission.
-
-Verified Day 7 evidence: Kafka smoke tests 5/5 and submission API integration 22/22. See [Kafka Integration Design](kafka-integration-design.md) for detailed behavior and limitations. The transactional outbox remains subject to mentor approval.
-
-## 35. Real-Time WebSocket Architecture — Day 8
-
-**Date:** December 12, 2026
-**Status:** Implemented and regression tested.
-
-### 35.1 Current integrated architecture
-
-```mermaid
-flowchart LR
-    C[Host and Participant Clients]
-    A[Auth Service 3001]
-    S[Session Service 3002]
-    O[Transactional Outbox]
-    K[Apache Kafka]
-    R[Response Service 3003]
-    B[Realtime Broadcast Service]
-    W[Socket.IO Gateway]
-    D[(PostgreSQL)]
-    C -->|REST| A
-    C -->|REST| S
-    A --> D
-    S --> D
-    S --> O --> K --> R
-    R --> D
-    R -->|Status events| K
-    K -->|Status consumer| S
-    R --> B --> W
-    W <-->|Authenticated WebSocket| C
-```
-
-Clients in this diagram represent the tested Socket.IO clients and the planned React frontend. Frontend integration is not yet implemented.
-
-### 35.2 Components
-
-| Component | Responsibility |
-|---|---|
-| SecureIoAdapter | WebSocket-only transport, origin allowlist, heartbeat and message size limits |
-| SocketAuthService | RS256 JWT signature and claim verification |
-| RoomAuthorizationService | Session ownership and participant membership checks |
-| RealtimeGateway | Handshake, join/leave, expiration and disconnect handling |
-| RealtimeBroadcastService | Targeted event delivery |
-| LifecycleConsumerService | Validates and broadcasts Kafka lifecycle events |
-| ResponseConsumerService | Persists responses, publishes status and broadcasts notifications |
-
-### 35.3 Authentication and authorization
-
-The client provides an access token through Socket.IO handshake authentication. The Response Service verifies it using the Auth Service public key, issuer `live-polling-auth`, audience `live-polling-platform`, expiration, UUID subject and supported role. The private key remains with the Auth Service in normal operation.
-
-Hosts may join their own sessions. Participants may join live sessions with existing membership. ADMIN room access is not enabled. The Response Service has restricted read access to `session.sessions` (id, host_id, status) and `session.session_participants` (session_id, participant_id) for authorization.
-
-### 35.4 Rooms and events
-
-| Room | Access |
-|---|---|
-| `session:{sessionId}` | Authorized session members |
-| `host:{sessionId}` | Session owner; reserved for host-specific communication |
-| `user:{userId}` | Authenticated user's sockets |
-
-Client events `session:join` and `session:leave` accept a session identifier. Join requests validate ownership or membership. Invalid payloads and unauthorized requests are rejected.
-
-| Server event | Destination |
-|---|---|
-| session:updated | Session room |
-| session:ended | Session room |
-| poll:opened | Session room |
-| poll:closed | Session room |
-| results:updated | Session room |
-| leaderboard:updated | Session room |
-| submission:processed | Private user room |
-| submission:failed | Private user room |
-| auth:expired | Individual socket |
-
-Result and leaderboard events are invalidations, not complete aggregate data. Private notifications are not broadcast to other participants.
-
-### 35.5 Event processing sequence
-
-```mermaid
-sequenceDiagram
-    participant S as Session Service
-    participant K as Kafka
-    participant R as Response Consumer
-    participant D as PostgreSQL
-    participant W as Socket.IO Gateway
-    S->>K: Publish accepted submission
-    K->>R: Deliver event
-    R->>D: Persist response and score
-    D-->>R: Commit transaction
-    R->>K: Publish processing status
-    R->>W: Private status and aggregate invalidations
-    R->>K: Commit offset
-```
-
-Lifecycle events use the separate lifecycle consumer. Broadcast failures are logged without reversing durable response processing. Replayed events may generate duplicate notifications even when response persistence is idempotent.
-
-### 35.6 Reconnection and room lifecycle
-
-```mermaid
-flowchart TD
-    A[Connection lost] --> B[Reconnect with valid JWT]
-    B --> C[Rejoin authorized room]
-    C --> D[Fetch authoritative session state]
-    D --> E[Restore active polls]
-    E --> F[Resume notifications]
-```
-
-State recovery uses `GET /api/v1/sessions/:id/state`. Submission status recovery uses `GET /api/v1/submissions/:id/status`. Manual reconnection and state recovery have passed integration tests. Automatic React recovery and snapshot reconciliation are pending.
-
-Socket.IO removes disconnected sockets from rooms. The gateway clears token expiration timers on disconnect. Explicit leave removes session and host room membership. Automatic session-end eviction is deferred to allow final notifications for accepted responses. Clients must manage room exit and listener cleanup.
-
-### 35.7 Configuration
-
-| Variable | Development value |
-|---|---|
-| JWT_PUBLIC_KEY_PATH | keys/public.pem |
-| JWT_ISSUER | live-polling-auth |
-| JWT_AUDIENCE | live-polling-platform |
-| WS_ALLOWED_ORIGINS | http://localhost:5173 |
-| WS_PING_INTERVAL | 25000 ms |
-| WS_PING_TIMEOUT | 20000 ms |
-| WS_MAX_HTTP_BUFFER_SIZE | 100000 bytes |
-
-Production deployment requires TLS, appropriate origins, secret management and further security review.
-
-### 35.8 Verified regression evidence
-
-| Test category | Passed | Failed |
-|---|---:|---:|
-| Session Service unit tests | 131 | 0 |
-| Response Service unit tests | 20 | 0 |
-| WebSocket authentication | 7 | 0 |
-| WebSocket integration | 15 | 0 |
-| JWT expiration | 4 | 0 |
-| Reconnection | 6 | 0 |
-| **Total** | **183** | **0** |
-
-These totals combine the latest successful execution of each category, not a single uninterrupted run. Both services passed build and lint with zero warnings or errors and reported zero known production dependency vulnerabilities. Unit execution times were 5.404 seconds and 2.32 seconds respectively.
-
-Initial integration tests passed 7/15 before missing Kafka broadcast integration was corrected. Later HTTP 429 errors occurred during repeated authentication requests; successful retests followed the rate-limit reset. Temporary JWT expiry failures and an incomplete reconnection run passed on retest, but their exact causes remain unconfirmed. The final reconnection run returned exit code 0.
-
-### 35.9 Remaining work and limitations
-
-- Full result, leaderboard and analytics APIs; CSV export.
-- React frontend, automatic reconnection, event deduplication by event name and ID, and snapshot reconciliation.
-- Coalesced result notifications, dedicated realtime unit tests and room cleanup stress tests.
-- WebSocket message throttling, token revocation and multi-instance coordination.
-- Full application Docker Compose deployment and 200+ concurrent participant load testing.
-- Remaining Kafka recovery and retry exhaustion verification.
-- Mentor confirmation of the outbox and administrative permission policies.
-- Part 2 access and optimization after Part 1 acceptance.
-
-The current single-instance WebSocket implementation does not guarantee durable client delivery. PostgreSQL remains the source of truth. A clean dependency audit is not a complete security guarantee. No production-scale throughput or latency claim is made.
-
-### 35.10 Related documentation
-
-- [Realtime WebSocket Design](realtime-websocket-design.md)
-- [Kafka Integration Design](kafka-integration-design.md)
-- [Testing and Performance Report](testing-performance-report.md)
-- [AI Utilization Report](ai-utilization-report.md)
-- [AI Log](../AI_LOG.md)
+December 17, 2026
