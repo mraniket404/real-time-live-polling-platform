@@ -4,2793 +4,1361 @@
 
 - Project: Real-Time Live Polling & Feedback Platform
 - Developer: Aniket Gosavi
-- AI Tool: ChatGPT
-- Report Date: 12 December 2026
-- Current Phase: Kafka integration
-- Status: In Progress
+- Organization: Tekdi Technologies
+- Role: Full-Stack Engineering Intern
+- Report Date: 17 December 2026
+- Assignment Scope: Part 1
+- AI Tool Used: OpenAI ChatGPT
+- Level of AI Assistance: Substantial
 
 ## 2. Purpose of This Report
 
 This report documents the use of artificial intelligence
-during project development.
+throughout the development of the Real-Time Live Polling
+& Feedback Platform.
 
-It explains:
+The objectives of this report are to:
 
-- Where AI assistance was used.
-- Why AI assistance was required.
-- What suggestions and code were generated.
-- How generated outputs were evaluated.
-- What mistakes were identified.
-- How implementation results were verified.
-- Which decisions require further developer or mentor review.
+- Explain where and why AI assistance was used.
+- Document significant AI-assisted development activities.
+- Identify accepted, modified, and rejected suggestions.
+- Record implementation mistakes and corrective actions.
+- Present actual validation and performance evidence.
+- Explain architectural decisions and their trade-offs.
+- Maintain transparency regarding AI-generated work.
+- Identify remaining limitations and learning objectives.
 
-This report will be updated throughout the project.
+This report consolidates the previous phase-specific AI
+utilization reports and the chronological AI_LOG.md.
 
-## 3. AI Usage Objectives
+## 3. AI Tool and Level of Assistance
 
-AI assistance was used for:
+### 3.1 Tool Used
 
-- Understanding unfamiliar technologies.
-- Breaking down project requirements.
-- Exploring architecture alternatives.
-- Generating initial implementation drafts.
-- Understanding configuration files.
-- Investigating development errors.
-- Preparing automated test cases.
-- Structuring technical documentation.
+OpenAI ChatGPT
 
-AI-generated outputs are treated as suggestions and
-drafts rather than automatically correct solutions.
+### 3.2 Purpose of Usage
 
-## 4. AI Utilization Summary
+ChatGPT was used for:
 
-| Area | AI Assistance | Verification Status |
-| --- | --- | --- |
-| Project planning | Development roadmap | Draft prepared |
-| Requirements | Requirements and acceptance criteria | Documented |
-| Architecture | Architecture alternatives and design draft | Proposed |
-| NestJS fundamentals | Concept explanations | Developer review required |
-| Service initialization | CLI commands and setup guidance | Executed |
-| Environment configuration | Configuration code | Verified |
-| Global validation | Configuration and test code | Standalone tests passed |
-| Exception handling | Filter implementation and debugging | API tests passed |
-| Swagger | Documentation configuration | Configured |
-| Health checks | Endpoint implementation | Tests passed |
-| Jest configuration | Compatibility investigation | Tests passed |
-| Git security | Ignore rules and verification commands | Verified |
-| Documentation | Report and README drafts | Developer review required |
+- Technical concept explanations.
+- Requirements analysis.
+- Project planning.
+- System architecture design.
+- Implementation guidance.
+- Source code generation.
+- Database schema and SQL design.
+- Configuration generation.
+- Debugging and troubleshooting.
+- Automated test generation.
+- Performance analysis.
+- Security considerations.
+- Technical documentation.
 
-## 5. Detailed AI Utilization
+### 3.3 Level of AI Contribution
 
-### 5.1 Project Planning
+AI assistance was substantial throughout the project.
 
-Purpose:
+The assistance included implementation-level code,
+complete source file drafts, configuration files,
+database migrations, test scripts, terminal commands,
+and documentation.
 
-To organize the internship assignment into manageable
-development phases.
+AI contribution was not limited to conceptual guidance.
+
+AI-generated implementation is not represented as
+entirely independently authored work.
+
+## 4. AI-Assisted Development Methodology
+
+The development process generally followed these steps:
+
+1. Identify a project requirement or technical problem.
+2. Discuss possible implementation approaches.
+3. Obtain AI-generated guidance or implementation drafts.
+4. Apply relevant changes to the local project.
+5. Build and execute the application.
+6. Run functional, integration, or regression tests.
+7. Inspect actual results and terminal outputs.
+8. Investigate unexpected behavior.
+9. Correct or revert unsuitable changes.
+10. Document implementation decisions and limitations.
+
+Generated code was evaluated through local execution
+rather than assuming correctness based on AI responses.
+
+Passing tests provide evidence of tested behavior,
+but do not establish complete correctness or
+production readiness.
+
+## 5. AI Utilization by Development Phase
+
+| Phase | AI Contribution | Level of Assistance |
+|---|---|---|
+| Requirements analysis | Requirements, user stories, acceptance criteria | Substantial |
+| Architecture | Service boundaries, communication, reliability | Substantial |
+| Backend foundation | NestJS setup and configuration | Substantial |
+| Database foundation | PostgreSQL, TypeORM, migrations and constraints | Substantial |
+| Authentication | JWT, RBAC, password security and API protection | Substantial |
+| Session management | CRUD, lifecycle and membership | Substantial |
+| Poll and quiz management | Business rules, transactions and validation | Substantial |
+| Kafka integration | Outbox, consumers, retries and event processing | Substantial |
+| WebSocket integration | Authentication, rooms and notifications | Substantial |
+| Analytics | SQL aggregation, leaderboard and optimization | Substantial |
+| Frontend integration | Token renewal and backend integration | Substantial |
+| Docker deployment | Deployment configuration and troubleshooting | Substantial |
+| Performance testing | Benchmark design and optimization review | Substantial |
+| Documentation | Architecture, README and technical reports | Substantial |
+
+## 6. Significant AI Interactions
+
+The following descriptions summarize significant
+AI interactions.
+
+They are accurate prompt summaries rather than
+verbatim conversation transcripts.
+
+### 6.1 Requirements Analysis and Project Planning
+
+Prompt Summary:
+
+Analyze the internship project brief and prepare
+a structured implementation roadmap with functional
+requirements, non-functional requirements, user
+stories, and acceptance criteria.
 
 AI Contribution:
 
-- Suggested a development roadmap.
-- Divided the project into daily implementation tasks.
-- Identified dependencies between project components.
-- Suggested feature-based Git branches.
+- Suggested development phases.
+- Identified dependencies between components.
+- Prepared requirements documentation.
+- Suggested user stories and acceptance criteria.
+- Identified open architectural questions.
+- Recommended feature-based Git branches.
 
-Justification:
-
-The project includes multiple backend services, a frontend,
-database integration, event processing, real-time
-communication, and performance testing.
-
-A structured roadmap helps organize implementation.
-
-Verification:
-
-The roadmap was compared with the provided project brief.
-
-Limitations:
-
-The roadmap is a proposed development schedule.
-Actual completion depends on implementation progress,
-testing results, and mentor feedback.
-
-### 5.2 Requirements Analysis
-
-Purpose:
-
-To convert the project brief into structured functional
-and non-functional requirements.
-
-AI Contribution:
-
-- Drafted requirements documentation.
-- Suggested user stories.
-- Suggested acceptance criteria.
-- Identified assumptions and open questions.
-
-Output Files:
+Output:
 
 - docs/requirements.md
 - docs/user-stories.md
+- Initial development roadmap.
 
-Verification:
+Validation:
 
-The documentation was committed through a dedicated
-requirements analysis pull request.
+Requirements documentation was prepared with reference
+to the provided assignment brief.
 
 A merged pull request does not independently establish
 mentor approval of every requirement or assumption.
 
-### 5.3 System Architecture
+### 6.2 System Architecture
 
-Purpose:
+Prompt Summary:
 
-To explore an architecture suitable for real-time
-polling and concurrent response processing.
+Design an architecture capable of handling concurrent
+poll submissions, asynchronous processing, duplicate
+prevention, and real-time result delivery.
 
 AI Contribution:
 
-- Compared monolithic and service-oriented architectures.
-- Suggested three independently runnable backend services.
-- Proposed PostgreSQL schema separation.
-- Suggested REST and Kafka communication patterns.
-- Proposed WebSocket-based real-time communication.
-- Suggested idempotency and concurrency strategies.
-- Drafted architecture documentation.
+- Proposed three independently runnable backend services.
+- Suggested PostgreSQL schema ownership boundaries.
+- Compared monolithic and service-oriented approaches.
+- Proposed REST and Kafka communication.
+- Suggested asynchronous response processing.
+- Proposed the Transactional Outbox Pattern.
+- Suggested consumer idempotency.
+- Compared WebSocket and SSE approaches.
 
-Output File:
+Selected Architecture:
 
-- docs/architecture.md
-
-Proposed Services:
-
-- Auth Service
-- Session Service
-- Response Service
+- Auth Service.
+- Session Service.
+- Response Service.
+- PostgreSQL.
+- Kafka.
+- React.
+- Socket.IO.
 
 Justification:
 
-Service separation supports independent responsibilities
-and event-driven response processing.
+The architecture separates authentication, session
+management, and response processing responsibilities.
 
-Important Design Decision:
+The separation supports asynchronous processing
+and clearer service boundaries.
 
-The Transactional Outbox Pattern was proposed to improve
-response acceptance reliability during Kafka outages.
+Trade-offs:
 
-This approach requires mentor confirmation because the
-assignment specifies Kafka-based response ingestion.
+- Additional deployment complexity.
+- Cross-service dependency management.
+- Eventual consistency.
+- Shared PostgreSQL infrastructure dependency.
+- More complex debugging and integration testing.
 
-Current Status:
+### 6.3 NestJS Backend Foundation
 
-The architecture remains a proposed design.
-Database, Kafka, and reliability mechanisms have not
-yet been implemented or validated.
+Prompt Summary:
 
-### 5.4 NestJS Backend Foundation
-
-Purpose:
-
-To establish three independently runnable NestJS services.
-
-AI Contribution:
-
-- Explained NestJS modules, controllers, and services.
-- Explained dependency injection.
-- Suggested NestJS CLI initialization commands.
-- Provided environment configuration examples.
-- Generated initial application configuration code.
-
-Developer Actions:
-
-- Executed service initialization commands.
-- Installed required dependencies.
-- Configured local environment files.
-- Started backend services.
-- Executed HTTP requests and automated tests.
-
-Verification:
-
-The three backend services were initialized and
-basic HTTP responses were verified.
-
-### 5.5 Global Validation
-
-Purpose:
-
-To establish consistent request validation behavior.
+Implement a consistent NestJS foundation for the
+three backend services with validation, configuration,
+exception handling, Swagger, and health checks.
 
 AI Contribution:
 
-Suggested the following ValidationPipe configuration:
+- NestJS service initialization.
+- Environment configuration.
+- Shared application configuration.
+- Global ValidationPipe implementation.
+- Structured exception filters.
+- Swagger documentation.
+- Health check endpoints.
+- Jest and Supertest test configuration.
 
-```typescript
-new ValidationPipe({
-  whitelist: true,
-  forbidNonWhitelisted: true,
-  transform: true,
-});
-```
+Validation:
 
-Justification:
+- Services initialized and executed locally.
+- Versioned API responses inspected.
+- Automated foundation tests executed.
+- Environment file protection reviewed.
 
-- Restrict unexpected request properties.
-- Reject non-whitelisted properties.
-- Transform input into DTO instances.
+Observed foundation results:
 
-AI also generated standalone validation tests.
+- Unit tests: 15/15 passed.
+- E2E tests: 12/12 passed.
 
-Verification:
+### 6.4 PostgreSQL Database Foundation
 
-Four validation tests passed independently in each
-backend service.
+Prompt Summary:
 
-Total Validation Tests Passed: 12
-
-Limitations:
-
-The current tests verify standalone ValidationPipe
-behavior using a test-only DTO.
-
-HTTP-level validation and final authentication DTO
-testing remain pending.
-
-### 5.6 Global Exception Handling
-
-Purpose:
-
-To provide consistent API error responses.
+Design and implement a secure PostgreSQL database
+foundation for three NestJS services using TypeORM,
+migrations, constraints, indexes, and separate roles.
 
 AI Contribution:
 
-Generated an initial HttpExceptionFilter implementation
-with the following response fields:
-
-- statusCode
-- errorCode
-- message
-- timestamp
-- path
-- requestId
-
-The implementation also avoids exposing internal server
-error details in client responses.
-
-Verification:
-
-Structured API 404 responses were verified using
-manual HTTP requests and automated E2E tests.
-
-Limitations:
-
-Unmatched routes outside the configured API prefix
-currently return the default Express HTML response.
-
-### 5.7 Swagger Documentation
-
-Purpose:
-
-To provide interactive API documentation.
-
-AI Contribution:
-
-- Suggested Swagger package installation.
-- Generated DocumentBuilder configuration.
-- Suggested service-specific API titles.
-- Configured bearer authentication documentation.
-
-Current Swagger URLs:
-
-- Auth Service: http://localhost:3001/docs
-- Session Service: http://localhost:3002/docs
-- Response Service: http://localhost:3003/docs
-
-Limitations:
-
-Bearer authentication documentation does not mean
-JWT authentication has already been implemented.
-
-Business endpoint documentation will be added
-during subsequent development phases.
-
-### 5.8 Health Check Implementation
-
-Purpose:
-
-To establish basic service health endpoints.
-
-AI Contribution:
-
-- Suggested NestJS Terminus.
-- Generated health module and controller examples.
-- Suggested liveness and readiness endpoints.
-- Generated corresponding E2E tests.
-
-Verification:
-
-All six health endpoint tests passed across
-the three backend services.
-
-Limitations:
-
-Readiness checks do not yet verify PostgreSQL,
-Kafka, or other external dependencies.
-
-### 5.9 Automated Testing
-
-Purpose:
-
-To establish repeatable foundation verification.
-
-AI Contribution:
-
-- Generated unit test examples.
-- Generated E2E test cases.
-- Suggested shared application configuration.
-- Assisted with Jest compatibility investigation.
-- Suggested debugging commands.
-
-Verification:
-
-| Service | Unit Tests | E2E Tests | Total Passed |
-| --- | --- | --- | --- |
-| Auth Service | 5 | 4 | 9 |
-| Session Service | 5 | 4 | 9 |
-| Response Service | 5 | 4 | 9 |
-| Total | 15 | 12 | 27 |
-
-All 27 tests passed during the recorded test runs.
-
-These results cover foundation functionality only.
-
-## 6. AI Mistakes and Debugging
-
-### 6.1 Incorrect API Test URL
-
-AI-Generated Suggestion:
-
-The initial E2E test requested:
-
-```text
-GET /not-found
-```
-
-The test expected a structured JSON response.
-
-Observed Result:
-
-The request returned an Express HTML 404 response.
-
-Impact:
-
-Three E2E tests failed across the backend services.
-
-Investigation:
-
-- Inspected HTTP response headers.
-- Inspected raw response content.
-- Tested a registered controller exception.
-- Compared prefixed and non-prefixed runtime URLs.
-
-Actual Findings:
-
-| Endpoint | Result |
-| --- | --- |
-| /not-found | HTML 404 |
-| /api/v1/not-found | JSON 404 |
-
-Correction:
-
-The E2E test was updated to use:
-
-```text
-GET /api/v1/not-found
-```
-
-No production exception filter changes were required.
-
-Verification:
-
-All three corrected API error tests passed.
-
-Learning Point:
-
-AI-generated tests must be checked against the actual
-application routing configuration.
-
-A failing test does not automatically indicate that
-production implementation is incorrect.
-
-### 6.2 Node.js Upgrade Did Not Resolve Jest Error
-
-Observed Error:
-
-```text
-Must use import to load ES Module
-```
-
-AI Suggestion:
-
-Upgrade Node.js to improve compatibility with
-the installed framework and dependencies.
-
-Observed Result:
-
-The Node.js upgrade alone did not resolve the
-Jest module-loading error.
-
-Further Investigation:
-
-- Checked installed dependency versions.
-- Verified native Node.js module loading.
-- Inspected Jest configuration.
-- Tested experimental VM module support.
-
-Successful Configuration:
-
-```bash
-node --experimental-vm-modules ./node_modules/jest/bin/jest.js
-```
-
-Verification:
-
-Unit and E2E tests successfully executed across
-all three services.
-
-Learning Point:
-
-Runtime compatibility and test-runner compatibility
-must be investigated separately.
-
-Limitation:
-
-The experimental VM modules warning remains.
-
-### 6.3 TypeScript Root Directory Configuration
-
-Observed Error:
-
-```text
-TS5011
-```
-
-Impact:
-
-Test compilation failed.
-
-AI Contribution:
-
-Suggested explicit rootDir configuration in
-TypeScript configuration files.
-
-Resolution:
-
-- Configured rootDir in tsconfig.json.
-- Configured the build root directory in
-  tsconfig.build.json.
-
-Verification:
-
-Automated tests compiled successfully.
-Earlier production builds also completed successfully.
-
-Learning Point:
-
-Development, testing, and production build
-configurations may require different source boundaries.
-
-### 6.4 Missing Git Ignore Configuration
-
-Observed Issue:
-
-The root .gitignore file was empty.
-
-Impact:
-
-Local environment files were not protected by
-Git ignore rules.
-
-AI Contribution:
-
-Suggested ignore rules and Git verification commands.
-
-Developer Actions:
-
-- Checked environment file existence.
-- Checked Git tracking status.
-- Inspected ignore configuration.
-- Updated the root .gitignore.
-- Verified effective ignore rules.
-
-Verification:
-
-All three service .env files were ignored.
-
-No nested .env files were found in the Git index.
-
-The .env.example files remained available for tracking.
-
-Learning Point:
-
-Security configuration must be verified through actual
-Git commands rather than assumed from documentation.
-
-## 7. AI Output Validation Process
-
-The validation process used during development includes:
-
-1. Reviewing the suggested implementation.
-2. Applying changes to the local development environment.
-3. Executing the relevant commands.
-4. Inspecting actual terminal output.
-5. Investigating errors and unexpected behavior.
-6. Updating the implementation or test configuration.
-7. Re-running automated tests.
-8. Recording verified results.
-
-Passing tests provide evidence for the tested behavior.
-They do not establish complete correctness or security.
-
-## 8. Accepted, Modified, and Deferred Suggestions
-
-| Suggestion | Decision | Reason |
-| --- | --- | --- |
-| Three backend services | Adopted for foundation | Matches assignment requirement |
-| Shared configureApp function | Adopted | Consistent runtime and test configuration |
-| Global ValidationPipe | Adopted | Consistent input validation |
-| Structured exception filter | Adopted | Consistent versioned API errors |
-| Swagger integration | Adopted | API documentation |
-| Terminus health endpoints | Adopted | Basic service health verification |
-| Initial non-prefixed 404 test | Modified | Did not match API namespace behavior |
-| Node.js upgrade as Jest fix | Insufficient alone | Error remained after upgrade |
-| Experimental VM modules | Adopted | Verified Jest compatibility |
-| Transactional Outbox Pattern | Pending | Requires mentor confirmation |
-| Redis integration | Deferred | Requires performance justification |
-| Additional unmatched route middleware | Not implemented | Current API tests pass without it |
-
-## 9. Responsible AI Usage Guidelines
-
-The following guidelines apply throughout development:
-
-- Do not blindly accept generated code.
-- Understand implementation behavior before submission.
-- Validate important suggestions using actual execution.
-- Do not fabricate test results or performance metrics.
-- Do not expose credentials or private keys to AI tools.
-- Record significant AI assistance in AI_LOG.md.
-- Record incorrect suggestions and their corrections.
-- Seek mentor confirmation for ambiguous requirements.
-- Use official documentation for important technical
-  decisions.
-- Avoid unnecessary architectural complexity.
-- Be prepared to explain and modify implemented code.
-
-These guidelines represent the intended development
-process and must be followed in subsequent phases.
-
-## 10. Developer Understanding and Reflection
-
-The developer should independently complete this section
-after reviewing the implementation.
-
-### 10.1 Concepts Understood
-
-Developer reflection: Pending.
-
-Topics to review:
-
-- NestJS dependency injection.
-- Modules, controllers, and services.
-- Environment-based configuration.
-- Global validation.
-- Exception filters.
-- API versioning.
-- Unit and E2E testing.
-- Git ignore rules.
-
-### 10.2 Tasks That Could Be Completed Without AI
-
-Developer reflection: Pending.
-
-Describe which tasks can now be implemented
-independently without AI assistance.
-
-### 10.3 Tasks That Required AI Assistance
-
-Developer reflection: Pending.
-
-Describe which concepts or implementation tasks
-required additional assistance and why.
-
-### 10.4 Independent Implementation Exercise
-
-Developer verification: Pending.
-
-Suggested exercise:
-
-- Create a small NestJS endpoint independently.
-- Define and validate a DTO.
-- Handle an invalid request.
-- Write an automated test.
-- Explain the complete request lifecycle.
-
-### 10.5 Lessons Learned
-
-Developer reflection: Pending.
-
-Record personal learning outcomes based on actual
-development and debugging experience.
-
-## 11. AI Usage in Future Development
-
-AI assistance may be used for:
-
-- Understanding PostgreSQL and TypeORM.
-- Reviewing database schema alternatives.
-- Understanding JWT authentication.
-- Exploring Kafka producer and consumer behavior.
-- Reviewing concurrency and idempotency strategies.
-- Understanding WebSocket communication.
-- Investigating test failures.
-- Reviewing performance measurements.
-
-The developer should first attempt to understand
-requirements and design implementation approaches
-independently.
-
-Significant AI assistance must be documented.
-
-## 12. Part 2 AI Utilization
-
-Part 2 involves auditing and optimizing the assigned
-production application.
-
-Current Status: Not Started.
-
-AI usage in Part 2 will be documented after access
-to the assigned application is provided.
-
-Production source code and confidential information
-must not be shared with external AI tools unless
-explicitly permitted by company policy.
-
-## 13. Current Limitations
-
-- The architecture has not been fully implemented.
-- Mentor confirmation of selected design decisions
-  is pending.
-- Business functionality testing is pending.
-- Database and Kafka integration are pending.
-- Performance and reliability testing are pending.
-- Independent developer reflections are pending.
-- Final foundation build and audit verification
-  remains pending confirmation.
-
-## 14. Conclusion
-
-AI assistance has been used extensively during
-project planning, architecture drafting, backend
-foundation implementation, testing, debugging,
-and documentation.
-
-Generated suggestions were evaluated through
-development commands, HTTP requests, and automated
-tests where applicable.
-
-The recorded foundation tests passed successfully.
-
-Incorrect or insufficient AI suggestions were
-identified and corrected during development.
-
-The remaining project phases require further
-implementation, independent developer understanding,
-mentor feedback, and actual technical verification.
-
-This report will be maintained throughout the
-internship assignment.
-
-## 15. Detailed AI Usage Log
-
-Refer to the following file for individual AI
-interaction records:
-
-[AI_LOG.md](../AI_LOG.md)
-
-
-# Day 3 – AI Utilization and Justification Report
-
-**Date:** December 10, 2026
-
-**Project:** Real-Time Live Polling & Feedback Platform
-
-**Phase:** PostgreSQL Database Foundation
-
-**Developer:** Aniket Gosavi
-
-**AI Tool:** OpenAI ChatGPT
-
-**Branch:** `feat/database-foundation`
-
-## 1. Objective
-
-The objective of this phase was to establish a structured, secure, testable, and reproducible PostgreSQL database foundation for the three backend services.
-
-AI was used for technical guidance, implementation assistance, code generation, troubleshooting, test preparation, and documentation.
-
-AI-generated outputs were not treated as automatically correct. Implementation results were evaluated through local execution and database verification.
-
-## 2. Areas of AI Utilization
-
-| Area | Purpose of AI Assistance | Validation Method |
-|---|---|---|
-| PostgreSQL configuration | Docker Compose configuration | Container health and database connectivity |
-| Database architecture | Schema ownership and relationships | PostgreSQL catalogue inspection |
-| TypeORM configuration | Database connection and entity configuration | Backend builds and integration tests |
-| Database entities | Column definitions and relationships | Migration execution and schema inspection |
-| Constraints | Data integrity and duplicate prevention | SQL constraint tests |
-| Indexes | Query performance considerations | EXPLAIN ANALYZE |
-| Migrations | Schema version management | Migration execution and catalogue verification |
-| Seed scripts | Reproducible development fixtures | Record counts and integrity checks |
-| Concurrency | Duplicate submission prevention | Concurrent SQL insert tests |
-| Database permissions | Least-privilege service access | Role and permission tests |
-| Integration testing | Backend and database connectivity | Jest and Supertest |
-| Troubleshooting | Development environment issues | Command execution and output inspection |
-| Documentation | Technical report preparation | Comparison with implementation evidence |
-
-## 3. Level of AI Assistance
-
-AI assistance during this phase was substantial.
-
-ChatGPT provided implementation examples, complete code drafts, PowerShell commands, SQL scripts, TypeORM entity definitions, migration guidance, automated test scripts, and documentation drafts.
-
-The developer executed commands in the local development environment, provided terminal outputs, and participated in troubleshooting.
-
-The generated implementation must continue to be reviewed and understood by the developer before final submission.
-
-AI-generated implementation is not represented as independently authored work.
-
-## 4. Significant AI-Assisted Activities
-
-The following prompt descriptions are summaries of the interactions rather than verbatim transcripts.
-
-### Activity 1: Database Architecture
-
-**Prompt summary:** Design the PostgreSQL database foundation for three independently runnable backend services.
-
-**AI output:**
-
-- Shared PostgreSQL database with separate service-owned schemas.
-- Entity and relationship definitions.
-- Database roles and permission boundaries.
-- Primary keys, foreign keys, unique constraints, and check constraints.
-
-**Design rationale:**
-
-Separate schemas provide logical ownership boundaries while maintaining relational integrity through PostgreSQL constraints.
-
-**Validation:**
-
-Schema ownership, role permissions, table relationships, and database constraints were inspected and tested.
-
-**Limitation:**
-
-A shared PostgreSQL instance introduces infrastructure coupling between services.
-
-### Activity 2: TypeORM Integration
-
-**Prompt summary:** Configure TypeORM database connectivity for all three NestJS services.
-
-**AI output:**
-
-- Environment-based database configuration.
-- TypeORM asynchronous module initialization.
-- Entity registration.
-- Database readiness checks.
-- Explicit migration configuration.
-
-**Validation:**
-
-All three services successfully built and connected to the expected database using their assigned database roles.
-
-The database integration E2E tests passed.
-
-### Activity 3: Database Constraints and Indexes
-
-**Prompt summary:** Implement and verify relational integrity, duplicate prevention, and indexes.
-
-**AI output:**
-
-- Foreign key relationships.
-- Unique constraints for event identifiers and participant responses.
-- Check constraints.
-- Query-oriented indexes.
-- SQL verification scripts.
-
-**Validation:**
-
-Database tests confirmed constraint enforcement and the presence of 18 business-table indexes.
-
-Fourteen representative SQL query execution plans were examined.
-
-**Limitation:**
-
-The initial query analysis used a small seeded dataset. Production-scale performance has not yet been established.
-
-### Activity 4: Seed Data Generation
-
-**Prompt summary:** Prepare deterministic development and testing data for users, sessions, polls, options, memberships, and responses.
-
-**AI output:**
-
-- Fixed UUID-based seed records.
-- Transactional seed scripts.
-- Environment safety checks.
-- Seed integrity verification.
-- Repeated seed execution verification script.
-
-**Validation:**
-
-A total of 112 seed records across seven business tables were verified.
-
-All ten seed integrity checks passed.
-
-**Limitation:**
-
-The separate repeated-execution fingerprint test has been prepared, but its execution results remain pending confirmation.
-
-### Activity 5: Database Concurrency Testing
-
-**Prompt summary:** Verify that simultaneous insert attempts cannot create duplicate participant responses.
-
-**AI output:**
-
-- Concurrent PowerShell jobs.
-- Independent PostgreSQL connections.
-- SQL conflict handling.
-- Duplicate detection and cleanup procedures.
-
-**Validation:**
-
-| Metric | Observed Result |
-|---|---:|
-| Concurrent insert attempts | 24 |
-| Successful inserts | 6 |
-| Duplicate inserts prevented | 18 |
-| Unexpected errors | 0 |
-
-Temporary test records were removed, and seed integrity was verified again.
-
-**Limitation:**
-
-These tests validate database-level concurrency behaviour. They do not yet validate Kafka event processing or concurrent HTTP submission APIs.
-
-### Activity 6: Backend Integration Testing
-
-**Prompt summary:** Prepare integration tests for all three backend services using an isolated PostgreSQL database.
-
-**AI output:**
-
-- Jest and Supertest test suites.
-- Database connection verification.
-- Service role verification.
-- Entity registration checks.
-- Liveness and readiness endpoint tests.
-- Structured error-response tests.
-
-**Validation:**
-
-All 24 E2E integration tests passed.
-
-All 15 unit tests also passed.
-
-### Activity 7: Consolidated Verification
-
-**Prompt summary:** Execute remaining service verification tasks together to reduce manual execution time.
-
-**AI output:**
-
-A consolidated PowerShell procedure covering builds, unit tests, linting, production dependency audits, E2E tests, seed integrity, and Git whitespace validation.
-
-**Validation:**
-
-The remaining consolidated verification completed in 68.11 seconds.
-
-All application tests passed. Git whitespace verification identified two documentation formatting issues.
-
-## 5. AI Mistakes and Corrections
-
-### Issue 1: Reserved PostgreSQL Identifier
-
-An earlier AI-assisted database role configuration used `session_user` as a role name.
-
-PostgreSQL treats `SESSION_USER` as a special SQL identifier. This caused role creation problems and an unintended role resolution during a grant operation.
-
-**Correction:**
-
-The service role was renamed to `session_service_user`.
-
-Role creation, schema ownership, and database access were subsequently verified.
-
-**Learning point:**
-
-Generated SQL identifiers must be checked against database-specific syntax and reserved identifiers.
-
-### Issue 2: Incorrect Working Directory Handling
-
-An earlier command loop used relative service paths in a way that resulted in repeated execution against the Response Service instead of independently verifying all three services.
-
-**Correction:**
-
-Absolute service paths and explicit directory handling were introduced.
-
-Subsequent builds and integration tests verified each service independently.
-
-**Learning point:**
-
-Automation scripts must validate their execution context rather than assume the current working directory.
-
-### Issue 3: Documentation Whitespace
-
-AI-assisted documentation contained trailing whitespace.
-
-Git whitespace validation detected the issue in `docs/architecture.md`.
-
-**Correction procedure:**
-
-A PowerShell whitespace cleanup procedure was provided.
-
-Final verification of the correction remains pending confirmation.
-
-**Learning point:**
-
-Generated documentation should undergo repository formatting checks before committing.
-
-### Issue 4: Verification Script Availability
-
-An attempted verification command failed because the referenced PowerShell script was not present at the expected location.
-
-The complete script and file creation instructions were subsequently provided.
-
-The exact reason for the missing file was not established.
-
-**Learning point:**
-
-Required script paths should be verified before execution.
-
-## 6. Alternative Approaches Considered
-
-| Decision | Alternative | Rationale for Selected Approach |
-|---|---|---|
-| Separate PostgreSQL schemas | Independent databases | Simpler local infrastructure and relational integrity |
-| Explicit migrations | Automatic schema synchronization | Reviewable and reproducible schema changes |
-| Database unique constraints | Application-only duplicate checks | Stronger protection against concurrent inserts |
-| Query-based aggregation | Precomputed aggregates | Lower initial implementation complexity |
-| Sequential testing | Parallel testing | Reduced resource contention on the development machine |
-| Isolated test database | Testing against development data | Protection of development records |
-
-These decisions should be reassessed when application requirements, mentor feedback, and performance measurements justify changes.
-
-## 7. Responsible AI Usage
-
-The following practices guide AI-assisted development:
-
-- Generated code must be reviewed before final submission.
-- Implementation decisions must be explainable without AI assistance.
-- Test results must be based on actual execution.
-- Credentials and production secrets must not be committed.
-- AI-generated suggestions must be validated against project requirements.
-- Known errors and limitations must be documented.
-- Unverified functionality must not be represented as completed.
-- Significant AI interactions must be recorded in `AI_LOG.md`.
-
-## 8. Verified Results
-
-| Verification Category | Result |
-|---|---|
-| Database verification tests and groups | 63/63 passed |
-| Backend unit tests | 15/15 passed |
-| Backend E2E integration tests | 24/24 passed |
-| Additional seed integrity checks | 10/10 passed |
-| Backend builds | 3/3 passed |
-| Lint errors | 0 |
-| Lint warnings | 0 |
-| Reported production dependency vulnerabilities | 0 |
-
-These results establish the verified state of the current database and backend foundation.
-
-## 9. Pending Validation
-
-The following AI-assisted outputs require additional execution evidence:
-
-- Complete migration rollback and reapplication verification.
-- Repeated seed execution and fingerprint comparison.
-- Synthetic 100,000-record index benchmark.
-- Final Git whitespace and secret protection checks.
-- Development dependency vulnerability review.
-- Independent developer review of generated implementation.
-
-Application-level Kafka processing, authentication workflows, real-time communication, and load testing remain outside the completed database foundation verification.
-
-## 10. Developer Learning and Self-Assessment
-
-The technical concepts covered during this phase include:
-
-- PostgreSQL schema ownership.
-- Relational database normalization.
+- Database schema design.
+- Entity definitions.
 - Primary and foreign keys.
 - Unique and check constraints.
-- Database transactions.
-- Database-level concurrency control.
-- TypeORM entities and migrations.
-- Database indexing and execution plans.
+- Database indexes.
+- TypeORM configuration.
+- Migration scripts.
+- Deterministic seed data.
+- Database permission configuration.
+- Concurrency verification scripts.
+
+Engineering Decisions:
+
+- Shared PostgreSQL instance with separate schemas.
+- Explicit migrations instead of automatic synchronization.
+- Database constraints instead of application-only
+  duplicate prevention.
 - Least-privilege database access.
-- Seed idempotency.
-- Unit and integration testing.
+- Separate development and testing environments.
+
+Observed Results:
+
+- Database verification tests and groups: 63/63 passed.
+- Additional seed integrity checks: 10/10 passed.
+- Backend unit tests: 15/15 passed.
+- Backend E2E tests: 24/24 passed.
+- Backend builds: 3/3 passed.
+
+Concurrent database insert verification:
+
+- Total insert attempts: 24.
+- Successful inserts: 6.
+- Duplicate inserts prevented: 18.
+- Unexpected errors: 0.
 
-The developer should complete the following personal assessment before final submission:
+These results establish duplicate prevention under
+the tested database conditions, not unlimited
+concurrency guarantees.
+
+### 6.5 Authentication and Authorization
+
+Prompt Summary:
+
+Implement secure user registration, login, JWT
+authentication, role-based access control, and
+protected API endpoints.
+
+AI Contribution:
+
+- Authentication module architecture.
+- Registration and login DTOs.
+- Password hashing implementation.
+- RS256 JWT generation and verification.
+- Authentication guards.
+- Role-based authorization guards.
+- Protected profile endpoint.
+- Rate limiting.
+- Helmet and CORS configuration.
+- Authentication test scripts.
+
+Engineering Decisions:
+
+- bcrypt password hashing.
+- RS256 access tokens.
+- Access token lifetime of 900 seconds.
+- Public-key verification in downstream services.
+- Database-backed duplicate account prevention.
+- Role-based and resource-level authorization.
+- Existing Oxlint tooling retained.
+
+Observed Authentication Results:
+
+- Unit tests: 83/83 passed.
+- E2E tests: 120/120 passed.
+- Combined automated tests: 203 passed.
+- Manual registration checks: 12/12 passed.
+- Manual login checks: 12/12 passed.
+- Manual JWT guard checks: 8/8 passed.
+- Manual security checks: 14/14 passed.
+
+These are historical authentication-phase results
+recorded before the later refresh token changes.
+
+### 6.6 Session Management
+
+Prompt Summary:
+
+Implement session creation, management, lifecycle
+transitions, participant joining, authorization,
+and session state recovery.
+
+AI Contribution:
+
+- Session controllers and services.
+- Session DTOs.
+- Secure join code generation.
+- Session lifecycle rules.
+- Host ownership validation.
+- Participant membership management.
+- Pessimistic database locking.
+- Idempotent participant joining.
+- Session state snapshots.
+- Search, filtering and pagination.
+- Functional regression test scripts.
+
+Engineering Decisions:
+
+- Verify JWTs locally using the Auth Service public key.
+- Protect conflicting lifecycle operations using
+  database transactions and locking.
+- Enforce membership uniqueness at database level.
+- Return participant-specific response data.
+- Use REST snapshots for initial state recovery.
+
+Observed Results:
+
+- Unit tests: 9/9 passed.
+- Session CRUD: 20/20 passed.
+- Session lifecycle: 18/18 passed.
+- Participant joining: 18/18 passed.
+- Swagger verification: 20/20 passed.
+
+### 6.7 Poll and Quiz Management
+
+Prompt Summary:
 
-- Concepts that can be explained independently: [To be completed by developer]
-- Components that can be implemented without AI: [To be completed by developer]
-- AI-generated code independently reviewed: [To be completed by developer]
-- Areas requiring additional practice: [To be completed by developer]
-- Implementation decisions personally evaluated or modified: [To be completed by developer]
+Implement poll and quiz configuration, CRUD operations,
+lifecycle transitions, concurrency protection, and
+paginated poll retrieval.
 
-This section is intentionally left for the developer's own assessment rather than generating unsupported claims of independent understanding.
+AI Contribution:
 
-## 11. Conclusion
+- Poll configuration DTOs.
+- Poll-specific business validation.
+- Quiz scoring configuration.
+- Transactional poll and option creation.
+- Poll lifecycle management.
+- Host and participant response mapping.
+- Batch retrieval of poll options.
+- Pagination and filtering.
+- Concurrent operation test scripts.
 
-AI provided substantial implementation and troubleshooting assistance during the database foundation phase.
+Engineering Decisions:
 
-Local execution and testing provided evidence for the verified implementation behaviour.
+- Represent quiz behavior using an isQuiz property.
+- Reuse existing choice-based poll structures.
+- Lock the session before locking the poll.
+- Persist poll and option changes transactionally.
+- Use batch retrieval to avoid N+1 queries.
+- Use REPEATABLE READ where consistent related
+  reads are required.
+- Prevent participant access to correct-answer metadata.
 
-The developer remains responsible for understanding the generated code, evaluating architectural decisions, addressing outstanding limitations, and demonstrating the implementation independently during the final technical evaluation.
+Observed Validation:
 
-# Day 4 — Authentication and Authorization: AI Utilization and Justification
+- Initial poll creation: 27/30 passed.
+- Initial poll retrieval: 22/22 passed.
+- Five concurrent poll creation requests completed
+  with distinct poll positions.
 
-## 1. AI Tool Used
+An additional 32-case successful execution was
+recorded, but the exact suite requires confirmation.
 
-- Tool: ChatGPT
-- Implementation area: Authentication and Authorization
-- Purpose: Technical guidance, implementation assistance, debugging, automated test development, security analysis, and documentation.
+An explicit null validation defect was identified
+and corrected. Final successful regression evidence
+for that specific correction remains unconfirmed
+in the supplied records.
 
-AI provided substantial assistance in preparing implementation code, configuration, test cases, debugging recommendations, and technical documentation.
+### 6.8 Kafka and Asynchronous Response Processing
 
-The generated suggestions were applied and tested in the local development environment. Successful test execution provides evidence of tested behavior but does not independently establish complete correctness or security.
+Prompt Summary:
 
-## 2. Areas of AI Assistance
+Implement reliable asynchronous response processing
+using Kafka, transactional persistence, duplicate
+prevention, retry policies, and scoring.
 
-| Area | AI Contribution | Validation Method |
-|---|---|---|
-| Authentication architecture | Suggested JWT-based authentication and RS256 signing | Architecture review and JWT tests |
-| Registration | Suggested DTOs, service logic, and duplicate email handling | HTTP and E2E tests |
-| Password security | Suggested bcrypt hashing and byte-length validation | Password security tests |
-| Login | Suggested credential verification and generic authentication errors | Login unit and E2E tests |
-| JWT authentication | Generated configuration, strategy, and guard implementations | JWT security and profile tests |
-| Authorization | Suggested Roles decorator and RolesGuard | RBAC E2E tests |
-| Rate limiting | Suggested named throttler configuration | HTTP security and E2E tests |
-| Database concurrency | Suggested concurrent registration test scenarios | Concurrent HTTP tests |
-| API documentation | Generated Swagger decorators and contract tests | OpenAPI E2E tests |
-| Technical documentation | Assisted with architecture, README, and testing reports | Local review required |
+AI Contribution:
 
-## 3. Significant AI-Assisted Requests
+- Kafka producer and consumer configuration.
+- Event structure and validation.
+- Topic and partition-key design.
+- Transactional Outbox Pattern.
+- Submission reservation logic.
+- Consumer idempotency.
+- Manual offset management.
+- Retry strategies.
+- Response persistence and scoring.
+- Lifecycle event integration.
+- Kafka integration test scripts.
 
-The following entries summarize the implementation requests rather than reproducing exact historical prompts.
+#### Transactional Outbox Pattern
 
-| ID | Request Summary | AI Output |
-|---|---|---|
-| AUTH-AI-01 | Design the authentication module | Authentication architecture and implementation plan |
-| AUTH-AI-02 | Implement registration and password security | DTOs, user service, registration logic, and validation |
-| AUTH-AI-03 | Implement secure login | Credential verification and safe user response mapping |
-| AUTH-AI-04 | Implement RS256 JWT authentication | RSA key generation, JWT configuration, and authentication guards |
-| AUTH-AI-05 | Implement role-based authorization | Role metadata decorator and authorization guard |
-| AUTH-AI-06 | Implement authenticated profile retrieval | Protected endpoint and account-state verification |
-| AUTH-AI-07 | Implement API security | Helmet, CORS, and rate limiting configuration |
-| AUTH-AI-08 | Prepare automated authentication tests | Unit tests, E2E tests, and concurrency scenarios |
-| AUTH-AI-09 | Debug implementation and testing errors | Corrective changes and verification commands |
-| AUTH-AI-10 | Prepare technical documentation | Authentication design, architecture updates, README, and testing reports |
+The traditional approach of separately updating
+the database and publishing a Kafka event can
+introduce inconsistent states when one operation
+succeeds and the other fails.
 
-## 4. Technical Decisions and Justification
+The outbox approach stores the relevant database
+changes and an outgoing event within a transaction.
 
-### 4.1 RS256 Instead of HS256
+A separate publishing mechanism delivers pending
+outbox events to Kafka.
 
-AI suggested asymmetric JWT signing because the project contains independently runnable services.
+Benefits:
 
-RS256 allows the Authentication Service to retain the private signing key while other services can verify tokens using the public key.
+- Reduces the risk of losing accepted submissions.
+- Supports recovery from temporary Kafka unavailability.
+- Avoids relying exclusively on an immediate broker
+  acknowledgement.
 
-This reduces the need to distribute signing credentials across services.
+Trade-offs:
 
-Cross-service verification remains pending implementation.
+- Additional database writes.
+- Outbox publishing and cleanup complexity.
+- Potential duplicate event delivery.
+- Eventual consistency.
+- Additional monitoring requirements.
 
-### 4.2 bcrypt Password Hashing
+The use of outbox-based acceptance before Kafka
+broker acknowledgement remains subject to mentor
+confirmation against the assignment's ingestion
+requirements.
 
-AI suggested bcrypt with a cost factor of 12.
+#### Kafka Idempotency
 
-The implementation uses salted password hashing rather than reversible encryption or plaintext password storage.
+Kafka messages may be delivered more than once.
 
-The cost factor is an initial configuration. Its suitability under realistic authentication workloads requires benchmarking.
+Database constraints and idempotent processing logic
+were introduced to prevent duplicate durable effects
+when events are retried or replayed.
 
-### 4.3 Database-Level Duplicate Protection
+Manual offset management was used to coordinate
+message acknowledgement with processing outcomes.
 
-AI identified the possibility of concurrent requests passing the initial email availability check.
+This does not constitute a claim of universal
+exactly-once delivery across the entire system.
 
-The PostgreSQL unique email constraint provides the final duplicate registration protection.
+Observed Results:
 
-Application-level checks improve error handling but do not replace database constraints.
+- Kafka smoke checks: 5/5 passed.
+- Session Service unit tests: 131/131 passed.
+- Response Service unit tests: 20/20 passed.
+- Kafka integration scenarios: 22/22 passed.
 
-Concurrent registration behavior was included in the E2E testing suite.
+Complete retry-exhaustion, failure-recovery and
+lifecycle ordering evidence remains incomplete.
 
-### 4.4 Public Registration Role Restriction
+### 6.9 Real-Time WebSocket Integration
 
-Public registration assigns the PARTICIPANT role.
+Prompt Summary:
 
-Accepting unrestricted role values from clients would create a privilege escalation risk.
+Implement secure real-time communication between
+hosts and participants using Socket.IO and the
+existing Kafka-based backend.
 
-Host provisioning and Admin-specific permissions remain subject to requirement confirmation.
+AI Contribution:
 
-### 4.5 In-Memory Rate Limiting
+- Secure Socket.IO adapter.
+- WebSocket JWT authentication.
+- Room authorization.
+- Session-specific rooms.
+- Private user rooms.
+- Centralized broadcast service.
+- Kafka consumer integration.
+- JWT expiration handling.
+- Reconnection and state recovery tests.
 
-Named throttlers were selected for independent registration, login, and general API limits.
+Engineering Decisions:
 
-Redis-based distributed rate limiting was not introduced during this implementation phase.
+- Keep the realtime module inside the Response Service.
+- Avoid introducing a fourth backend service.
+- Verify JWT signatures locally.
+- Validate session ownership and participant membership.
+- Separate shared and private notifications.
+- Disconnect clients when access tokens expire.
+- Recover persistent state through REST after reconnecting.
+- Treat WebSocket notification delivery as best effort
+  rather than making it part of durable persistence.
 
-The current approach is limited to a single application instance.
+Observed Results:
 
-## 5. AI-Generated Mistakes and Corrective Actions
+- WebSocket authentication: 7/7 passed.
+- WebSocket integration: 15/15 passed.
+- JWT expiration: 4/4 passed.
+- Reconnection and state recovery: 6/6 passed.
 
-### Issue 1 — Unsupported Validation Decorator
+The latest successful Day 8 regression executions
+reported 183 checks, including 151 previously
+implemented backend unit tests.
 
-**AI suggestion:** Use MaxByteLength from class-validator.
+These were separate successful test executions,
+not one uninterrupted regression run.
 
-**Problem:** The installed package did not export the suggested decorator, resulting in a TypeScript compilation error.
+### 6.10 Results, Leaderboard and Analytics
 
-**Correction:** Implemented a custom validator using Buffer.byteLength() to enforce the bcrypt UTF-8 byte-length limitation.
+Prompt Summary:
 
-**Validation:** The corrected implementation compiled successfully, and dedicated validator tests passed.
+Implement authorized results and leaderboard APIs,
+poll-level analytics, session-level analytics, and
+optimize SQL queries without unnecessary infrastructure.
 
-**Lesson:** AI-generated imports and library APIs must be checked against installed dependency versions.
+AI Contribution:
 
-### Issue 2 — Unicode Request Encoding
+- SQL aggregation.
+- Result and leaderboard API design.
+- Analytics service and controller drafts.
+- Pagination and response schemas.
+- PostgreSQL execution-plan analysis.
+- Original-versus-optimized SQL benchmarking.
+- Swagger response DTOs.
 
-**AI suggestion:** Execute a PowerShell registration test containing Unicode password characters.
+Engineering Decisions:
 
-**Problem:** The initial request encoding did not preserve the intended Unicode input, resulting in an unexpected successful registration.
+- Use PostgreSQL aggregation.
+- Preserve existing calculation semantics.
+- Preserve API response contracts.
+- Avoid introducing Redis without measured justification.
+- Retain existing production memory configuration.
+- Evaluate indexes using query execution evidence.
 
-**Correction:** Updated the HTTP request script to send UTF-8 encoded JSON.
+Observed Validation:
 
-**Validation:** The corrected registration verification passed all 12 cases.
+- Integration and consistency checks: 150 successful.
+- SQL benchmark: 240 measured executions.
+- Maximum observed average latency reduction: 43.094%.
+- Maximum observed P95 latency reduction: 50.449%.
 
-**Lesson:** Test data encoding must be verified before interpreting validation results.
+The improvement percentages represent the best
+individual measured benchmark results.
 
-### Issue 3 — Invalid Registration Test Fixtures
+They do not represent improvements across every query
+or the complete application.
 
-**AI suggestion:** Generate unique test email addresses using multiple UUID values.
+The optimized Top Scorers query showed a small
+latency regression.
 
-**Problem:** The generated email local-part exceeded the supported length, causing valid registration scenarios to return HTTP 400.
+The benchmarks used controlled synthetic workloads
+and must not be described as production API results.
 
-**Correction:** Shortened generated identifiers and added a fixture length assertion.
+### 6.11 Frontend Integration and Deployment
 
-**Validation:** The corrected registration and application E2E suites passed all 24 tests.
+AI assistance was used for frontend authentication
+integration, request handling, WebSocket credentials,
+and Docker deployment troubleshooting.
 
-**Lesson:** A failing test may indicate incorrect test fixtures rather than a production implementation defect.
+The application includes a React frontend integrated
+with the backend services.
 
-### Issue 4 — Rate Limiting Configuration
+The deployment configuration supports running the
+application and its supporting infrastructure using
+Docker.
 
-**AI suggestion:** Retrieve dynamic rate limit configuration through the Express application object.
+The later authentication session persistence entry
+documents successful application and infrastructure
+startup after configuration corrections.
 
-**Problem:** The initial implementation produced unexpected HTTP 500 responses during registration and login security tests.
+Detailed frontend implementation and complete
+frontend regression evidence are not fully preserved
+in the supplied AI interaction records.
 
-**Initial result:** 8 of 14 manual security tests passed.
+### 6.12 Performance Optimization and Experimentation
 
-**Correction:** Replaced the dynamic lookup approach with named throttlers and explicit endpoint-level throttler selection.
+AI was used to investigate potential performance
+improvements and evaluate optimization approaches.
 
-**Final result:** All 14 manual security tests passed.
+Performance changes were considered acceptable only
+when supported by measured results and when existing
+functional behavior remained intact.
 
-**Lesson:** Framework configuration should follow supported integration patterns and be verified through regression testing.
+An unsuccessful load-test optimization was reverted
+according to the development history.
 
-### Issue 5 — Incorrect Static Analysis Tool
+The exact before-and-after measurements and detailed
+experiment records are not available in the supplied
+AI log.
 
-**AI suggestion:** Execute ESLint for final source code verification.
+Therefore, this report does not claim a numerical
+performance improvement from that experiment.
 
-**Problem:** ESLint could not find a configuration file because the project uses Oxlint instead.
+Optimization principles:
 
-**Investigation:** Inspected installed dependencies and the existing package.json lint script.
+- Establish a baseline.
+- Measure before modifying the implementation.
+- Preserve correctness and API contracts.
+- Compare results under equivalent conditions.
+- Revert unsuccessful optimizations.
+- Avoid unnecessary architectural complexity.
 
-**Correction:** Retained the existing project tooling and executed:
+### 6.13 Authentication Session Persistence
 
-`npm run lint -- --deny-warnings`
-
-**Actual result:**
-
-- Files analyzed: 57
-- Rules applied: 96
-- Errors: 0
-- Warnings: 0
-- Execution time: 14 milliseconds
-
-**Lesson:** Existing project configuration must be inspected before recommending new commands or dependencies.
-
-## 6. Suggestions Replaced or Deferred
-
-| Suggestion | Decision | Reason |
-|---|---|---|
-| Unsupported MaxByteLength import | Replaced | Not available in the installed package |
-| Long UUID-based email fixtures | Replaced | Generated invalid email addresses |
-| Dynamic Express-based throttler configuration | Replaced | Produced unexpected HTTP 500 responses |
-| ESLint configuration | Not required | Existing project uses Oxlint |
-| Redis-based distributed rate limiting | Deferred | Additional infrastructure is not currently justified |
-| Refresh token implementation | Deferred | Requires additional lifecycle and security design |
-| Immediate JWT revocation | Deferred | Requires a defined revocation strategy |
-| RSA key rotation | Deferred | Requires additional key lifecycle management |
-
-## 7. Verification Evidence
-
-| Verification | Latest Confirmed Result |
-|---|---|
-| Unit tests | 83/83 passed |
-| Unit test suites | 11/11 passed |
-| E2E tests | 120/120 passed |
-| E2E test suites | 8/8 passed |
-| Combined automated tests | 203 passed |
-| Static analysis | Zero warnings and zero errors |
-| Manual registration verification | 12/12 passed |
-| Manual login verification | 12/12 passed |
-| Manual JWT guard verification | 8/8 passed |
-| Manual security verification | 14/14 passed |
-
-Manual HTTP verification results are recorded separately from automated test totals.
-
-Additional RBAC unit tests, final regression checks, dependency audits, and production Swagger browser verification remain pending confirmation.
-
-## 8. Responsible AI Usage
-
-AI-generated code and documentation must not be treated as automatically correct.
-
-The implementation process includes local compilation, test execution, dependency inspection, database verification, and review of unexpected behavior.
-
-The identified mistakes demonstrate why generated code requires validation.
-
-No unexecuted test results or unmeasured production performance metrics are presented as verified outcomes.
-
-Private RSA keys, database credentials, and authentication tokens must not be included in committed documentation or shared with AI tools.
-
-## 9. Independent Understanding and Personal Reflection
-
-This section must be completed by the developer using their own understanding.
-
-- Authentication concepts I can explain independently:
-- Implementation decisions I personally reviewed and approved:
-- Code I modified or implemented independently:
-- Problems I investigated independently:
-- AI suggestions I questioned or corrected:
-- Features I could implement without AI assistance:
-- Areas where I still require further learning:
-
-## 10. Conclusion
-
-AI provided substantial assistance during the Authentication Service implementation.
-
-The development process included several corrections to inaccurate or incompatible AI-generated suggestions.
-
-The verified automated tests and static analysis results provide evidence of the implemented behavior under the tested conditions.
-
-Independent understanding, code review, final regression verification, and subsequent cross-service integration remain essential before considering the authentication architecture complete.
----
-
-# Day 5 — AI Utilization and Justification Report
-
-**Date:** 11 December 2026
-
-**Development Phase:** Session Management
-
-**Service:** Session Service
-
-**Branch:** `feat/session-management`
-
-**AI Tool:** ChatGPT
-
-## 1. Objective
-
-The objective of AI assistance during this development phase was to support technical design, implementation, debugging, testing, documentation, and understanding of session management concepts.
-
-AI assistance was used extensively throughout this phase, including the generation of implementation code, regression test scripts, configuration files, and technical documentation.
-
-Generated outputs required local execution, compatibility checks, and technical review.
-
-## 2. Areas of AI Assistance
-
-| Area | Purpose |
-|---|---|
-| Session architecture | Design service responsibilities and workflows |
-| JWT authentication | Implement cross-service token verification |
-| Session CRUD | Generate controllers, services, and DTOs |
-| Join code generation | Implement cryptographically secure identifiers |
-| Session lifecycle | Design controlled state transitions |
-| Database transactions | Protect concurrent operations |
-| Participant joining | Implement idempotent membership creation |
-| State recovery | Design participant-specific session snapshots |
-| Security | Configure rate limiting, CORS, and Helmet |
-| Testing | Generate functional regression scripts |
-| Debugging | Analyze compilation and runtime errors |
-| Documentation | Prepare technical and testing reports |
-
-## 3. Significant AI Interactions
-
-The following prompt summaries describe the main areas where AI assistance was requested.
-
-### Interaction 1 — Session Management Architecture
-
-**Prompt summary:**
-
-Provide a step-by-step implementation plan for Session Management using the existing NestJS, PostgreSQL, and JWT architecture.
-
-**AI contribution:**
-
-- Proposed service responsibilities.
-- Defined session lifecycle transitions.
-- Suggested API endpoints.
-- Proposed host ownership restrictions.
-- Suggested participant-specific response structures.
-
-**Validation:**
-
-The proposed architecture was implemented incrementally and tested through session CRUD and lifecycle regression scripts.
-
-**Observed result:**
-
-- Session CRUD: 20/20 tests passed.
-- Session lifecycle: 18/18 tests passed.
-
-### Interaction 2 — Cross-Service Authentication
-
-**Prompt summary:**
-
-Implement JWT verification in the Session Service using the Auth Service public RSA key.
-
-**AI contribution:**
-
-- JWT verification configuration.
-- Passport JWT strategy.
-- Authentication guard.
-- Role-based authorization guard.
-- Current user decorator.
-- Auth module integration.
-
-**Justification:**
-
-Local JWT verification avoids an additional authentication service network request for each protected session API operation.
-
-**Validation:**
-
-Authenticated host operations succeeded. Unauthorized access, missing tokens, and incorrect roles were rejected in the regression tests.
-
-### Interaction 3 — Session CRUD and Join Codes
-
-**Prompt summary:**
-
-Implement session creation, listing, filtering, pagination, retrieval, updating, deletion, and secure join code generation.
-
-**AI contribution:**
-
-- Request and response DTOs.
-- Session controller and service implementation.
-- Parameterized search queries.
-- Pagination logic.
-- Cryptographic join code generation.
-- Host ownership checks.
-
-**Validation:**
-
-The session creation workflow was executed locally, and the created session was inspected in PostgreSQL.
-
-The CRUD regression suite passed all 20 tests.
-
-### Interaction 4 — Session Lifecycle and Concurrency
-
-**Prompt summary:**
-
-Implement session start and end operations with transaction-based concurrency protection.
-
-**AI contribution:**
-
-- Pessimistic locking strategy.
-- Lifecycle transition validation.
-- Transactional start and end operations.
-- Closing open polls when a session ends.
-- Concurrent lifecycle regression tests.
-
-**Validation:**
-
-Concurrent start and end requests were tested.
-
-The lifecycle regression suite passed all 18 tests.
-
-The automatic closing of existing open polls requires additional integration verification during Poll Management development.
-
-### Interaction 5 — Participant Joining
-
-**Prompt summary:**
-
-Implement secure participant joining using join codes while preventing duplicate membership records.
-
-**AI contribution:**
-
-- Join request DTO.
-- Participant-safe response DTOs.
-- Separate joining service.
-- Shared session locking.
-- Conflict-safe membership insertion.
-- Concurrent joining tests.
-
-**Issue identified:**
-
-The initially suggested TypeORM query builder conflict-handling method was unavailable in the installed version.
-
-**Modification:**
-
-The unsupported method was replaced with parameterized PostgreSQL SQL:
-
-```sql
-INSERT INTO session.session_participants (
-    session_id,
-    participant_id
-)
-VALUES ($1, $2)
-ON CONFLICT (session_id, participant_id)
-DO NOTHING
-RETURNING id;
-```
-
-**Validation:**
-
-The final participant joining regression passed all 18 test cases after resolving a rate limit conflict.
-
-### Interaction 6 — Late Joiner and State Recovery
-
-**Prompt summary:**
-
-Implement participant state recovery and return active polls to participants joining an ongoing session.
-
-**AI contribution:**
-
-- Participant state endpoint.
-- Membership validation.
-- Active poll retrieval.
-- Participant-specific option mapping.
-- State recovery and late-joiner regression scripts.
-
-**Issue identified:**
-
-The initial late-joiner test assumed that an unjoined seeded participant was available.
-
-All seeded participants were already members of the selected live session.
-
-**Modification:**
-
-The test setup was updated to register a new participant before joining the existing session.
-
-**Validation status:**
-
-Completion was reported by the developer. Detailed final console evidence remains to be recorded.
-
-### Interaction 7 — Security Configuration
-
-**Prompt summary:**
-
-Implement Helmet, CORS restrictions, user-based rate limiting, and security regression tests.
-
-**AI contribution:**
-
-- Security configuration validation.
-- Shared application configuration.
-- User-based throttler guard.
-- Dedicated participant joining rate limit.
-- Security regression scripts.
-
-**Issue identified:**
-
-An initial security regression execution failed six Helmet and CORS checks.
-
-**Modification:**
-
-The shared application configuration and bootstrap integration were reviewed and updated.
-
-**Validation status:**
-
-A subsequent 18/18 test summary was reported. The exact invocation and restored runtime security configuration require confirmation.
-
-### Interaction 8 — Regression Testing and Debugging
-
-**Prompt summary:**
-
-Analyze failed regression test output and resolve HTTP 429 responses.
-
-**AI contribution:**
-
-- Identified rate limit conflicts between functional tests and security controls.
-- Suggested temporary environment variable overrides.
-- Suggested separate functional and security regression execution.
-- Introduced temporary runtime configuration logging.
-
-**Issue identified:**
-
-The participant joining regression initially returned HTTP 429 instead of the expected HTTP 409.
-
-The initial environment variable override did not affect the already running service.
-
-**Modification:**
-
-Temporary environment variables were set in the service terminal before restarting the Session Service.
-
-**Validation:**
-
-The participant joining regression subsequently passed all 18 tests.
-
-Temporary overrides and debugging statements must be removed before final submission.
-
-### Interaction 9 — Technical Documentation
-
-**Prompt summary:**
-
-Prepare Session Management technical documentation, architecture updates, testing reports, and AI utilization records.
-
-**AI contribution:**
-
-AI generated substantial documentation drafts describing the implemented features, architectural decisions, observed test results, encountered errors, and current limitations.
-
-**Validation requirement:**
-
-The developer must review the generated documentation against the actual repository implementation before committing it.
-
-## 4. AI-Generated Errors and Corrections
-
-| Issue | Detection Method | Correction |
-|---|---|---|
-| Unsupported TypeORM conflict API | TypeScript compilation error | Parameterized PostgreSQL conflict handling |
-| Seed join codes rejected | Compatibility review | Accept existing alphanumeric seed codes |
-| Late-joiner test setup assumption | Runtime test failure | Register a new participant |
-| Missing security headers | Security regression tests | Review application bootstrap configuration |
-| Functional tests exceeded rate limits | HTTP 429 responses | Separate functional and security testing |
-| Environment override not applied | Repeated regression failure | Restart service with effective environment variables |
-
-These issues demonstrate that AI-generated code and recommendations require compatibility checks and runtime validation.
-
-## 5. Developer Execution and Verification
-
-The developer performed the following activities locally:
-
-- Installed required dependencies.
-- Created and updated implementation files.
-- Configured environment variables.
-- Started and restarted backend services.
-- Executed PostgreSQL commands.
-- Ran compilation and unit tests.
-- Executed API regression scripts.
-- Shared actual error messages and console outputs.
-- Applied corrections and reran failed tests.
-- Prepared documentation for repository inclusion.
-
-The implementation code, test scripts, and documentation were substantially AI-assisted.
-
-The developer's independent design decisions and conceptual understanding should be recorded separately based on actual personal review.
-
-## 6. Verified Technical Results
-
-| Verification | Observed Result |
-|---|---|
-| Production build | Successful |
-| Unit testing | 9/9 passed |
-| Session CRUD | 20/20 passed |
-| Session lifecycle | 18/18 passed |
-| Participant joining | 18/18 passed |
-| Swagger testing | 20/20 passed |
-| Static analysis | 0 warnings and 0 errors |
-| Production dependency audit | 0 reported vulnerabilities |
-
-Additional regression suites require final evidence confirmation.
-
-No formal load testing metrics were generated or claimed during this phase.
-
-## 7. Justification for AI Usage
-
-AI assistance was used to accelerate implementation, explain unfamiliar framework concepts, generate test coverage, identify compatibility issues, and structure technical documentation.
-
-However, generated solutions were not automatically assumed to be correct.
-
-Compilation, local service execution, database inspection, and regression testing were necessary to evaluate the generated outputs.
-
-The extensive use of AI during this phase must be disclosed accurately during project evaluation.
-
-## 8. Independent Learning and Reflection
-
-The following section must be completed by the developer in their own words after reviewing the implementation.
-
-### Concepts Understood
-
-[Describe the concepts you can independently explain, including JWT verification, database transactions, pessimistic locking, idempotency, and rate limiting.]
-
-### Independent Technical Decisions
-
-[Describe decisions you personally evaluated or made, including the alternatives considered.]
-
-### Ability to Implement Without AI
-
-[Identify which components you could implement independently and which components still require further practice.]
-
-### Most Important Learning
-
-[Describe the most important technical lesson learned during this development phase.]
-
-### Remaining Learning Areas
-
-[Identify concepts that require additional study before the technical walkthrough.]
-
-## 9. Responsible AI Usage
-
-- AI-generated code requires manual review.
-- Compilation success alone does not establish correctness.
-- Test results must reflect actual execution.
-- Performance metrics must not be fabricated.
-- Credentials and private keys must not be included in AI prompts or committed to the repository.
-- Any credentials previously exposed during debugging should be rotated.
-- Temporary testing configurations must not remain active in the final application.
-- AI assistance must be acknowledged accurately.
-- The developer must be able to explain and modify the implementation during technical evaluation.
-
-## 10. Conclusion
-
-AI assistance contributed substantially to Session Management design, implementation, testing, debugging, and documentation.
-
-Local execution identified multiple compatibility and configuration issues that required corrections.
-
-The development phase demonstrates the importance of validating AI-generated outputs through compilation, database inspection, functional testing, and technical review.
-
-Further independent practice and developer-authored reflection are required before the final technical evaluation.
-
-
-
----
-
-## Day 6 — Poll and Quiz Management
-
-### 1. Development Objective
-
-Implement poll and quiz management within the
-Session Service, including configuration validation,
-CRUD operations, lifecycle management, concurrency
-protection, and paginated retrieval.
-
-### 2. AI Tool Used
-
-Tool: ChatGPT
-
-Date: 11 December 2026
-
-Usage areas:
-
-- Technical design assistance.
-- Business rule definition.
-- Code generation and implementation guidance.
-- DTO validation.
-- Database transaction design.
-- Concurrency protection.
-- Automated test generation.
-- Debugging assistance.
-- Technical documentation.
-
-AI assistance was substantial during this phase.
-
-### 3. AI Assistance Summary
-
-| Area | AI Contribution |
-|---|---|
-| Poll architecture | Suggested module structure and responsibilities |
-| Poll DTOs | Generated validation and response DTOs |
-| Business validation | Suggested poll-specific configuration rules |
-| Quiz configuration | Suggested correct-answer and points validation |
-| Poll creation | Assisted with transactional implementation |
-| Poll retrieval | Suggested batch option fetching |
-| Poll modification | Assisted with update and deletion logic |
-| Poll lifecycle | Suggested controlled state transitions |
-| Concurrency | Recommended consistent locking order |
-| Pagination | Assisted with filtering and response metadata |
-| Testing | Generated automated functional test scripts |
-| Swagger | Assisted with API documentation verification |
-| Documentation | Drafted technical design and reporting sections |
-
-### 4. Architectural Suggestions
-
-AI suggested representing quizzes through an
-isQuiz property instead of introducing a separate
-poll type.
-
-This approach reuses the existing choice poll
-configuration and database structure.
-
-AI also suggested:
-
-- Session-first pessimistic locking.
-- Transactional poll and option persistence.
-- REPEATABLE READ isolation for related read queries.
-- Batch option retrieval to avoid N+1 queries.
-- Explicit host and participant response mapping.
-- Offset-based pagination.
-- Parameterized search queries.
-
-These suggestions require developer understanding,
-validation, and review against project requirements.
-
-### 5. Design Decisions and Trade-offs
-
-#### Pessimistic Locking
-
-Suggested benefit:
-
-Coordinate conflicting poll and session operations.
-
-Trade-off:
-
-Concurrent writes within the same session may
-experience lock contention.
-
-Validation:
-
-Five concurrent poll creation requests completed
-successfully with distinct poll positions.
-
-Large-scale throughput remains unverified.
-
-#### Batch Option Retrieval
-
-Suggested benefit:
-
-Avoid executing an individual option query for
-every poll.
-
-Trade-off:
-
-Options must be grouped by poll ID in application
-memory.
-
-Performance improvement has not yet been quantified.
-
-#### Offset Pagination
-
-Suggested benefit:
-
-Simple implementation and frontend integration.
-
-Trade-off:
-
-Large offsets may become expensive.
-
-Cursor-based pagination may be evaluated later
-if supported by performance measurements.
-
-### 6. AI-Related Defect and Correction
-
-Defect: Explicit null validation.
-
-The earlier implementation used optional field
-validation that allowed null values to bypass
-validation.
-
-An automated test submitted an explicit null
-configuration value.
-
-Expected response: HTTP 400.
-
-Actual response: HTTP 201.
-
-The invalid request created an additional poll.
-
-Initial test execution:
-
-- Passed: 27
-- Failed: 3
-- Total: 30
-
-AI assisted in identifying the behavior of the
-IsOptional decorator and suggested conditional
-validation using ValidateIf.
-
-The intended correction permits omitted optional
-fields but rejects explicit null values for
-non-nullable configuration fields.
-
-The correction was reported as completed.
-
-Final successful regression output must be
-recorded before declaring the defect resolved.
-
-### 7. Test Contract Modification
-
-The original poll listing endpoint returned
-an array of poll objects.
-
-Pagination changed the response contract to
-an object containing data and meta properties.
-
-Existing retrieval tests required modification
-to remain compatible with the new API contract.
-
-AI assisted in updating the assertions while
-preserving the original 22 test cases.
-
-Final execution against the updated contract
-requires confirmation.
-
-### 8. Additional Debugging Assistance
-
-Two local service endpoints were initially
-unreachable.
-
-AI suggested starting the Session Service and
-Response Service in separate terminals.
-
-A missing Swagger test file also caused a
-MODULE_NOT_FOUND error.
-
-AI provided the missing test script and
-execution instructions.
-
-These were local execution and test setup issues.
-
-### 9. Validation of AI Suggestions
-
-Validation activities included:
-
-- Executing automated API tests.
-- Inspecting actual HTTP responses.
-- Checking database persistence.
-- Executing concurrent creation requests.
-- Reviewing role and ownership restrictions.
-- Comparing expected and actual test results.
-
-AI-generated code was not considered correct
-solely because it was generated successfully.
-
-Final regression evidence is maintained in
-the testing and performance report.
-
-### 10. Suggestions Deferred or Not Introduced
-
-The following features were not introduced
-during this implementation phase:
-
-- Redis-based caching.
-- Distributed rate limiting.
-- Cursor-based pagination.
-- Additional search indexes without measurements.
-- Kafka lifecycle event broadcasting.
-- Real-time WebSocket integration.
-
-These features may be considered when justified
-by functional or performance requirements.
-
-### 11. Developer Contribution
-
-The developer executed local setup commands,
-integrated code into the repository, ran test
-scripts, inspected terminal outputs, and
-reported observed failures for investigation.
-
-Independent design decisions, manual code changes,
-and code review activities should be recorded
-by the developer based on actual work performed.
-
-### 12. Developer Reflection
-
-Complete this section independently before
-final submission.
-
-- Which poll business rules can I explain?
-- Why is the session row locked before the poll row?
-- Why does IsOptional allow explicit null values?
-- How does batch retrieval prevent N+1 queries?
-- Why is REPEATABLE READ used for retrieval?
-- What AI suggestions did I independently modify?
-- Which parts could I implement without AI?
-- What limitations did I identify independently?
-
-### 13. Responsible AI Usage
-
-AI-generated suggestions require technical review,
-testing, and independent understanding.
-
-No fabricated test results or performance
-measurements are included in this report.
-
-Implementation-level limits and lifecycle decisions
-remain subject to project requirement review.
-
-### 14. Conclusion
-
-AI assisted extensively with implementation,
-testing, debugging, and documentation during
-the Poll and Quiz Management phase.
-
-Automated testing identified a validation defect
-that required correction.
-
-The developer remains responsible for understanding
-the implementation, validating its behavior,
-and explaining architectural decisions during
-the technical evaluation.
-
-
-## Day 7 — Kafka assistance and justification
-
-Date: 2026-12-12. Tool: ChatGPT. Assistance level: substantial code and documentation generation.
-
-Prompt summaries: requested step-by-step Kafka implementation, complete event/consumer source files, lifecycle integration, debugging and documentation consolidation. AI proposed transactional outbox, partition keys, validation, retry and scoring logic, generated integration scripts and supplied source updates. Outbox acceptance before broker acknowledgment requires mentor confirmation.
-
-Corrections: AI-generated lifecycle SQL caused text/varchar parameter ambiguity and HTTP 500; PostgreSQL logs identified the defect and explicit casts corrected it. A KafkaModule self-import was corrected. Jest configuration ambiguity was addressed by selecting jest.config.ts explicitly. Runtime extension installation was disabled to preserve restricted database permissions. The earlier ZIP download path assumption was incorrect for the developer's Windows configuration.
-
-Validation: developer executed commands and supplied logs. Kafka smoke 5/5, Session unit 131/131, earlier Response unit 20/20, corrected integration 22/22, Session lint clean. Recovery, retry exhaustion and lifecycle ordering evidence remain incomplete. AI-generated documentation was reorganized from the uploaded archive; source code was not independently executed in this review.
-
-Developer assessment: independent justification of outbox, offset commits, locking, retry policy and scoring remains to be completed. Personal learning reflection and whether the task could be completed without AI must be written by the developer, not inferred.
-
-See [AI_LOG](../AI_LOG.md) for chronological records. The assistance accelerated implementation and debugging but does not establish independent understanding.
-
-
----
-
-## Day 8 — AI Utilization for Real-Time WebSocket Integration
-
-**Date:** 12 December 2026
-**Project:** Real-Time Live Polling & Feedback Platform
-**Developer:** Aniket Gosavi
-**Implementation Phase:** Real-Time WebSocket Integration
-**AI Tool:** ChatGPT
-
-## 1. Purpose of AI Utilization
-
-AI assistance was used during the implementation,
-debugging, testing, and documentation of the realtime
-communication layer.
-
-The primary objectives were:
-
-- Understand NestJS WebSocket architecture.
-- Understand Socket.IO connection and room management.
-- Design secure WebSocket authentication.
-- Integrate realtime notifications with Kafka consumers.
-- Understand JWT expiration handling.
-- Develop integration testing scenarios.
-- Diagnose implementation and regression failures.
-- Prepare technical documentation.
-
-AI-generated suggestions and code required local
-implementation, execution, verification, and correction.
-
-## 2. AI Utilization Summary
-
-| Area | Purpose | Level of Assistance |
-|---|---|---|
-| WebSocket architecture | Component design and responsibilities | Substantial |
-| Socket authentication | RS256 JWT verification | Substantial |
-| Room authorization | Ownership and membership validation | Substantial |
-| WebSocket gateway | Connection and event handling | Substantial |
-| Secure adapter | Transport and origin configuration | Substantial |
-| Broadcast service | Targeted notification delivery | Substantial |
-| Kafka integration | Connect consumers with broadcasts | Substantial |
-| Testing | Generate automated test scripts | Substantial |
-| Debugging | Analyze errors and propose corrections | Substantial |
-| Documentation | Draft technical documentation | Substantial |
-
-AI assistance included implementation-level code,
-not only conceptual explanations.
-
-The generated implementation was evaluated through
-local builds, automated tests, and integration testing.
-
-## 3. Significant AI Interactions
-
-The following entries summarize the purpose of
-significant AI interactions.
-
-They are prompt summaries rather than verbatim
-conversation transcripts.
-
-### 3.1 WebSocket Architecture
-
-Prompt summary:
-
-Design a secure realtime communication layer for
-the existing NestJS and Kafka-based application.
-
-AI suggested:
-
-- Use Socket.IO within the Response Service.
-- Separate authentication from room authorization.
-- Create a dedicated realtime gateway.
-- Create a dedicated broadcast service.
-- Integrate Kafka consumers with realtime broadcasting.
-
-Implementation outcome:
-
-The realtime module was introduced within the
-Response Service.
-
-The existing service boundaries were preserved.
-
-A separate fourth backend service was not introduced.
-
-Justification:
-
-The Response Service already consumes response and
-lifecycle events, making it a suitable location for
-initial realtime notification delivery.
-
-Validation:
-
-- Backend compilation.
-- WebSocket authentication testing.
-- WebSocket integration testing.
-
-### 3.2 WebSocket Authentication
-
-Prompt summary:
-
-Implement secure Socket.IO authentication using
-existing RS256 JWT access tokens.
-
-AI suggested:
-
-- Extract JWT from handshake authentication.
-- Verify signatures using the Auth Service public key.
-- Validate issuer, audience, and expiration.
-- Validate authenticated user identity and role.
-- Reject unauthorized connections.
-
-Implementation outcome:
-
-SocketAuthService was introduced.
-
-The Response Service verifies JWTs without requiring
-the Auth Service private signing key.
-
-Justification:
-
-Local token verification avoids an additional
-authentication API request for every WebSocket
-connection.
-
-Validation:
-
-- Valid Host JWT accepted.
-- Valid Participant JWT accepted.
-- Missing JWT rejected.
-- Invalid JWT rejected.
-- Tampered JWT rejected.
-
-### 3.3 Room Authorization
-
-Prompt summary:
-
-Prevent unauthorized users from joining another
-host's session or an unjoined participant session.
-
-AI suggested:
-
-- Use session-specific Socket.IO rooms.
-- Use private user-specific rooms.
-- Verify host ownership using PostgreSQL.
-- Verify participant membership using PostgreSQL.
-- Restrict participant room access to live sessions.
-
-Implementation outcome:
-
-RoomAuthorizationService was introduced.
-
-Restricted cross-schema read permissions were added
-for session ownership and membership validation.
-
-Justification:
-
-A valid JWT identifies the user but does not prove
-that the user has permission to access a particular
-session.
-
-Resource-level authorization is therefore required.
-
-Validation:
-
-- Session owner allowed.
-- Another host rejected.
-- Joined participant allowed.
-- Unjoined participant rejected.
-- Private notification isolation verified within
-  the tested observation window.
-
-### 3.4 Secure Socket.IO Adapter
-
-Prompt summary:
-
-Configure secure WebSocket transport, allowed origins,
-heartbeat intervals, and incoming message limits.
-
-AI suggested:
-
-- WebSocket-only transport.
-- Environment-based origin allowlist.
-- Configurable heartbeat intervals.
-- Incoming message size limits.
-- Disabled per-message compression.
-
-Implementation outcome:
-
-SecureIoAdapter and WebSocket configuration were
-introduced.
-
-An initial TypeScript compilation error occurred
-during adapter implementation.
-
-The adapter implementation was corrected and
-subsequently compiled successfully.
-
-Validation:
-
-- Unauthorized origin rejected.
-- Missing origin rejected.
-- Backend build passed.
-- Lint verification passed.
-
-### 3.5 Realtime Broadcast Service
-
-Prompt summary:
-
-Create a reusable broadcast service for session,
-poll, result, leaderboard, and submission events.
-
-AI suggested:
-
-- Session rooms for shared notifications.
-- Private user rooms for submission notifications.
-- Centralized event name constants.
-- Dedicated broadcast methods.
-
-Implementation outcome:
-
-RealtimeBroadcastService was introduced.
-
-Implemented notifications include:
-
-- session:updated
-- session:ended
-- poll:opened
-- poll:closed
-- results:updated
-- leaderboard:updated
-- submission:processed
-- submission:failed
-
-Justification:
-
-Centralized broadcasting avoids duplicating room
-selection and event emission logic across consumers.
-
-Result and leaderboard events currently indicate
-that persistent data has changed.
-
-Complete aggregate data is not yet included in
-these notifications.
-
-### 3.6 Kafka Consumer Integration
-
-Prompt summary:
-
-Connect existing Kafka lifecycle and response
-consumers with the realtime broadcast service.
-
-AI suggested:
-
-- Import RealtimeModule into KafkaModule.
-- Inject RealtimeBroadcastService.
-- Broadcast validated lifecycle events.
-- Broadcast submission status after persistence.
-- Broadcast result and leaderboard invalidations.
-- Preserve manual Kafka offset management.
-
-Implementation outcome:
-
-Kafka consumers were connected to the realtime layer.
-
-Successful response processing follows this sequence:
-
-1. Validate the Kafka event.
-2. Persist the response transaction.
-3. Publish processing status.
-4. Broadcast realtime notifications.
-5. Commit the Kafka consumer offset.
-
-Broadcast failures are handled separately from
-durable response processing.
-
-Justification:
-
-A temporary WebSocket notification failure should
-not invalidate a successfully persisted response.
-
-Validation:
-
-The corrected integration test passed all 15
-scenarios.
-
-### 3.7 JWT Expiration Handling
-
-Prompt summary:
-
-Disconnect authenticated WebSocket clients when
-their JWT access tokens expire.
-
-AI suggested:
-
-- Store the verified expiration timestamp.
-- Schedule an expiration timer.
-- Emit auth:expired before disconnection.
-- Clear the timer when the socket disconnects.
-- Reject reconnection using expired tokens.
-
-Implementation outcome:
-
-JWT expiration handling was integrated into the
-Realtime Gateway.
-
-Validation:
-
-- Expired JWT rejected.
-- Valid short-lived JWT accepted.
-- Expiration notification received.
-- Socket disconnected after expiration.
-- Reconnection with expired JWT rejected.
-
-Latest test result:
-
-    4/4 PASS
-
-Token revocation and immediate role-change enforcement
-remain outside the current implementation.
-
-### 3.8 Reconnection and State Recovery
-
-Prompt summary:
-
-Recover the latest session state when a participant
-misses notifications during a network disconnection.
-
-AI suggested:
-
-- Reconnect using a valid access token.
-- Rejoin the authorized session room.
-- Fetch the latest session state using REST.
-- Restore active polls.
-- Resume receiving realtime notifications.
-
-Implementation outcome:
-
-Manual reconnection and state recovery were tested
-using Socket.IO integration scripts.
-
-The existing session state endpoint was reused:
-
-    GET /api/v1/sessions/:id/state
-
-Validation:
-
-    6/6 PASS
-
-Automatic React frontend reconnection and snapshot
-reconciliation remain pending.
-
-## 4. AI-Assisted Testing
-
-AI assistance was used to draft automated testing
-scripts covering authentication, authorization,
-event delivery, expiration, and reconnection.
-
-| Test Script | Purpose | Latest Result |
-|---|---|---|
-| test-websocket-auth.cjs | Authentication and origin validation | 7/7 PASS |
-| test-websocket-integration.cjs | Room access and realtime notifications | 15/15 PASS |
-| test-websocket-expiry.cjs | JWT expiration handling | 4/4 PASS |
-| test-websocket-reconnection.cjs | Manual reconnection and state recovery | 6/6 PASS |
-
-The scripts were executed against locally running
-backend services.
-
-AI-generated expected results were not treated as
-actual execution results.
-
-Only observed execution outcomes were recorded
-as verified test evidence.
-
-## 5. AI-Generated Errors and Corrections
-
-### 5.1 TypeScript Adapter Compilation Error
+Date: 17 December 2026.
 
 Problem:
 
-The initial SecureIoAdapter implementation produced
-a TypeScript type compatibility error involving
-Socket.IO server configuration.
+During manual application testing, users were logged
+out when the existing 15-minute JWT access token
+expired.
 
-Observed error category:
+Prompt Summary:
 
-    TS2345
+Implement secure session persistence using short-lived
+access tokens, refresh token rotation, HttpOnly cookies,
+PostgreSQL storage, and automatic frontend token renewal.
 
-AI-generated issue:
+AI Contribution:
 
-The initial configuration object did not satisfy
-the expected ServerOptions type.
+- Refresh token schema and migration.
+- Refresh token generation and hashing.
+- Token rotation and revocation.
+- Backend authentication changes.
+- Frontend refresh management.
+- Request interception.
+- WebSocket credential renewal.
+- Docker migration and configuration troubleshooting.
 
-Corrective action:
+Engineering Decisions:
 
-The adapter configuration was revised to satisfy
-the required method signature.
+- Retain the existing 15-minute access token lifetime.
+- Introduce a 7-day refresh session lifetime.
+- Store refresh token hashes instead of raw tokens.
+- Use HttpOnly cookies for refresh token transport.
+- Rotate refresh tokens during renewal.
+- Revoke refresh token families during logout.
+- Avoid automatically replaying failed mutation requests.
+
+Alternative Considered:
+
+Increase the access token lifetime.
+
+Reason for Not Selecting This Alternative:
+
+A longer-lived access token would increase the
+potential exposure period of a compromised token.
+
+Refresh token rotation supports longer user sessions
+while retaining short-lived access credentials.
+
+Observed Validation:
+
+- Docker images built successfully.
+- Six application and infrastructure services
+  reported healthy status.
+- Four migration and initialization services
+  completed successfully.
+- Refresh token table creation was verified.
+- Session persistence after a hard browser refresh
+  was manually confirmed.
+- Automatic token renewal was reported successful
+  during manual testing.
+
+Remaining Security Verification:
+
+- Automated refresh token rotation tests.
+- Refresh token reuse and revocation tests.
+- Concurrent refresh behavior.
+- Cookie security and CSRF protection review.
+- Production HTTPS verification.
+
+This feature improves authentication usability beyond
+the initial access-token-only implementation.
+
+## 7. Accepted AI Suggestions and Justification
+
+| Suggestion | Justification |
+|---|---|
+| Three backend services | Clear separation of responsibilities |
+| PostgreSQL schema separation | Logical ownership and relational integrity |
+| Explicit migrations | Reproducible database changes |
+| Database unique constraints | Concurrent duplicate prevention |
+| RS256 JWT | Separation of signing and verification keys |
+| bcrypt | Adaptive password hashing |
+| RBAC | Role-based authorization |
+| Resource ownership checks | Authorization beyond authentication |
+| Pessimistic locking | Control conflicting lifecycle operations |
+| Transactional Outbox Pattern | Reliable asynchronous event publishing |
+| Kafka idempotency | Prevent duplicate processing effects |
+| Manual offset management | Coordinate processing and acknowledgement |
+| Socket.IO rooms | Targeted realtime notifications |
+| REST state recovery | Recover state after disconnection |
+| SQL batch retrieval | Avoid unnecessary repeated queries |
+| PostgreSQL aggregation | Avoid unnecessary caching infrastructure |
+| Refresh token rotation | Maintain sessions with short-lived access tokens |
+| HttpOnly refresh cookies | Reduce JavaScript access to refresh credentials |
+| Docker deployment | Reproducible application environment |
+
+Acceptance of an AI suggestion does not establish
+that it was independently designed by the developer
+or approved by the mentor.
+
+## 8. Rejected, Modified and Deferred Suggestions
+
+| Suggestion or Approach | Decision | Reason |
+|---|---|---|
+| Redis caching without measurements | Deferred | Additional infrastructure was not justified |
+| Redis-based distributed rate limiting | Deferred | Further scaling requirements needed |
+| Redis Socket.IO adapter | Deferred | Initial single-instance deployment |
+| Separate realtime backend service | Not introduced | Existing Response Service was suitable |
+| Automatic schema synchronization | Not selected | Explicit migrations improve control |
+| Application-only duplicate checks | Not selected | Unsafe under competing concurrent inserts |
+| Unsupported MaxByteLength import | Replaced | Installed dependency incompatibility |
+| Dynamic throttler configuration | Replaced | Unexpected HTTP 500 errors |
+| Introducing ESLint | Not required | Oxlint already available |
+| Additional speculative database indexes | Deferred | Measurements required |
+| Increased PostgreSQL work_mem | Not retained | Inconsistent performance improvements |
+| Cursor-based pagination | Deferred | No demonstrated requirement |
+| Increasing JWT access token lifetime | Not selected | Larger access token exposure period |
+| Unsuccessful load-test optimization | Reverted | No justified improvement established |
+| Runtime database extension installation | Disabled | Preserve restricted database permissions |
+
+Deferred suggestions may be reconsidered when
+requirements and actual measurements justify them.
+
+## 9. AI Mistakes and Corrective Actions
+
+### 9.1 Incorrect API 404 Test Assumption
+
+Problem:
+
+The initial test assumed that non-versioned
+unmatched routes returned structured JSON errors.
+
+Observed Behavior:
+
+- /not-found returned an HTML 404 response.
+- /api/v1/not-found returned a structured JSON 404.
+
+Correction:
+
+Updated the test to match the intended versioned
+API namespace.
+
+Lesson:
+
+Tests must reflect the application's actual API
+contract.
+
+### 9.2 Jest Compatibility Issues
+
+Problem:
+
+An initial Node.js upgrade suggestion did not
+fully resolve the Jest compatibility problem.
+
+Correction:
+
+Used the compatible Jest execution configuration
+and explicitly selected the relevant configuration
+where required.
+
+Lesson:
+
+Inspect the complete toolchain rather than relying
+on a single dependency upgrade.
+
+### 9.3 Unsupported Password Validation Import
+
+Problem:
+
+The proposed MaxByteLength import was unavailable
+in the installed validation package.
+
+Correction:
+
+Implemented custom UTF-8 byte-length validation
+compatible with the installed dependencies.
+
+Lesson:
+
+Generated imports must be verified against actual
+package versions.
+
+### 9.4 Invalid Authentication Test Fixtures
+
+Problem:
+
+Long UUID-based email fixtures produced invalid
+email addresses.
+
+Correction:
+
+Adjusted the generated test fixtures.
+
+Lesson:
+
+Test data must satisfy the same validation rules
+as application inputs.
+
+### 9.5 Incorrect Throttler Configuration
+
+Problem:
+
+A dynamic Express-based throttler configuration
+produced unexpected HTTP 500 responses.
+
+Correction:
+
+Replaced the incompatible approach with the
+supported rate-limiting configuration.
+
+Lesson:
+
+Security configuration must be validated using
+actual request behavior.
+
+### 9.6 Unsupported TypeORM Conflict API
+
+Problem:
+
+A suggested TypeORM conflict-handling approach
+produced a compilation error.
+
+Correction:
+
+Used parameterized PostgreSQL conflict handling
+compatible with the existing implementation.
+
+Lesson:
+
+Framework APIs must be checked against installed
+versions.
+
+### 9.7 Explicit Null Validation Defect
+
+Problem:
+
+The initial poll DTO implementation used optional
+validation that allowed explicit null values
+to bypass validation.
+
+Expected Response:
+
+HTTP 400.
+
+Actual Response:
+
+HTTP 201.
+
+Correction:
+
+Used conditional validation that skips omitted
+fields but validates explicit null values.
+
+The correction was reported as implemented.
+
+Final successful regression output specifically
+covering this correction remains unconfirmed.
+
+Lesson:
+
+Automated tests should cover omitted, null,
+invalid, and boundary input values separately.
+
+### 9.8 Kafka Lifecycle SQL Type Ambiguity
+
+Problem:
+
+Generated lifecycle SQL caused PostgreSQL
+text/varchar parameter ambiguity and HTTP 500.
+
+Correction:
+
+Inspected PostgreSQL logs and introduced explicit
+type casts.
+
+Validation:
+
+The corrected Kafka integration execution
+reported 22/22 successful scenarios.
+
+Lesson:
+
+Generated SQL must be validated against actual
+database types and execution behavior.
+
+### 9.9 WebSocket TypeScript Error
+
+Problem:
+
+The initial SecureIoAdapter implementation
+produced a TS2345 compilation error.
+
+Correction:
+
+Revised the adapter configuration to satisfy
+the expected Socket.IO server options.
 
 Validation:
 
 The corrected implementation compiled successfully.
 
-Learning point:
+Lesson:
 
-AI-generated code must be checked against the
-actual installed library versions and TypeScript
-method signatures.
+TypeScript assertions do not replace runtime
+configuration validation.
 
-The final type assertion should receive additional
-review because type assertions do not provide
-runtime validation.
-
-### 5.2 Missing Kafka Broadcast Integration
+### 9.10 Missing Kafka Broadcast Integration
 
 Problem:
 
-The initial WebSocket integration test passed
-only 7 of 15 scenarios.
-
-Observed result:
-
-    Passed: 7
-    Failed: 8
-    Total: 15
-
-Several realtime notifications were not received.
+The initial WebSocket integration execution
+passed only 7 of 15 scenarios.
 
 Investigation:
 
-Source inspection showed that some required
-broadcast integration changes were missing.
+Some required broadcast integration changes
+were missing from the Kafka module and consumers.
 
-Affected components included:
+Correction:
 
-- KafkaModule.
-- LifecycleConsumerService.
-- ResponseConsumerService.
-
-Corrective action:
-
-- Added RealtimeModule integration.
-- Connected lifecycle events to broadcast methods.
-- Connected response processing to broadcast methods.
+- Imported RealtimeModule.
+- Connected lifecycle and response consumers
+  to broadcast methods.
 - Rebuilt and restarted the Response Service.
-- Repeated the integration test.
 
-Final result:
+Final Result:
 
-    Passed: 15
-    Failed: 0
-    Total: 15
+15/15 integration scenarios passed.
 
-Learning point:
+Lesson:
 
-Providing or generating implementation code does
-not guarantee that the required changes have been
-applied to the actual project files.
+Generating code does not guarantee that all
+required changes exist in the actual repository.
 
-Source inspection and integration testing are
-necessary to verify implementation completeness.
-
-### 5.3 Automated Source Replacement Failure
+### 9.11 Automated Source Replacement Failure
 
 Problem:
 
 An AI-generated PowerShell replacement script
-failed to locate the expected source code block.
+could not locate the expected source code block.
 
-Observed error:
+Correction:
 
-    Success processing block not found. File unchanged.
+Provided corrected source files for manual
+replacement and repeated verification.
 
-Corrective action:
+Lesson:
 
-The complete corrected source file was provided
-for manual replacement.
+Source-aware changes are preferable to fragile
+text replacement scripts.
 
-The actual project file was subsequently updated
-and regression testing was repeated.
+### 9.12 SQL Benchmark Configuration Issues
 
-Validation:
+Problems:
 
-- Response Service unit tests: 20/20 PASS.
-- WebSocket integration tests: 15/15 PASS.
+- SQL transformation initially failed because
+  expected source text did not match.
+- Test database permissions were incomplete.
+- Increasing work_mem did not improve all queries.
+- The optimized Top Scorers query regressed slightly.
 
-Learning point:
+Corrections:
 
-Text-based source replacement is sensitive to
-formatting and differences between expected and
-actual source content.
+- Normalized source line endings.
+- Applied required test database migrations
+  and read permissions.
+- Retained existing production memory configuration.
+- Recorded both improvements and regressions.
 
-The exact reason for the failed text match was
-not independently established.
+Lesson:
 
-Source-aware editing and direct file inspection
-are preferable to fragile text replacement.
+An optimization should not be accepted solely
+because it improves one isolated measurement.
 
-### 5.4 Authentication Rate-Limit Issue
+### 9.13 Docker and PostgreSQL Authentication Issues
 
-Problem:
+Problems:
 
-Repeated integration test execution triggered
-HTTP 429 responses during authentication.
+- Missing Docker Compose service definitions.
+- Missing Dockerfiles.
+- Missing cookie-parser dependencies.
+- PostgreSQL authentication error 28P01.
+- PowerShell command escaping issues.
 
-AI suggested:
+Corrections:
 
-Allow the configured authentication rate-limit
-window to reset before repeating the tests.
+- Recovered deployment files from the earlier
+  frontend and deployment commit.
+- Installed required dependencies.
+- Synchronized database authentication configuration.
+- Rebuilt and started Docker services.
+- Verified migration and initialization outcomes.
 
-Corrective action:
+Lesson:
 
-The affected integration and reconnection tests
-were executed again after waiting.
+Environment configuration, persistent database
+state, dependency changes, and deployment files
+must be considered together during troubleshooting.
 
-Validation:
+## 10. Engineering Decisions and Trade-offs
 
-- Integration tests: 15/15 PASS.
-- Reconnection tests: 6/6 PASS.
+| Decision | Benefit | Trade-off |
+|---|---|---|
+| Service separation | Independent responsibilities | Deployment complexity |
+| Shared PostgreSQL instance | Simpler relational infrastructure | Shared infrastructure dependency |
+| Pessimistic locking | Protect conflicting operations | Potential lock contention |
+| Transactional outbox | Reliable event persistence | Additional writes and publishing logic |
+| Kafka processing | Asynchronous workload handling | Eventual consistency |
+| Consumer idempotency | Prevent duplicate effects | Additional persistence logic |
+| Local JWT verification | Avoid repeated Auth Service requests | Immediate revocation is more complex |
+| Socket.IO | Real-time targeted notifications | Connection management overhead |
+| REST state recovery | Recover authoritative state | Additional recovery requests |
+| PostgreSQL aggregation | Avoid unnecessary infrastructure | Database query cost |
+| Offset pagination | Simpler API implementation | Large offsets may become expensive |
+| Refresh token rotation | Improved session persistence | Additional security and lifecycle complexity |
+| Docker deployment | Reproducible environment | Configuration and resource overhead |
 
-Learning point:
+## 11. Consolidated Validation Evidence
 
-Test execution must account for existing security
-controls rather than unnecessarily disabling them.
+The following table presents observed results from
+different implementation phases.
 
-### 5.5 Temporary JWT Expiration Test Failures
+These results do not represent one complete
+final regression execution.
 
-Problem:
-
-The expiration test suite temporarily passed
-only 1 of 4 scenarios.
-
-AI suggested checking:
-
-- Public key configuration.
-- JWT issuer and audience.
-- Running service configuration.
-- Test execution environment.
-
-A subsequent execution passed all four tests.
-
-The exact root cause was not established.
-
-The issue must not be reported as a confirmed
-configuration defect.
-
-### 5.6 Incomplete Reconnection Test Output
-
-Problem:
-
-One reconnection test execution returned without
-a complete test summary.
-
-AI suggested:
-
-- Repeat execution with Node.js diagnostic flags.
-- Inspect the process exit code.
-- Verify the complete test output.
-
-Validation:
-
-The subsequent execution passed all six scenarios
-and returned exit code 0.
-
-The exact cause of the earlier incomplete output
-remains unconfirmed.
-
-## 6. Accepted AI Suggestions
-
-| Suggestion | Reason for Acceptance |
+| Validation Category | Recorded Result |
 |---|---|
-| Socket.IO integration | Supports room-based realtime communication |
-| Local RS256 verification | Preserves signing-key separation |
-| Dedicated authentication service | Separates token validation responsibilities |
-| Dedicated room authorization service | Enforces resource-level permissions |
-| Centralized broadcast service | Reduces duplicated notification logic |
-| Private user rooms | Protects submission-specific notifications |
-| JWT expiration timers | Limits expired authenticated connections |
-| REST state recovery | Recovers missed notifications |
-| Automated integration scripts | Provides repeatable functional verification |
-| Best-effort broadcasting | Separates notification delivery from durable processing |
+| Backend foundation unit tests | 15/15 passed |
+| Backend foundation E2E tests | 12/12 passed |
+| Database verification | 63/63 passed |
+| Database integration E2E tests | 24/24 passed |
+| Additional seed integrity checks | 10/10 passed |
+| Authentication unit tests | 83/83 passed |
+| Authentication E2E tests | 120/120 passed |
+| Session CRUD | 20/20 passed |
+| Session lifecycle | 18/18 passed |
+| Participant joining | 18/18 passed |
+| Session Swagger verification | 20/20 passed |
+| Initial poll retrieval | 22/22 passed |
+| Kafka smoke verification | 5/5 passed |
+| Kafka integration | 22/22 passed |
+| Session Service unit tests | 131/131 passed |
+| Response Service unit tests | 20/20 passed |
+| WebSocket authentication | 7/7 passed |
+| WebSocket integration | 15/15 passed |
+| WebSocket JWT expiration | 4/4 passed |
+| WebSocket reconnection | 6/6 passed |
+| Analytics integration and consistency | 150 successful checks |
+| SQL benchmark | 240 measured executions |
+| Maximum average SQL latency reduction | 43.094% |
+| Maximum P95 SQL latency reduction | 50.449% |
+| Docker application and infrastructure | Six services healthy |
+| Migration and initialization services | Four successful |
+| Refresh token table | Creation verified |
+| Browser refresh persistence | Manual verification passed |
+| Automatic token renewal | Manual success reported |
 
-These suggestions were implemented or adopted in
-the current architecture.
+Historical test suites may overlap across phases.
 
-The developer must be able to explain and justify
-each decision independently during evaluation.
+Their counts must not be added together to claim
+a total number of unique passing tests.
 
-## 7. Deferred Design Suggestions
+The results do not establish:
 
-### 7.1 Redis-Based Socket.IO Adapter
+- Complete production readiness.
+- Unlimited scalability.
+- Absence of all security vulnerabilities.
+- Guaranteed exactly-once event delivery.
+- Successful execution of unrecorded test scenarios.
 
-Redis-based coordination was deferred.
+## 12. Developer Contribution
 
-Reason:
+The documented developer activities include:
 
-The current implementation uses a single Response
-Service instance.
+- Executing local development commands.
+- Integrating implementation files into the project.
+- Running database migrations.
+- Starting and restarting application services.
+- Executing automated test scripts.
+- Providing actual terminal outputs.
+- Reporting compilation and runtime errors.
+- Performing manual application testing.
+- Applying corrective changes.
+- Managing project documentation.
+- Participating in performance evaluation.
+- Reverting an unsuccessful optimization.
 
-Multi-instance broadcasting should be introduced
-when horizontal scaling requirements justify it.
+AI assistance was substantial in completing
+these activities.
 
-### 7.2 Immediate Session-End Room Eviction
+The extent of independently authored code and
+independent architectural decisions must be
+described separately based on actual developer
+experience.
 
-Immediate removal of all clients from session
-rooms was deferred.
+## 13. Technical Learning Areas
 
-Reason:
+The project introduced or reinforced the
+following technical concepts:
 
-Responses accepted before session closure may
-complete asynchronous processing after closure.
+### Backend Engineering
 
-Connected clients may still require final result
-notifications.
+- NestJS modules, controllers and services.
+- Dependency injection.
+- DTO validation.
+- Exception handling.
+- REST API design.
+- Swagger documentation.
+- Automated testing.
 
-This decision requires further lifecycle and
-authorization review.
+### Database Engineering
 
-### 7.3 Broadcast Coalescing
+- PostgreSQL relational design.
+- Schema ownership.
+- TypeORM migrations.
+- Transactions.
+- Database constraints.
+- Pessimistic locking.
+- Transaction isolation.
+- Indexes and execution plans.
+- SQL aggregation.
+- Query optimization.
 
-High-frequency result notification coalescing
-was deferred.
+### Authentication and Security
 
-Reason:
+- Password hashing.
+- RS256 JWT authentication.
+- Public and private key separation.
+- RBAC.
+- Resource ownership validation.
+- Rate limiting.
+- Refresh token rotation.
+- Token hashing and revocation.
+- HttpOnly cookies.
 
-The aggregate APIs and frontend integration
-are not yet complete.
+### Event-Driven Architecture
 
-The final strategy should be evaluated using
-measured event frequency and API request volume.
-
-### 7.4 Distributed Rate Limiting
-
-Distributed WebSocket rate limiting was not
-implemented during this phase.
-
-Reason:
-
-The initial implementation focuses on a single
-service instance.
-
-Message-level abuse protection remains a security
-review item.
-
-## 8. Independent Validation and Evidence
-
-AI-generated implementation suggestions were
-evaluated through the following activities:
-
-- Local source file inspection.
-- Dependency installation.
-- TypeScript compilation.
-- Application startup verification.
-- Kafka consumer startup inspection.
-- Automated unit testing.
-- WebSocket integration testing.
-- JWT expiration testing.
-- Reconnection testing.
-- Lint verification.
-- Production dependency auditing.
-
-### Latest Verified Regression Results
-
-| Category | Passed | Failed |
-|---|---:|---:|
-| Session Service unit tests | 131 | 0 |
-| Response Service unit tests | 20 | 0 |
-| WebSocket authentication | 7 | 0 |
-| WebSocket integration | 15 | 0 |
-| JWT expiration | 4 | 0 |
-| Reconnection | 6 | 0 |
-| Total | 183 | 0 |
-
-The results represent the latest successful
-execution of each test category.
-
-They do not establish that all possible defects
-have been identified.
-
-## 9. Responsible AI Usage
-
-The following principles apply to AI-assisted
-development:
-
-- Do not treat generated code as automatically correct.
-- Validate implementation against project requirements.
-- Inspect actual source files before applying changes.
-- Verify generated code using local execution.
-- Record implementation failures honestly.
-- Do not fabricate test results.
-- Do not fabricate performance measurements.
-- Do not commit private keys or environment secrets.
-- Preserve existing service boundaries.
-- Document unresolved limitations.
-- Review AI-generated code before final submission.
-- Explain implementation decisions independently.
-
-AI assistance does not replace developer
-responsibility for the submitted implementation.
-
-## 10. Security and Confidentiality
-
-The realtime implementation uses environment-based
-configuration and public-key JWT verification.
-
-Private signing keys and actual environment secrets
-must not be included in source code, documentation,
-Git commits, or shared AI prompts.
-
-Synthetic JWTs and generated test credentials
-are restricted to local testing.
-
-Any accidentally disclosed development credentials
-should be rotated.
-
-The current dependency audit results do not replace
-a complete application security assessment.
-
-## 11. Developer Learning Objectives
-
-The following concepts require independent
-understanding before the final technical evaluation:
-
-- WebSocket protocol and Socket.IO abstraction.
-- HTTP requests versus persistent connections.
-- JWT signature verification.
-- RS256 private and public key separation.
-- Authentication versus authorization.
-- Socket.IO rooms and targeted broadcasting.
-- Session ownership and participant membership.
-- Kafka producer and consumer responsibilities.
-- Manual Kafka offset management.
-- Database transaction boundaries.
-- Idempotent response processing.
+- Kafka producers and consumers.
+- Topics and partitions.
+- Consumer groups.
+- Offset management.
+- Transactional Outbox Pattern.
+- Idempotency.
+- Retry strategies.
 - Eventual consistency.
-- Best-effort realtime delivery.
-- JWT expiration and connection cleanup.
-- REST-based state recovery.
-- Integration testing and regression testing.
 
-Understanding must be demonstrated through
-independent explanation and practical debugging.
+### Real-Time Communication
 
-## 12. Could the Implementation Be Completed Without AI?
+- WebSocket connections.
+- Socket.IO rooms.
+- Event broadcasting.
+- Private notifications.
+- Connection authentication.
+- Token expiration.
+- Reconnection and state recovery.
 
-The implementation is technically achievable using
-official framework documentation, library references,
-independent coding, and manual testing.
+### DevOps and Performance
 
-AI assistance accelerated component design,
-implementation drafting, test generation, and
-debugging during this phase.
+- Docker containers.
+- Docker Compose.
+- Health checks.
+- Database initialization.
+- Environment configuration.
+- Performance benchmarking.
+- Average and P95 latency.
+- Regression analysis.
+- Optimization trade-offs.
 
-However, the extent to which the developer could
-independently reproduce the complete implementation
-has not yet been assessed.
+These are technical learning areas covered during
+development, not claims of independently verified
+mastery.
 
-Independent implementation exercises and mentor
-review are required to establish that capability.
+## 14. Independent Developer Reflection
 
-## 13. Developer Reflection
+This section must be completed by the developer
+using actual personal experience.
 
-The following questions must be answered by the
-developer in their own words before final submission.
+### 14.1 Concepts I Can Explain Independently
 
-### What did I understand independently?
+[Developer reflection pending.]
 
-Developer reflection pending.
+### 14.2 Components I Can Implement Without AI
 
-### Which AI-generated suggestion required the most correction?
+[Developer reflection pending.]
 
-Developer reflection pending.
+### 14.3 AI Suggestions I Personally Evaluated
 
-### Which components can I implement without AI assistance?
+[Developer reflection pending.]
 
-Developer reflection pending.
+### 14.4 Problems I Investigated Independently
 
-### What would I change if implementing the realtime layer again?
+[Developer reflection pending.]
 
-Developer reflection pending.
+### 14.5 Most Important Lessons Learned
 
-### How did I verify that the generated code was correct?
+[Developer reflection pending.]
 
-Developer reflection pending.
+### 14.6 Areas Requiring Further Practice
 
-These reflections must not be replaced with
-AI-generated claims of personal understanding.
+[Developer reflection pending.]
 
-## 14. Remaining Verification
+### 14.7 Could This Project Be Completed Without AI?
 
-- Dedicated realtime service unit tests.
-- Additional authorized-client payload validation tests.
-- WebSocket message rate limiting.
-- Room cleanup stress testing.
-- Token revocation and role-change handling.
-- Automatic frontend reconnection.
-- Frontend event deduplication.
-- Snapshot reconciliation.
+The application is technically achievable using
+official documentation, framework references,
+independent implementation, debugging, and testing.
+
+AI accelerated architecture exploration,
+implementation drafting, troubleshooting,
+test generation, and documentation.
+
+However, the developer's ability to independently
+reproduce the complete implementation has not
+been formally assessed.
+
+## 15. Responsible AI Usage
+
+The following principles were used to guide
+AI-assisted development:
+
+- Treat generated code as a draft requiring validation.
+- Verify implementation against actual requirements.
+- Inspect installed dependencies and configuration.
+- Execute tests instead of relying on predicted results.
+- Record both successful and failed experiments.
+- Do not fabricate performance measurements.
+- Do not claim unexecuted tests as successful.
+- Avoid unnecessary infrastructure.
+- Preserve existing security controls.
+- Protect credentials and sensitive information.
+- Disclose substantial AI-generated contributions.
+- Record unresolved problems and limitations.
+- Seek mentor clarification for ambiguous requirements.
+- Maintain responsibility for the submitted work.
+
+## 16. Security and Confidentiality
+
+The following information must not be included
+in committed documentation or unauthorized AI prompts:
+
+- Production credentials.
+- Private RSA signing keys.
+- Database passwords.
+- Raw refresh tokens.
+- Active authentication tokens.
+- Confidential company source code.
+- Sensitive user information.
+- Production environment configuration secrets.
+
+Development and test credentials should remain
+restricted to their intended environments.
+
+Dependency audits provide useful evidence but do
+not replace an application-level security review.
+
+## 17. Remaining Limitations and Review Items
+
+- Independent developer review of AI-generated code.
+- Completion of personal learning reflections.
+- Mentor confirmation of outbox acceptance semantics.
+- Complete Kafka retry exhaustion verification.
+- Complete Kafka failure-recovery verification.
+- Lifecycle event ordering verification.
+- Dedicated WebSocket security and stress tests.
 - Multi-instance broadcasting evaluation.
-- Remaining Kafka recovery verification.
-- Load testing with 200 or more participants.
+- Complete final frontend regression evidence.
+- Automated refresh token security regression tests.
+- Production HTTPS and cookie security verification.
+- Complete final post-refresh authentication regression.
+- Complete application-level performance evidence.
+- Documentation of the reverted load-test experiment.
+- Final production readiness assessment.
 
-No unverified performance or production readiness
-claims are included.
+Items without recorded verification evidence are
+not represented as successfully completed.
 
-## 15. References
+## 18. Part 2 - Production API Optimization
 
-- NestJS WebSocket Gateways:
-  https://docs.nestjs.com/websockets/gateways
+Part 2 concerns auditing and optimizing assigned
+production applications.
 
-- NestJS WebSocket Adapters:
-  https://docs.nestjs.com/websockets/adapter
+This report covers the Real-Time Live Polling
+& Feedback Platform under Part 1.
 
-- Socket.IO Rooms:
-  https://socket.io/docs/v4/rooms/
+The supplied records do not establish the current
+implementation or completion status of Part 2.
 
-- Socket.IO Middleware:
-  https://socket.io/docs/v4/middlewares/
+Part 2 AI assistance must be documented separately
+when relevant work and validation evidence are
+available.
 
-- Socket.IO Disconnection Handling:
-  https://socket.io/docs/v4/tutorial/handling-disconnections
+Confidential production code and data must only
+be shared with AI tools when permitted by
+organizational policy.
 
-- KafkaJS Documentation:
-  https://kafka.js.org/docs/getting-started
+## 19. Related Documentation
 
-These references are provided for independent
-technical review.
-
-They do not imply that every implementation decision
-was independently derived from these references.
-
-## 16. Related Project Documentation
-
-- docs/architecture.md
-- docs/realtime-websocket-design.md
-- docs/kafka-integration-design.md
-- docs/authentication-design.md
-- docs/testing-performance-report.md
+- README.md
 - AI_LOG.md
+- docs/requirements.md
+- docs/user-stories.md
+- docs/architecture.md
+- docs/authentication-design.md
+- docs/kafka-integration-design.md
+- docs/realtime-websocket-design.md
+- docs/testing-performance-report.md
 
-## 17. Conclusion
+The chronological AI interaction records are
+maintained in:
 
-AI assistance contributed substantially to the
-design, implementation, debugging, testing, and
-documentation of the Day 8 realtime communication
-layer.
+[AI_LOG.md](../AI_LOG.md)
 
-Implementation-level suggestions required local
-verification and correction.
+## 20. Conclusion
 
-The initial integration failures demonstrated
-the importance of inspecting actual source files
-and executing automated tests.
+OpenAI ChatGPT provided substantial assistance
+throughout the development of the Real-Time Live
+Polling & Feedback Platform.
 
-The latest successful regression executions
-passed 183 checks.
+The assistance covered architecture design,
+implementation-level code generation, database
+design, authentication, Kafka processing,
+real-time communication, analytics, deployment,
+testing, debugging, and documentation.
 
-Remaining security, recovery, frontend, and
-performance work must be completed before final
-production readiness assessment.
+Several AI-generated suggestions required
+correction, modification, or rejection after
+local execution and technical evaluation.
 
-Independent understanding and developer reflection
-remain essential requirements for the final
-technical evaluation.
+The project demonstrates the importance of
+combining AI-assisted development with actual
+implementation, testing, measured performance
+analysis, and transparent documentation.
+
+AI assistance accelerated development but does
+not replace independent technical understanding,
+engineering responsibility, security review,
+or mentor evaluation.
