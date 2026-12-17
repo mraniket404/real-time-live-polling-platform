@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { join } from 'node:path';
 
 import { User } from '../users/entities/user.entity';
+import { RefreshToken } from '../auth/entities/refresh-token.entity';
 
 function getRequiredEnv(key: string): string {
   const value = process.env[key];
@@ -43,7 +44,10 @@ const AppDataSource = new DataSource({
 
   schema: getRequiredEnv('DB_SCHEMA'),
 
-  entities: [User],
+  entities: [
+    User,
+    RefreshToken,
+  ],
 
   migrations: [
     join(__dirname, 'migrations', '*.{ts,js}'),

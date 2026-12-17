@@ -1896,3 +1896,88 @@ To be completed by the developer:
 ### Limitations
 
 AI-generated code and documentation require developer review. Synthetic benchmark measurements must not be represented as production or end-to-end API performance.
+
+## Entry 014 — Authentication Session Persistence
+
+**Date:** 17 December 2026
+
+**Feature:** Refresh Token and Session Persistence
+
+**AI Tool Used:** ChatGPT
+
+### Problem Identified
+
+During manual application testing, I observed that users
+were logged out after the 15-minute access token expired.
+
+### Purpose of AI Usage
+
+- Understand secure refresh token implementation.
+- Compare extending JWT expiry with token rotation.
+- Implement backend and frontend token renewal.
+- Update WebSocket authentication.
+- Resolve Docker deployment and migration errors.
+
+### Prompt Summary
+
+Implement secure session persistence using short-lived
+JWT access tokens, refresh token rotation, HttpOnly
+cookies, PostgreSQL storage, and automatic frontend
+token renewal.
+
+### AI Assistance Received
+
+- Refresh token database schema and migration.
+- Token generation, hashing, rotation, and revocation.
+- Authentication service and controller implementation.
+- Frontend refresh management and request interception.
+- WebSocket credential renewal.
+- Docker troubleshooting and documentation.
+
+### Engineering Decisions
+
+- Retain the 15-minute access token lifetime.
+- Use a 7-day refresh session lifetime.
+- Store refresh token hashes instead of raw tokens.
+- Use HttpOnly cookies instead of JavaScript-accessible
+  refresh token storage.
+- Revoke refresh token families during logout.
+- Avoid automatically replaying failed mutation requests.
+
+### Issues Encountered
+
+- Missing Docker Compose service definitions.
+- Missing Dockerfiles.
+- Missing cookie-parser dependencies.
+- PostgreSQL password authentication failure (28P01).
+- PowerShell command escaping issues.
+
+### Resolution and Validation
+
+- Recovered missing deployment files from the earlier
+  frontend and deployment commit.
+- Installed required cookie-parser dependencies.
+- Synchronized PostgreSQL authentication credentials.
+- Successfully built Docker images.
+- Verified six healthy application/infrastructure services.
+- Verified four successful migration/initialization services.
+- Verified refresh token table creation.
+- Confirmed session persistence after a hard browser refresh.
+- Automatic token renewal was reported successful
+  during manual testing.
+
+### Limitations
+
+Dedicated automated refresh token security tests and
+production HTTPS verification remain pending.
+
+### Learning and Reflection
+
+[Complete this section in your own words, explaining
+what you understood, which AI suggestions you evaluated,
+and what you could implement independently.]
+
+### Final Outcome
+
+Introduced an authentication usability improvement
+beyond the explicit JWT requirements in the project brief.

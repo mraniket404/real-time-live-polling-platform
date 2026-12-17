@@ -13,14 +13,30 @@ import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 
 import { UsersService } from '../users/users.service';
+import { User } from '../users/entities/user.entity';
 
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 
-import type { JwtPayload } from './interfaces/jwt-payload.interface';
-import type { AuthenticatedUser } from './interfaces/authenticated-user.interface';
+import {
+  RefreshTokenService,
+} from './refresh-token.service';
+
+import type {
+  JwtPayload,
+} from './interfaces/jwt-payload.interface';
+
+import type {
+  AuthenticatedUser,
+} from './interfaces/authenticated-user.interface';
+
+export interface AuthSessionResult {
+  response: LoginResponseDto;
+  refreshToken: string;
+  refreshExpiresAt: Date;
+}
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -32,6 +48,7 @@ export class AuthService implements OnModuleInit {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly refreshTokenService: RefreshTokenService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -39,6 +56,42 @@ export class AuthService implements OnModuleInit {
       randomBytes(32).toString('hex'),
       this.saltRounds,
     );
+  }
+
+  private toUserResponse(
+    user: User,
+  ): UserResponseDto {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+  }
+
+  private async issueAccessToken(
+    user: User,
+  ): Promise<LoginResponseDto> {
+    const payload: JwtPayload = {
+      sub: user.id,
+      role: user.role,
+    };
+
+    const accessToken =
+      await this.jwtService.signAsync(payload);
+
+    const expiresIn = Number(
+      this.configService.getOrThrow<string>(
+        'JWT_ACCESS_TOKEN_TTL',
+      ),
+    );
+
+    return {
+      accessToken,
+      tokenType: 'Bearer',
+      expiresIn,
+      user: this.toUserResponse(user),
+    };
   }
 
   async register(
@@ -67,12 +120,8 @@ export class AuthService implements OnModuleInit {
         passwordHash,
       });
 
-      return {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      };
+      return this.toUserResponse(user);
+
     } catch (error: unknown) {
       if (error instanceof QueryFailedError) {
         const driverError = error.driverError as {
@@ -96,7 +145,7 @@ export class AuthService implements OnModuleInit {
 
   async login(
     loginDto: LoginDto,
-  ): Promise<LoginResponseDto> {
+  ): Promise<AuthSessionResult> {
     const { email, password } = loginDto;
 
     const user =
@@ -118,31 +167,49 @@ export class AuthService implements OnModuleInit {
       );
     }
 
-    const payload: JwtPayload = {
-      sub: user.id,
-      role: user.role,
-    };
+    const response =
+      await this.issueAccessToken(user);
 
-    const accessToken =
-      await this.jwtService.signAsync(payload);
-
-    const expiresIn = Number(
-      this.configService.getOrThrow<string>(
-        'JWT_ACCESS_TOKEN_TTL',
-      ),
-    );
+    const session =
+      await this.refreshTokenService.createSession(
+        user.id,
+      );
 
     return {
-      accessToken,
-      tokenType: 'Bearer',
-      expiresIn,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
+      response,
+      refreshToken: session.refreshToken,
+      refreshExpiresAt: session.expiresAt,
     };
+  }
+
+  async refresh(
+    refreshToken: string,
+  ): Promise<AuthSessionResult> {
+    const session =
+      await this.refreshTokenService.rotateToken(
+        refreshToken,
+      );
+
+    const response =
+      await this.issueAccessToken(session.user);
+
+    return {
+      response,
+      refreshToken: session.refreshToken,
+      refreshExpiresAt: session.expiresAt,
+    };
+  }
+
+  async logout(
+    refreshToken: string | null,
+  ): Promise<void> {
+    if (!refreshToken) {
+      return;
+    }
+
+    await this.refreshTokenService.revokeSession(
+      refreshToken,
+    );
   }
 
   async getProfile(
@@ -164,11 +231,6 @@ export class AuthService implements OnModuleInit {
       );
     }
 
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    };
+    return this.toUserResponse(user);
   }
 }
