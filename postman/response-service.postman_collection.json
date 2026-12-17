@@ -1,0 +1,2317 @@
+{
+    "item": [
+        {
+            "name": "api",
+            "description": "",
+            "item": [
+                {
+                    "name": "v1",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "0d6f5291-429c-4849-823f-3d9db4f5d19a",
+                            "name": "App Controller get Hello",
+                            "request": {
+                                "name": "App Controller get Hello",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "cec2ef9c-8ad2-488e-924d-28b0e5b3c4e3",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "api",
+                                                "v1"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        },
+                        {
+                            "name": "polls",
+                            "description": "",
+                            "item": [
+                                {
+                                    "name": "{pollId}",
+                                    "description": "",
+                                    "item": [
+                                        {
+                                            "name": "results",
+                                            "description": "",
+                                            "item": [
+                                                {
+                                                    "id": "bce55720-a8f9-409a-8f44-b828d48495ff",
+                                                    "name": "Get aggregated poll results",
+                                                    "request": {
+                                                        "name": "Get aggregated poll results",
+                                                        "description": {
+                                                            "content": "Returns persisted response counts, participation rate, option distribution or rating statistics. Participants cannot view open quiz results.",
+                                                            "type": "text/plain"
+                                                        },
+                                                        "url": {
+                                                            "path": [
+                                                                "api",
+                                                                "v1",
+                                                                "polls",
+                                                                ":pollId",
+                                                                "results"
+                                                            ],
+                                                            "host": [
+                                                                "{{baseUrl}}"
+                                                            ],
+                                                            "query": [],
+                                                            "variable": [
+                                                                {
+                                                                    "type": "any",
+                                                                    "value": "<uuid>",
+                                                                    "key": "pollId",
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "(Required) Poll UUID",
+                                                                        "type": "text/plain"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        "header": [
+                                                            {
+                                                                "key": "Accept",
+                                                                "value": "application/json"
+                                                            }
+                                                        ],
+                                                        "method": "GET",
+                                                        "body": {},
+                                                        "auth": {
+                                                            "type": "bearer",
+                                                            "bearer": [
+                                                                {
+                                                                    "key": "token",
+                                                                    "value": "{{bearerToken}}"
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "response": [
+                                                        {
+                                                            "id": "c6e916b1-0392-4558-8d62-56b800d5a9a1",
+                                                            "name": "Poll results returned successfully",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "results"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Poll UUID",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "key": "Accept",
+                                                                        "value": "application/json"
+                                                                    },
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "OK",
+                                                            "code": 200,
+                                                            "header": [
+                                                                {
+                                                                    "key": "Content-Type",
+                                                                    "value": "application/json"
+                                                                }
+                                                            ],
+                                                            "body": "{\n  \"pollId\": \"<uuid>\",\n  \"sessionId\": \"<uuid>\",\n  \"question\": \"<string>\",\n  \"type\": \"SHORT_TEXT\",\n  \"status\": \"CLOSED\",\n  \"isQuiz\": \"<boolean>\",\n  \"totalResponses\": \"<number>\",\n  \"totalParticipants\": \"<number>\",\n  \"participationRate\": \"<number>\",\n  \"options\": [\n    {\n      \"optionId\": \"<uuid>\",\n      \"text\": \"<string>\",\n      \"position\": \"<number>\",\n      \"votes\": \"<number>\",\n      \"percentage\": \"<number>\"\n    },\n    {\n      \"optionId\": \"<uuid>\",\n      \"text\": \"<string>\",\n      \"position\": \"<number>\",\n      \"votes\": \"<number>\",\n      \"percentage\": \"<number>\"\n    }\n  ],\n  \"rating\": {\n    \"min\": \"<number>\",\n    \"max\": \"<number>\",\n    \"average\": \"<number>\",\n    \"distribution\": [\n      {\n        \"rating\": \"<number>\",\n        \"count\": \"<number>\",\n        \"percentage\": \"<number>\"\n      },\n      {\n        \"rating\": \"<number>\",\n        \"count\": \"<number>\",\n        \"percentage\": \"<number>\"\n      }\n    ]\n  },\n  \"generatedAt\": \"<dateTime>\"\n}",
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "json"
+                                                        },
+                                                        {
+                                                            "id": "18326649-8054-4bf9-96ed-749e989703cd",
+                                                            "name": "Invalid poll UUID",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "results"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Poll UUID",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Bad Request",
+                                                            "code": 400,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "0eba33c7-de3f-4df2-9c41-281cbbc178a9",
+                                                            "name": "Missing or invalid access token",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "results"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Poll UUID",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Unauthorized",
+                                                            "code": 401,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "a56351eb-c941-4084-a6c0-e85386a80788",
+                                                            "name": "Poll results access denied",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "results"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Poll UUID",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Forbidden",
+                                                            "code": 403,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "59765688-ee4b-4a2c-9369-6f5ef62476ec",
+                                                            "name": "Poll not found",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "results"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Poll UUID",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Not Found",
+                                                            "code": 404,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "dbd980c8-4a0a-44fb-97ff-0cebac536c30",
+                                                            "name": "Unexpected internal error",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "results"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Poll UUID",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Internal Server Error",
+                                                            "code": 500,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        }
+                                                    ],
+                                                    "event": [],
+                                                    "protocolProfileBehavior": {
+                                                        "disableBodyPruning": true
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "analytics",
+                                            "description": "",
+                                            "item": [
+                                                {
+                                                    "id": "d7ad41a4-aeca-43f6-8eba-69e058309b64",
+                                                    "name": "Get detailed poll analytics",
+                                                    "request": {
+                                                        "name": "Get detailed poll analytics",
+                                                        "description": {
+                                                            "content": "Returns participation, response distribution, response time, quiz scoring and short-text statistics for the poll-owning host.",
+                                                            "type": "text/plain"
+                                                        },
+                                                        "url": {
+                                                            "path": [
+                                                                "api",
+                                                                "v1",
+                                                                "polls",
+                                                                ":pollId",
+                                                                "analytics"
+                                                            ],
+                                                            "host": [
+                                                                "{{baseUrl}}"
+                                                            ],
+                                                            "query": [],
+                                                            "variable": [
+                                                                {
+                                                                    "type": "any",
+                                                                    "value": "<uuid>",
+                                                                    "key": "pollId",
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "(Required) Unique poll identifier",
+                                                                        "type": "text/plain"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        "header": [
+                                                            {
+                                                                "key": "Accept",
+                                                                "value": "application/json"
+                                                            }
+                                                        ],
+                                                        "method": "GET",
+                                                        "body": {},
+                                                        "auth": {
+                                                            "type": "bearer",
+                                                            "bearer": [
+                                                                {
+                                                                    "key": "token",
+                                                                    "value": "{{bearerToken}}"
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "response": [
+                                                        {
+                                                            "id": "9e7a6e48-388b-469c-a3dd-4914708535a5",
+                                                            "name": "Poll analytics retrieved successfully",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique poll identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "key": "Accept",
+                                                                        "value": "application/json"
+                                                                    },
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "OK",
+                                                            "code": 200,
+                                                            "header": [
+                                                                {
+                                                                    "key": "Content-Type",
+                                                                    "value": "application/json"
+                                                                }
+                                                            ],
+                                                            "body": "{\n  \"pollId\": \"<uuid>\",\n  \"sessionId\": \"<uuid>\",\n  \"question\": \"<string>\",\n  \"type\": \"SHORT_TEXT\",\n  \"status\": \"CLOSED\",\n  \"isQuiz\": \"<boolean>\",\n  \"totalResponses\": \"<number>\",\n  \"totalParticipants\": \"<number>\",\n  \"participationRate\": \"<number>\",\n  \"options\": [\n    {\n      \"optionId\": \"<uuid>\",\n      \"text\": \"<string>\",\n      \"position\": \"<number>\",\n      \"votes\": \"<number>\",\n      \"percentage\": \"<number>\"\n    },\n    {\n      \"optionId\": \"<uuid>\",\n      \"text\": \"<string>\",\n      \"position\": \"<number>\",\n      \"votes\": \"<number>\",\n      \"percentage\": \"<number>\"\n    }\n  ],\n  \"rating\": {\n    \"min\": \"<number>\",\n    \"max\": \"<number>\",\n    \"average\": \"<number>\",\n    \"distribution\": [\n      {\n        \"rating\": \"<number>\",\n        \"count\": \"<number>\",\n        \"percentage\": \"<number>\"\n      },\n      {\n        \"rating\": \"<number>\",\n        \"count\": \"<number>\",\n        \"percentage\": \"<number>\"\n      }\n    ]\n  },\n  \"generatedAt\": \"<dateTime>\",\n  \"unansweredParticipants\": \"<number>\",\n  \"responseTime\": {\n    \"minimumMs\": \"<number>\",\n    \"maximumMs\": \"<number>\",\n    \"averageMs\": \"<number>\"\n  },\n  \"quiz\": {\n    \"maximumPoints\": \"<number>\",\n    \"correctResponses\": \"<number>\",\n    \"incorrectResponses\": \"<number>\",\n    \"accuracyRate\": \"<number>\",\n    \"averageScore\": \"<number>\",\n    \"minimumScore\": \"<number>\",\n    \"maximumScore\": \"<number>\",\n    \"totalScore\": \"<number>\"\n  },\n  \"shortText\": {\n    \"totalAnswers\": \"<number>\",\n    \"minimumLength\": \"<number>\",\n    \"maximumLength\": \"<number>\",\n    \"averageLength\": \"<number>\"\n  }\n}",
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "json"
+                                                        },
+                                                        {
+                                                            "id": "9ac0804f-bd6a-40e2-8e58-ca468fa430a6",
+                                                            "name": "Invalid poll identifier",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique poll identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Bad Request",
+                                                            "code": 400,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "a3bf2786-5ab3-4dbb-97ed-4243f41b7e2b",
+                                                            "name": "Missing or invalid access token",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique poll identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Unauthorized",
+                                                            "code": 401,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "ad38dad5-4251-47d0-bed8-ba9ad688d8b8",
+                                                            "name": "Insufficient permissions",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique poll identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Forbidden",
+                                                            "code": 403,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "f19f9321-783d-481a-a428-5fe26e994cc2",
+                                                            "name": "Poll not found",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique poll identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Not Found",
+                                                            "code": 404,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "2e7e0bd0-3080-44a0-b986-9f755ae92621",
+                                                            "name": "Internal analytics processing error",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "polls",
+                                                                        ":pollId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique poll identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "pollId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Internal Server Error",
+                                                            "code": 500,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        }
+                                                    ],
+                                                    "event": [],
+                                                    "protocolProfileBehavior": {
+                                                        "disableBodyPruning": true
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "sessions",
+                            "description": "",
+                            "item": [
+                                {
+                                    "name": "{sessionId}",
+                                    "description": "",
+                                    "item": [
+                                        {
+                                            "name": "leaderboard",
+                                            "description": "",
+                                            "item": [
+                                                {
+                                                    "id": "fc352d7b-0e34-432e-8bc0-0fbcbd17a46f",
+                                                    "name": "Get session quiz leaderboard",
+                                                    "request": {
+                                                        "name": "Get session quiz leaderboard",
+                                                        "description": {
+                                                            "content": "Returns a paginated quiz leaderboard with participant scores, rankings, attempted questions, correct answers, and average response times. Session owners can view open and closed quiz scores. Joined participants can view closed quiz scores only.",
+                                                            "type": "text/plain"
+                                                        },
+                                                        "url": {
+                                                            "path": [
+                                                                "api",
+                                                                "v1",
+                                                                "sessions",
+                                                                ":sessionId",
+                                                                "leaderboard"
+                                                            ],
+                                                            "host": [
+                                                                "{{baseUrl}}"
+                                                            ],
+                                                            "query": [
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "Page number",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "page",
+                                                                    "value": "1"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "Number of participants per page",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "limit",
+                                                                    "value": "10"
+                                                                }
+                                                            ],
+                                                            "variable": [
+                                                                {
+                                                                    "type": "any",
+                                                                    "value": "<uuid>",
+                                                                    "key": "sessionId",
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "(Required) Unique identifier of the session",
+                                                                        "type": "text/plain"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        "header": [
+                                                            {
+                                                                "key": "Accept",
+                                                                "value": "application/json"
+                                                            }
+                                                        ],
+                                                        "method": "GET",
+                                                        "body": {},
+                                                        "auth": {
+                                                            "type": "bearer",
+                                                            "bearer": [
+                                                                {
+                                                                    "key": "token",
+                                                                    "value": "{{bearerToken}}"
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "response": [
+                                                        {
+                                                            "id": "5b57c4fa-195a-49f5-a2ab-d729fc3d4209",
+                                                            "name": "Leaderboard retrieved successfully",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "leaderboard"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Page number",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Number of participants per page",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique identifier of the session",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "key": "Accept",
+                                                                        "value": "application/json"
+                                                                    },
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "OK",
+                                                            "code": 200,
+                                                            "header": [
+                                                                {
+                                                                    "key": "Content-Type",
+                                                                    "value": "application/json"
+                                                                }
+                                                            ],
+                                                            "body": "{\n  \"sessionId\": \"<uuid>\",\n  \"sessionTitle\": \"<string>\",\n  \"sessionStatus\": \"ENDED\",\n  \"totalParticipants\": \"<number>\",\n  \"totalQuizPolls\": \"<number>\",\n  \"maximumScore\": \"<number>\",\n  \"data\": [\n    {\n      \"rank\": \"<number>\",\n      \"participantId\": \"<uuid>\",\n      \"participantName\": \"<string>\",\n      \"totalScore\": \"<number>\",\n      \"attemptedQuestions\": \"<number>\",\n      \"correctAnswers\": \"<number>\",\n      \"averageResponseTimeMs\": \"<number>\"\n    },\n    {\n      \"rank\": \"<number>\",\n      \"participantId\": \"<uuid>\",\n      \"participantName\": \"<string>\",\n      \"totalScore\": \"<number>\",\n      \"attemptedQuestions\": \"<number>\",\n      \"correctAnswers\": \"<number>\",\n      \"averageResponseTimeMs\": \"<number>\"\n    }\n  ],\n  \"meta\": {\n    \"page\": \"<number>\",\n    \"limit\": \"<number>\",\n    \"total\": \"<number>\",\n    \"totalPages\": \"<number>\"\n  },\n  \"generatedAt\": \"<dateTime>\"\n}",
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "json"
+                                                        },
+                                                        {
+                                                            "id": "369acbcc-ec9f-4c54-a1bb-6e1aa0578668",
+                                                            "name": "Invalid session UUID or pagination parameters",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "leaderboard"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Page number",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Number of participants per page",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique identifier of the session",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Bad Request",
+                                                            "code": 400,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "90f8a62e-d1ef-4937-86ab-298c791e6cf8",
+                                                            "name": "Missing, invalid, or expired access token",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "leaderboard"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Page number",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Number of participants per page",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique identifier of the session",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Unauthorized",
+                                                            "code": 401,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "1b1752b6-8113-466c-b350-534bb244ae5a",
+                                                            "name": "User is not authorized to access this leaderboard",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "leaderboard"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Page number",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Number of participants per page",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique identifier of the session",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Forbidden",
+                                                            "code": 403,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "08a35db7-9c92-4155-a2d2-85ee6fa41fc0",
+                                                            "name": "Session not found",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "leaderboard"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Page number",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Number of participants per page",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique identifier of the session",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Not Found",
+                                                            "code": 404,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "995bb301-998f-45f4-88d1-b966743e2564",
+                                                            "name": "Unexpected error while retrieving leaderboard",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "leaderboard"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Page number",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Number of participants per page",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique identifier of the session",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Internal Server Error",
+                                                            "code": 500,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        }
+                                                    ],
+                                                    "event": [],
+                                                    "protocolProfileBehavior": {
+                                                        "disableBodyPruning": true
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "analytics",
+                                            "description": "",
+                                            "item": [
+                                                {
+                                                    "id": "56a4bcb8-e6d3-47cf-8f29-ae60556bf20c",
+                                                    "name": "Get complete session analytics",
+                                                    "request": {
+                                                        "name": "Get complete session analytics",
+                                                        "description": {
+                                                            "content": "Returns session participation statistics, poll type and status distributions, response time statistics, quiz performance, top scorers and paginated poll-wise analytics. Only the session owner can access this endpoint. Date filters apply to poll opening timestamps.",
+                                                            "type": "text/plain"
+                                                        },
+                                                        "url": {
+                                                            "path": [
+                                                                "api",
+                                                                "v1",
+                                                                "sessions",
+                                                                ":sessionId",
+                                                                "analytics"
+                                                            ],
+                                                            "host": [
+                                                                "{{baseUrl}}"
+                                                            ],
+                                                            "query": [
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "pollType",
+                                                                    "value": "RATING"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "pollStatus",
+                                                                    "value": "CLOSED"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "Include polls opened at or after this timestamp",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "from",
+                                                                    "value": "<dateTime>"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "Include polls opened at or before this timestamp",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "to",
+                                                                    "value": "<dateTime>"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "topLimit",
+                                                                    "value": "5"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "page",
+                                                                    "value": "1"
+                                                                },
+                                                                {
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "",
+                                                                        "type": "text/plain"
+                                                                    },
+                                                                    "key": "limit",
+                                                                    "value": "10"
+                                                                }
+                                                            ],
+                                                            "variable": [
+                                                                {
+                                                                    "type": "any",
+                                                                    "value": "<uuid>",
+                                                                    "key": "sessionId",
+                                                                    "disabled": false,
+                                                                    "description": {
+                                                                        "content": "(Required) Unique session identifier",
+                                                                        "type": "text/plain"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        "header": [
+                                                            {
+                                                                "key": "Accept",
+                                                                "value": "application/json"
+                                                            }
+                                                        ],
+                                                        "method": "GET",
+                                                        "body": {},
+                                                        "auth": {
+                                                            "type": "bearer",
+                                                            "bearer": [
+                                                                {
+                                                                    "key": "token",
+                                                                    "value": "{{bearerToken}}"
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "response": [
+                                                        {
+                                                            "id": "98da5f4f-4f93-4005-b68f-dcd7d8056a81",
+                                                            "name": "Session analytics retrieved successfully",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollType",
+                                                                            "value": "RATING"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollStatus",
+                                                                            "value": "CLOSED"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or after this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "from",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or before this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "to",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "topLimit",
+                                                                            "value": "5"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique session identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "key": "Accept",
+                                                                        "value": "application/json"
+                                                                    },
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "OK",
+                                                            "code": 200,
+                                                            "header": [
+                                                                {
+                                                                    "key": "Content-Type",
+                                                                    "value": "application/json"
+                                                                }
+                                                            ],
+                                                            "body": "{\n  \"sessionId\": \"<uuid>\",\n  \"sessionTitle\": \"<string>\",\n  \"sessionStatus\": \"LIVE\",\n  \"filters\": {\n    \"pollType\": \"SHORT_TEXT\",\n    \"pollStatus\": \"DRAFT\",\n    \"from\": \"<dateTime>\",\n    \"to\": \"<dateTime>\"\n  },\n  \"summary\": {\n    \"totalParticipants\": \"<number>\",\n    \"activeParticipants\": \"<number>\",\n    \"inactiveParticipants\": \"<number>\",\n    \"totalPolls\": \"<number>\",\n    \"totalResponses\": \"<number>\",\n    \"eligibleResponseOpportunities\": \"<number>\",\n    \"overallParticipationRate\": \"<number>\"\n  },\n  \"pollTypeDistribution\": {\n    \"singleChoice\": \"<number>\",\n    \"multipleChoice\": \"<number>\",\n    \"rating\": \"<number>\",\n    \"shortText\": \"<number>\"\n  },\n  \"pollStatusDistribution\": {\n    \"draft\": \"<number>\",\n    \"open\": \"<number>\",\n    \"closed\": \"<number>\"\n  },\n  \"responseTime\": {\n    \"minimumMs\": \"<number>\",\n    \"maximumMs\": \"<number>\",\n    \"averageMs\": \"<number>\"\n  },\n  \"quiz\": {\n    \"totalQuizPolls\": \"<number>\",\n    \"totalQuizResponses\": \"<number>\",\n    \"correctResponses\": \"<number>\",\n    \"incorrectResponses\": \"<number>\",\n    \"accuracyRate\": \"<number>\",\n    \"maximumPossibleScore\": \"<number>\",\n    \"totalAwardedScore\": \"<number>\",\n    \"averageScorePerResponse\": \"<number>\"\n  },\n  \"topScorers\": [\n    {\n      \"rank\": \"<number>\",\n      \"participantId\": \"<uuid>\",\n      \"participantName\": \"<string>\",\n      \"totalScore\": \"<number>\",\n      \"attemptedQuestions\": \"<number>\",\n      \"correctAnswers\": \"<number>\",\n      \"averageResponseTimeMs\": \"<number>\"\n    },\n    {\n      \"rank\": \"<number>\",\n      \"participantId\": \"<uuid>\",\n      \"participantName\": \"<string>\",\n      \"totalScore\": \"<number>\",\n      \"attemptedQuestions\": \"<number>\",\n      \"correctAnswers\": \"<number>\",\n      \"averageResponseTimeMs\": \"<number>\"\n    }\n  ],\n  \"polls\": [\n    {\n      \"pollId\": \"<uuid>\",\n      \"question\": \"<string>\",\n      \"type\": \"RATING\",\n      \"status\": \"DRAFT\",\n      \"position\": \"<number>\",\n      \"isQuiz\": \"<boolean>\",\n      \"totalResponses\": \"<number>\",\n      \"totalParticipants\": \"<number>\",\n      \"unansweredParticipants\": \"<number>\",\n      \"participationRate\": \"<number>\",\n      \"averageResponseTimeMs\": \"<number>\",\n      \"quizAccuracyRate\": \"<number>\"\n    },\n    {\n      \"pollId\": \"<uuid>\",\n      \"question\": \"<string>\",\n      \"type\": \"SHORT_TEXT\",\n      \"status\": \"CLOSED\",\n      \"position\": \"<number>\",\n      \"isQuiz\": \"<boolean>\",\n      \"totalResponses\": \"<number>\",\n      \"totalParticipants\": \"<number>\",\n      \"unansweredParticipants\": \"<number>\",\n      \"participationRate\": \"<number>\",\n      \"averageResponseTimeMs\": \"<number>\",\n      \"quizAccuracyRate\": \"<number>\"\n    }\n  ],\n  \"meta\": {\n    \"page\": \"<number>\",\n    \"limit\": \"<number>\",\n    \"total\": \"<number>\",\n    \"totalPages\": \"<number>\"\n  },\n  \"generatedAt\": \"<dateTime>\"\n}",
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "json"
+                                                        },
+                                                        {
+                                                            "id": "28870e24-d287-4aa3-8d42-1c6fc890fe2f",
+                                                            "name": "Invalid session UUID, filters, pagination parameters or date range",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollType",
+                                                                            "value": "RATING"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollStatus",
+                                                                            "value": "CLOSED"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or after this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "from",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or before this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "to",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "topLimit",
+                                                                            "value": "5"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique session identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Bad Request",
+                                                            "code": 400,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "c0c2994e-8ca9-4f8e-9582-2d94b349b270",
+                                                            "name": "Missing, invalid or expired access token",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollType",
+                                                                            "value": "RATING"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollStatus",
+                                                                            "value": "CLOSED"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or after this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "from",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or before this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "to",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "topLimit",
+                                                                            "value": "5"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique session identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Unauthorized",
+                                                            "code": 401,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "c3a6e936-ee8e-42c2-b6a2-5684df64b716",
+                                                            "name": "User is not a host or does not own the session",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollType",
+                                                                            "value": "RATING"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollStatus",
+                                                                            "value": "CLOSED"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or after this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "from",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or before this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "to",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "topLimit",
+                                                                            "value": "5"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique session identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Forbidden",
+                                                            "code": 403,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "9733f274-c660-485f-b49a-8dcf738b5dfc",
+                                                            "name": "Session not found",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollType",
+                                                                            "value": "RATING"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollStatus",
+                                                                            "value": "CLOSED"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or after this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "from",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or before this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "to",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "topLimit",
+                                                                            "value": "5"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique session identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Not Found",
+                                                            "code": 404,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        },
+                                                        {
+                                                            "id": "f6a363f5-5049-47d0-b963-1e153adb20c6",
+                                                            "name": "Unexpected analytics processing error",
+                                                            "originalRequest": {
+                                                                "url": {
+                                                                    "path": [
+                                                                        "api",
+                                                                        "v1",
+                                                                        "sessions",
+                                                                        ":sessionId",
+                                                                        "analytics"
+                                                                    ],
+                                                                    "host": [
+                                                                        "{{baseUrl}}"
+                                                                    ],
+                                                                    "query": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of SINGLE_CHOICE,MULTIPLE_CHOICE,RATING,SHORT_TEXT)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollType",
+                                                                            "value": "RATING"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": " (This can only be one of DRAFT,OPEN,CLOSED)",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "pollStatus",
+                                                                            "value": "CLOSED"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or after this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "from",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "Include polls opened at or before this timestamp",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "to",
+                                                                            "value": "<dateTime>"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "topLimit",
+                                                                            "value": "5"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "page",
+                                                                            "value": "1"
+                                                                        },
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "key": "limit",
+                                                                            "value": "10"
+                                                                        }
+                                                                    ],
+                                                                    "variable": [
+                                                                        {
+                                                                            "disabled": false,
+                                                                            "description": {
+                                                                                "content": "(Required) Unique session identifier",
+                                                                                "type": "text/plain"
+                                                                            },
+                                                                            "type": "any",
+                                                                            "value": "<uuid>",
+                                                                            "key": "sessionId"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "header": [
+                                                                    {
+                                                                        "description": {
+                                                                            "content": "Added as a part of security scheme: bearer",
+                                                                            "type": "text/plain"
+                                                                        },
+                                                                        "key": "Authorization",
+                                                                        "value": "Bearer <token>"
+                                                                    }
+                                                                ],
+                                                                "method": "GET",
+                                                                "body": {}
+                                                            },
+                                                            "status": "Internal Server Error",
+                                                            "code": 500,
+                                                            "header": [],
+                                                            "cookie": [],
+                                                            "_postman_previewlanguage": "text"
+                                                        }
+                                                    ],
+                                                    "event": [],
+                                                    "protocolProfileBehavior": {
+                                                        "disableBodyPruning": true
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "health",
+            "description": "",
+            "item": [
+                {
+                    "name": "live",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "82282597-04df-431c-a44b-0ebf9e0d56bc",
+                            "name": "Health Controller live",
+                            "request": {
+                                "name": "Health Controller live",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "health",
+                                        "live"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "9c9715b9-c252-4d70-b005-550be9e6eb30",
+                                    "name": "200",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "health",
+                                                "live"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "ready",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "4df56963-1cb8-4428-abf5-118d104889e2",
+                            "name": "Health Controller ready",
+                            "request": {
+                                "name": "Health Controller ready",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "health",
+                                        "ready"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {},
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "13943d8c-6b13-466b-8f5b-39cf61461ab9",
+                                    "name": "The Health Check is successful",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "health",
+                                                "ready"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"status\": \"ok\",\n  \"details\": {\n    \"key_0\": {\n      \"status\": \"up\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    }\n  },\n  \"error\": {\n    \"key_0\": {\n      \"status\": \"down\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    },\n    \"key_1\": {\n      \"status\": \"degraded\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    },\n    \"key_2\": {\n      \"status\": \"up\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    }\n  },\n  \"info\": {\n    \"key_0\": {\n      \"status\": \"degraded\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    }\n  }\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "eee03bcc-051f-45eb-b8d6-176124196229",
+                                    "name": "The Health Check is not successful",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "health",
+                                                "ready"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Service Unavailable",
+                                    "code": 503,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"status\": \"ok\",\n  \"details\": {\n    \"key_0\": {\n      \"status\": \"up\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    },\n    \"key_1\": {\n      \"status\": \"down\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    },\n    \"key_2\": {\n      \"status\": \"degraded\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    },\n    \"key_3\": {\n      \"status\": \"up\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    }\n  },\n  \"error\": {\n    \"key_0\": {\n      \"status\": \"up\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    }\n  },\n  \"info\": {\n    \"key_0\": {\n      \"status\": \"down\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    },\n    \"key_1\": {\n      \"status\": \"up\",\n      \"responseTime\": \"<number>\",\n      \"cachedResponse\": \"<boolean>\"\n    }\n  }\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "event": [],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "/"
+        }
+    ],
+    "info": {
+        "_postman_id": "026e9960-d23a-499f-af86-34f268b68cab",
+        "name": "Response Service API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": {
+            "content": "Poll results, leaderboard, analytics and real-time communication service",
+            "type": "text/plain"
+        }
+    }
+}
