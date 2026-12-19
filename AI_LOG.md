@@ -1981,3 +1981,47 @@ and what you could implement independently.]
 
 Introduced an authentication usability improvement
 beyond the explicit JWT requirements in the project brief.
+
+---
+
+## Entry 009 — Read-Only Admin Dashboard
+
+**Date:** 19 December 2026
+**AI Tool:** Copilot SDK in VS Code
+**Development Phase:** Admin dashboard
+**Service:** Auth Service and Frontend
+**Status:** Implementation completed; targeted backend and frontend builds passed.
+
+### Purpose
+
+AI assistance was used to inspect the existing authentication,
+authorization, PostgreSQL, TypeORM, React Query, and frontend
+design patterns and implement a read-only administrator dashboard.
+
+### AI-Assisted Outputs
+
+- Added ADMIN-protected user statistics and paginated user listing
+  endpoints to the Auth Service.
+- Added validated search, role filtering, pagination DTOs and
+  response DTOs that exclude password hashes and refresh credentials.
+- Replaced the placeholder admin page with real statistics and a
+  searchable, role-filtered user table.
+- Added loading, empty, error, and pagination states using existing
+  LivePoll components and the authenticated API client.
+- Updated the README API endpoint documentation.
+
+### Verification
+
+- Auth Service TypeScript/NestJS build passed.
+- Frontend TypeScript/Vite production build passed.
+- Focused UsersService unit test suite passed; the suite was expanded
+  for statistics and safe paginated user response behavior.
+- No database schema, Kafka, Host, Participant, or authentication
+  lifecycle functionality was intentionally changed.
+- No mock statistics or mock user records were introduced.
+
+### Limitations
+
+Broader regression and load testing were not run. Final verification
+must confirm the generated TypeScript and NestJS code against the
+installed dependency versions and running PostgreSQL environment.

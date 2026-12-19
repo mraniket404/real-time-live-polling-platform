@@ -12,6 +12,8 @@ describe('UsersService', () => {
     findOne: jest.fn(),
     create: jest.fn(),
     save: jest.fn(),
+    count: jest.fn(),
+    createQueryBuilder: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -76,5 +78,63 @@ describe('UsersService', () => {
     expect(repositoryMock.save).toHaveBeenCalledWith(user);
 
     expect(result).toEqual(user);
+  });
+
+  it('should calculate user role statistics', async () => {
+    repositoryMock.count
+      .mockResolvedValueOnce(10)
+      .mockResolvedValueOnce(2)
+      .mockResolvedValueOnce(3)
+      .mockResolvedValueOnce(5);
+
+    await expect(service.getStatistics()).resolves.toEqual({
+      total: 10,
+      admin: 2,
+      host: 3,
+      participant: 5,
+    });
+  });
+
+  it('should paginate and return safe user fields', async () => {
+    const queryBuilderMock = {
+      andWhere: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      take: jest.fn().mockReturnThis(),
+      getManyAndCount: jest.fn().mockResolvedValue([
+        [{
+          id: 'user-id',
+          name: 'Test User',
+          email: 'test@example.com',
+          role: UserRole.PARTICIPANT,
+          createdAt: new Date('2026-12-19T00:00:00.000Z'),
+        }],
+        1,
+      ]),
+    };
+
+    repositoryMock.createQueryBuilder.mockReturnValue(
+      queryBuilderMock,
+    );
+
+    const result = await service.findUsers({
+      page: 1,
+      limit: 10,
+      search: 'test',
+      role: UserRole.PARTICIPANT,
+    });
+
+    expect(result.data).toEqual([
+      {
+        id: 'user-id',
+        name: 'Test User',
+        email: 'test@example.com',
+        role: UserRole.PARTICIPANT,
+        createdAt: new Date('2026-12-19T00:00:00.000Z'),
+      },
+    ]);
+    expect(result.meta.total).toBe(1);
   });
 });

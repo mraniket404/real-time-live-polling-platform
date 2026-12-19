@@ -5,6 +5,14 @@ export const QUERY_KEYS = {
     me: () => ['auth', 'me'] as const,
   },
 
+  admin: {
+    all: ['admin'] as const,
+    statistics: () =>
+      ['admin', 'user-statistics'] as const,
+    users: (filters: object = {}) =>
+      ['admin', 'users', filters] as const,
+  },
+
   sessions: {
     all: ['sessions'] as const,
 

@@ -1295,6 +1295,8 @@ Base API prefix:
 | POST | /api/v1/auth/refresh | Renew access token |
 | POST | /api/v1/auth/logout | Revoke refresh session |
 | GET | /api/v1/auth/me | Retrieve authenticated profile |
+| GET | /api/v1/auth/admin/users/statistics | Retrieve read-only user role statistics (ADMIN only) |
+| GET | /api/v1/auth/admin/users | Search, filter and paginate registered users (ADMIN only) |
 
 Refresh and logout requests use the configured
 refresh cookie and trusted origin validation.
