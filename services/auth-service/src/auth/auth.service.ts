@@ -19,6 +19,9 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
+import { UserQueryDto } from '../users/dto/user-query.dto';
+import { UserStatisticsDto } from '../users/dto/user-statistics.dto';
+import { PaginatedUserResponseDto } from '../users/dto/paginated-user-response.dto';
 
 import {
   RefreshTokenService,
@@ -232,5 +235,15 @@ export class AuthService implements OnModuleInit {
     }
 
     return this.toUserResponse(user);
+  }
+
+  async getUserStatistics(): Promise<UserStatisticsDto> {
+    return this.usersService.getStatistics();
+  }
+
+  async getUsers(
+    query: UserQueryDto,
+  ): Promise<PaginatedUserResponseDto> {
+    return this.usersService.findUsers(query);
   }
 }

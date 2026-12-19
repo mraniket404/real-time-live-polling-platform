@@ -8,6 +8,7 @@ import {
   UseGuards,
   Req,
   Res,
+  Query,
   ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -49,6 +50,12 @@ import {
 } from '../common/dto/error-response.dto';
 
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { Roles } from './decorators/roles.decorator';
+import { UserRole } from '../users/enums/user-role.enum';
+import { UserQueryDto } from '../users/dto/user-query.dto';
+import { UserStatisticsDto } from '../users/dto/user-statistics.dto';
+import { PaginatedUserResponseDto } from '../users/dto/paginated-user-response.dto';
 
 import {
   TrustedOriginGuard,
@@ -347,6 +354,65 @@ export class AuthController {
       'Cache-Control',
       'no-store',
     );
+  }
+
+  @Get('admin/users/statistics')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get user role statistics',
+    description:
+      'Returns total users and counts for ADMIN, HOST ' +
+      'and PARTICIPANT roles. Requires the ADMIN role.',
+  })
+  @ApiOkResponse({
+    description: 'User statistics retrieved successfully',
+    type: UserStatisticsDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid authentication',
+    type: ErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'Insufficient permissions',
+    type: ErrorResponseDto,
+  })
+  async getUserStatistics(): Promise<UserStatisticsDto> {
+    return this.authService.getUserStatistics();
+  }
+
+  @Get('admin/users')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List users for administration',
+    description:
+      'Returns paginated users with optional name/email ' +
+      'search and role filtering. Passwords and refresh ' +
+      'credentials are never included.',
+  })
+  @ApiOkResponse({
+    description: 'Users retrieved successfully',
+    type: PaginatedUserResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid search, role or pagination parameters',
+    type: ErrorResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid authentication',
+    type: ErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'Insufficient permissions',
+    type: ErrorResponseDto,
+  })
+  async getUsers(
+    @Query() query: UserQueryDto,
+  ): Promise<PaginatedUserResponseDto> {
+    return this.authService.getUsers(query);
   }
 
   @Get('me')

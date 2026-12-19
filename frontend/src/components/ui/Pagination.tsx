@@ -9,6 +9,7 @@ interface PaginationProps {
   total: number;
   limit: number;
   disabled?: boolean;
+  itemLabel?: string;
   onPageChange: (page: number) => void;
 }
 
@@ -18,6 +19,7 @@ export function Pagination({
   total,
   limit,
   disabled = false,
+  itemLabel = 'sessions',
   onPageChange,
 }: PaginationProps) {
   if (total === 0) {
@@ -51,7 +53,7 @@ export function Pagination({
           {total}
         </span>
 
-        {' '}sessions
+        {' '}{itemLabel}
 
       </p>
 
